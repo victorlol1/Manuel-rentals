@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>MANUEL RENTALS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e24;--line:#2b2f38;--text:#f5f6f8;--muted:#9299a5;--red:#e23b43;--red2:#8f2028;--green:#61c99a;--amber:#e8b75a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;min-height:100vh;padding:18px 16px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 22px;border-bottom:1px solid var(--line)}
+.brand{font-weight:850;letter-spacing:.13em;font-size:15px}.brand span{color:var(--red)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(27px,6vw,40px);line-height:1.08;margin:25px 0 8px;letter-spacing:-.04em}
+h2{font-size:19px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 22px}.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
+.stat{font-size:25px;font-weight:800;letter-spacing:-.04em}.label{font-size:12px;color:var(--muted);margin-top:3px}
+.section{margin-top:24px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{border:0;border-radius:11px;padding:12px 15px;background:var(--red);color:white;font-weight:750;min-height:44px}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#101115f2;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+.navinner{display:flex;max-width:720px;width:100%;justify-content:space-around;gap:3px}
+.nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:8px 5px;min-width:54px}
+.nav button.active{color:white}.nav b{display:block;font-size:17px;margin-bottom:2px}
+.vehicle{display:flex;gap:13px;align-items:center}.caricon{width:68px;height:54px;border-radius:12px;background:linear-gradient(145deg,#292d35,#17191e);display:grid;place-items:center;font-size:26px;flex:none}
+.status{font-size:11px;border-radius:999px;padding:4px 8px;background:#1b392d;color:var(--green);white-space:nowrap}
+.status.warn{background:#3a2e18;color:var(--amber)}.status.off{background:#392024;color:#ff858b}
+.muted{color:var(--muted);font-size:12px}.divider{border-top:1px solid var(--line);margin:13px 0}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{width:100%;background:#0e1014;border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--text);min-height:46px}
+.notice{border:1px solid #553036;background:#241619;padding:13px;border-radius:12px;color:#f1c6c8;font-size:12px}
+.map{height:220px;border:1px solid var(--line);border-radius:15px;background:radial-gradient(ellipse at 30% 30%,#242a30,#111318 70%);position:relative;overflow:hidden}
+.map:before,.map:after{content:"";position:absolute;background:#353b43;opacity:.65;transform:rotate(-22deg);width:130%;height:2px;top:45%;left:-10%;box-shadow:0 45px #353b43,0 -55px #353b43}
+.map:after{transform:rotate(55deg);top:0;left:52%;width:2px;height:130%;box-shadow:42px 0 #353b43,-48px 0 #353b43}
+.pin{position:absolute;z-index:1;background:var(--red);border:2px solid #ffc1c4;border-radius:50%;width:12px;height:12px;box-shadow:0 0 0 5px #e23b4333}
+.pinlabel{position:absolute;z-index:1;font-size:10px;background:#101216;border:1px solid #444;padding:3px 6px;border-radius:5px}
+.hidden{display:none!important}.wide{grid-column:1/-1}.tiny{font-size:11px;color:var(--muted)}
+@media(min-width:700px){.shell{padding-top:26px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid .wide{grid-column:span 2}.nav{position:static;border:1px solid var(--line);border-radius:14px;margin-top:22px}.navinner{max-width:none}.shell{padding-bottom:24px}}
+@media(max-width:360px){.grid3{grid-template-columns:1fr 1fr}.stat{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand">MANUEL <span>RENTALS</span></div><div class="row"><span class="pill" id="modeLabel">OWNER PREVIEW</span><button class="btn secondary" id="switchMode">Customer view</button></div></header>
+<main id="app"></main>
+<nav class="nav"><div class="navinner" id="nav"></div></nav>
+</div>
+<script>
+const seedCars=[
+{id:1,name:"2022 Honda Accord Sport",plate:"DEMO-101",rate:79,status:"Available",miles:28410,location:"Philadelphia, PA"},
+{id:2,name:"2021 Ford Escape SE",plate:"DEMO-202",rate:69,status:"Rented",miles:41620,location:"Philadelphia, PA"},
+{id:3,name:"2023 GMC Sierra 1500",plate:"DEMO-303",rate:139,status:"Maintenance",miles:12750,location:"Philadelphia, PA"}
+];
+let cars=JSON.parse(localStorage.getItem("mr_cars")||"null")||seedCars;
+let bookings=JSON.parse(localStorage.getItem("mr_bookings")||"[]");
+let mode="owner",page="overview";
+const app=document.getElementById("app"),nav=document.getElementById("nav");
+const save=()=>{localStorage.setItem("mr_cars",JSON.stringify(cars));localStorage.setItem("mr_bookings",JSON.stringify(bookings))};
+const money=n=>"$"+Number(n).toLocaleString("en-US");
+function go(p){page=p;render()}
+function tabs(){let list=mode==="owner"?[["overview","▦","Overview"],["fleet","🚘","Fleet"],["bookings","▤","Bookings"],["alerts","⚑","Alerts"],["settings","⚙","Settings"]]:[["browse","⌕","Browse"],["mybookings","▤","My trips"],["profile","◉","Profile"]];nav.innerHTML=list.map(([id,ic,t])=>`<button class="${page===id?"active":""}" data-page="${id}"><b>${ic}</b>${t}</button>`).join("");nav.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.page))}
+function ownerOverview(){let available=cars.filter(c=>c.status==="Available").length,active=cars.filter(c=>c.status==="Rented").length;return `
+<div class="eyebrow">Fleet command · Philadelphia</div><h1>Good day, Owner.</h1><p class="sub">Your operation at a glance. This preview uses sample data until real vehicles and services are connected.</p>
+<div class="grid">
+<div class="card"><div class="stat">${cars.length}</div><div class="label">Fleet vehicles</div></div>
+<div class="card"><div class="stat">${available}</div><div class="label">Available</div></div>
+<div class="card"><div class="stat">${active}</div><div class="label">Currently rented</div></div>
+<div class="card"><div class="stat">${bookings.length}</div><div class="label">Bookings created</div></div>
+</div>
+<div class="section"><div class="row"><h2>Fleet activity</h2><span class="pill">DEMO DATA</span></div><div class="map"><span class="pin" style="left:26%;top:34%"></span><span class="pinlabel" style="left:30%;top:30%">Accord · parked</span><span class="pin" style="left:68%;top:62%"></span><span class="pinlabel" style="left:72%;top:58%">Escape · rented</span><div class="tiny" style="position:absolute;bottom:10px;left:12px;z-index:2">Illustrative map · not live GPS</div></div></div>
+<div class="section"><div class="row"><h2>Fleet snapshot</h2><button class="btn ghost" data-go="fleet">View all</button></div>${cars.slice(0,3).map(carCard).join("")}</div>
+<div class="section notice">Live GPS, MPH, geofencing, alerts, identity checks, payments and e-signatures are not connected yet. This starter is the working interface and local demo foundation—not a production rental system.</div>`}
+function carCard(c){return `<div class="card section"><div class="vehicle"><div class="caricon">🚘</div><div style="flex:1;min-width:0"><div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div><div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div><div class="muted">${c.location} · ${money(c.rate)}/day</div></div></div></div>`}
+function fleet(){return `<div class="eyebrow">Asset management</div><h1>Your fleet.</h1><p class="sub">Add and manage sample vehicle records before the real fleet arrives.</p><div class="actions"><button class="btn" id="addCar">＋ Add vehicle</button></div><div id="carList">${cars.map(carCard).join("")}</div>`}
+function bookingList(){return `<div class="eyebrow">Reservations</div><h1>Bookings.</h1><p class="sub">Requests created in this preview appear here.</p>${bookings.length?bookings.map((b,i)=>`<div class="card section"><div class="row"><h3>${b.name}</h3><span class="status warn">Request</span></div><div class="muted">${b.start} → ${b.end}</div><div class="muted">${b.customer} · ${b.phone}</div></div>`).join(""):`<div class="card muted">No bookings yet. Customer requests will appear here.</div>`}`}
+function alerts(){return `<div class="eyebrow">Security center</div><h1>Alerts.</h1><p class="sub">This is where connected tracker alerts will appear.</p><div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div><div class="card section"><h3>Planned alert types</h3><p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p></div>`}
+function settings(){return `<div class="eyebrow">Control room</div><h1>Settings.</h1><div class="card"><h3>Business profile</h3><div class="muted">MANUEL RENTALS · Philadelphia, PA</div><div class="divider"></div><h3>System connections</h3><p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p><span class="status warn">Not connected</span></div><div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div><div class="actions"><button class="btn secondary" id="resetDemo">Reset demo data</button></div>`}
+function browse(){return `<div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1><p class="sub">A cleaner way to get where you're going.</p>${cars.filter(c=>c.status==="Available").map(c=>`<div class="card section"><div class="vehicle"><div class="caricon">🚘</div><div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div></div><div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div></div>`).join("")||'<div class="card muted">No vehicles currently listed.</div>'}<div class="tiny section">Vehicle listings and prices are illustrative preview data.</div>`}
+function myBookings(){return `<div class="eyebrow">Your account</div><h1>My trips.</h1>${bookings.length?bookings.map(b=>`<div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted</span></div>`).join(""):'<div class="card muted">Your booking requests will show here.</div>'}`}
+function profile(){return `<div class="eyebrow">Customer profile</div><h1>Your account.</h1><div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`}
+function render(){document.getElementById("modeLabel").textContent=mode==="owner"?"OWNER PREVIEW":"CUSTOMER PREVIEW";document.getElementById("switchMode").textContent=mode==="owner"?"Customer view":"Owner view";tabs();let views={overview:ownerOverview,fleet,bookings:bookingList,alerts,settings,browse,mybookings:myBookings,profile};app.innerHTML=(views[page]||ownerOverview)();
+document.getElementById("switchMode").onclick=()=>{mode=mode==="owner"?"customer":"owner";page=mode==="owner"?"overview":"browse";render()};
+app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+const add=document.getElementById("addCar");if(add)add.onclick=()=>{let name=prompt("Vehicle name (example: 2022 Honda Accord Sport)");if(!name)return;let rate=Number(prompt("Daily rate in dollars","75"));if(!Number.isFinite(rate)||rate<=0){alert("Enter a valid daily rate.");return}cars.push({id:Date.now(),name,plate:"DEMO-"+String(cars.length+1).padStart(3,"0"),rate,status:"Available",miles:0,location:"Philadelphia, PA"});save();render()};
+app.querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>{let c=cars.find(x=>x.id===Number(b.dataset.book));let customer=prompt("Your name");if(!customer)return;let phone=prompt("Phone number");if(!phone)return;let start=prompt("Pickup date (YYYY-MM-DD)");if(!start)return;let end=prompt("Return date (YYYY-MM-DD)");if(!end)return;bookings.push({name:c.name,customer,phone,start,end});save();alert("Demo booking request saved on this device.");go("mybookings")});
+const reset=document.getElementById("resetDemo");if(reset)reset.onclick=()=>{if(confirm("Reset all local demo vehicles and bookings?")){cars=seedCars;bookings=[];save();render()}};
+}
+render();
+</script>
+</body></html>
