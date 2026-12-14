@@ -164,18 +164,20 @@ render();
 const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
 if (window.supabase) {
-  const supabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-  document.body.insertAdjacentHTML(
-    "beforeend",
-    '<p style="color:green;padding:10px;">Supabase initialized!</p>'
-  );
-} else {
-  document.body.insertAdjacentHTML(
-    "beforeend",
-    '<p style="color:red;padding:10px;">Supabase library failed to load.</p>'
-  );
-}
+    
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      '<p style="color:#61c99a; background:#14161b; border:1px solid #2b2f38; padding:10px; margin:10px; border-radius:8px;">Supabase initialized!</p>'
+    );
+  } else {
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      '<p style="color:#ff858b; background:#14161b; padding:10px; margin:10px;">Supabase library failed to load.</p>'
+    );
+  }
+  </script>
