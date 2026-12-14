@@ -157,7 +157,9 @@ app.querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>{let c=cars.find(x=
 const reset=document.getElementById("resetDemo");if(reset)reset.onclick=()=>{if(confirm("Reset all local demo vehicles and bookings?")){cars=seedCars;bookings=[];save();render()}};
 }
 render();
-</script>src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
