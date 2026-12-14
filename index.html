@@ -167,6 +167,9 @@ const supabase = window.supabase.createClient(
   SUPABASE_KEY
 );
 
- console.log("Manuel Rentals: Supabase initialized!"); 
+ document.body.insertAdjacentHTML(
+  "beforeend",
+  '<p style="color:green;padding:10px;">Manuel Rentals: Supabase initialized!</p>'
+);
 </script>
 </body></html>
