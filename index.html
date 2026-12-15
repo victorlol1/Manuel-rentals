@@ -1758,7 +1758,9 @@ async function askAstro(question){
     const securityRows=safeRows(securityResult,r=>({type:r.event_type,summary:r.summary,createdAt:r.created_at}));
     const auditRows=safeRows(auditResult,r=>({action:r.action,entityType:r.entity_type,summary:r.summary,createdAt:r.created_at}));
     const todayKey=now.toISOString().slice(0,10);
-    const dueDocuments=documentRows.filter(d=>d.expiresOn&&d.expiresOn<=new Date(now.getTime()+30*86400000).toISOString().slice(0,10));
+    const thirtyDayKey=new Date(now.getTime()+30*86400000).toISOString().slice(0,10);
+    const expiredDocuments=documentRows.filter(d=>d.expiresOn&&d.expiresOn<todayKey);
+    const dueDocuments=documentRows.filter(d=>d.expiresOn&&d.expiresOn>=todayKey&&d.expiresOn<=thirtyDayKey);
     const snapshot={
       generatedAt:now.toISOString(),
       currency:"USD",
@@ -1819,6 +1821,7 @@ async function askAstro(question){
       },
       compliance:{
         documents:documentRows,
+        expiredDocuments:expiredDocuments.length,
         expiringWithin30Days:dueDocuments.length
       },
       security:{
