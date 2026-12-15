@@ -2045,12 +2045,14 @@ async function logoutOwner(){
   databaseError = "";
   accessGranted = false;
   vehicleMessage = "";
-  mode = "customer";
-  page = "browse";
+  mode = "owner";
+  page = "login";
   loginError = "";
 
-  if(window.location.hash === OWNER_ACCESS_HASH){
-    history.replaceState(null,"",window.location.pathname + window.location.search);
+  // Keep the private owner route active after logout so the security gate
+  // is shown instead of exposing the customer-facing page.
+  if(window.location.hash !== OWNER_ACCESS_HASH){
+    history.replaceState(null,"",window.location.pathname + window.location.search + OWNER_ACCESS_HASH);
   }
 
   render();
@@ -2231,8 +2233,8 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     databaseLoaded = false;
     databaseError = "";
     accessGranted = false;
-    mode = "customer";
-    page = "browse";
+    mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
+    page = mode === "owner" ? "login" : "browse";
   }
 
   if(session && session.user?.email &&
