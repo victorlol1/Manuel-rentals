@@ -299,6 +299,8 @@ function vehicleFromDatabase(v){
     rate:Number(v.daily_rate || 0),
     status:statusMap[v.status] || "Inactive",
     miles:Number(v.mileage || 0),
+    photoPath:v.photo_path || "",
+    photoUrl:v.photo_path ? vehiclePhotoUrl(v.photo_path) : "",
     location:"Philadelphia, PA"
   };
 }
@@ -722,6 +724,13 @@ function fleet(){
       </div>
     </div>
 
+    <div class="field">
+      <label for="vehiclePhoto">Vehicle photo</label>
+      <input id="vehiclePhoto" name="vehicle_photo" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="tiny">JPG, PNG or WebP. Maximum file size: 10 MB.</p>
+      <div id="vehiclePhotoPreview" style="margin-top:10px"></div>
+    </div>
+
     <div class="actions">
       <button class="btn" id="saveVehicleButton" type="submit" ${vehicleSaving?"disabled":""}>
         ${vehicleSaving?"Saving vehicle...":"Save vehicle"}
@@ -939,6 +948,9 @@ function render(){
 
   if(vehicleForm) vehicleForm.onsubmit = addVehicle;
 
+  const photoInput = document.getElementById("vehiclePhoto");
+  if(photoInput) photoInput.onchange = handleVehiclePhotoSelection;
+
   if(cancelVehicle && vehicleForm){
     cancelVehicle.onclick = () => {
       editingVehicleId = null;
@@ -1035,6 +1047,12 @@ initializeApp();
 
 let editingVehicleId = null;
 let vehicleDeletingId = null;
+let vehiclePhotoPreviewUrl = null;
+
+function vehiclePhotoUrl(path){
+  if(!path) return "";
+  return supabaseClient.storage.from("vehicle-photos").getPublicUrl(path).data.publicUrl;
+}
 
 /* Preserve original vehicle fields from Supabase */
 function vehicleFromDatabase(v){
@@ -1068,6 +1086,7 @@ function carCard(c){
       <div class="caricon">🚘</div>
       <div style="flex:1;min-width:0">
         <div class="row">
+          ${c.photoUrl ? `<img src="${c.photoUrl}" alt="${c.name} vehicle" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a">` : `<div class="caricon">🚘</div>`}
           <h3>${c.name}</h3>
           <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
         </div>
@@ -1138,6 +1157,44 @@ function fillVehicleForm(vehicle){
     const field = document.getElementById(id);
     if(field) field.value = value ?? "";
   });
+
+  const preview = document.getElementById("vehiclePhotoPreview");
+  if(preview){
+    preview.innerHTML = vehicle.photoUrl
+      ? `<img src="${vehicle.photoUrl}" alt="Current vehicle photo" style="max-width:100%;width:220px;max-height:150px;object-fit:cover;border-radius:12px">`
+      : "";
+  }
+}
+
+function handleVehiclePhotoSelection(event){
+  const file = event.target.files?.[0];
+  const preview = document.getElementById("vehiclePhotoPreview");
+  if(!preview) return;
+
+  if(vehiclePhotoPreviewUrl){
+    URL.revokeObjectURL(vehiclePhotoPreviewUrl);
+    vehiclePhotoPreviewUrl = null;
+  }
+
+  if(!file){
+    const current = editingVehicleId !== null
+      ? cars.find(c=>String(c.id)===String(editingVehicleId))
+      : null;
+    preview.innerHTML = current?.photoUrl
+      ? `<img src="${current.photoUrl}" alt="Current vehicle photo" style="max-width:100%;width:220px;max-height:150px;object-fit:cover;border-radius:12px">`
+      : "";
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 10*1024*1024){
+    event.target.value = "";
+    showVehicleFormMessage("Choose a JPG, PNG or WebP image smaller than 10 MB.");
+    return;
+  }
+
+  vehiclePhotoPreviewUrl = URL.createObjectURL(file);
+  preview.innerHTML = `<img src="${vehiclePhotoPreviewUrl}" alt="Selected vehicle photo preview" style="max-width:100%;width:220px;max-height:150px;object-fit:cover;border-radius:12px">`;
+  showVehicleFormMessage("");
 }
 
 /* Open an existing vehicle for editing */
@@ -1251,6 +1308,19 @@ async function addVehicle(event){
     return;
   }
 
+  const wasEditing = editingVehicleId !== null;
+  const originalId = editingVehicleId;
+  const existingVehicle = wasEditing
+    ? cars.find(c=>String(c.id)===String(originalId))
+    : null;
+  const photoInput = document.getElementById("vehiclePhoto");
+  const photoFile = photoInput?.files?.[0] || null;
+
+  if(photoFile && (!["image/jpeg","image/png","image/webp"].includes(photoFile.type) || photoFile.size > 10*1024*1024)){
+    showVehicleFormMessage("Choose a JPG, PNG or WebP image smaller than 10 MB.");
+    return;
+  }
+
   const vehicle = {
     make,
     model,
@@ -1261,9 +1331,6 @@ async function addVehicle(event){
     mileage,
     status
   };
-
-  const wasEditing = editingVehicleId !== null;
-  const originalId = editingVehicleId;
 
   vehicleSaving = true;
   vehicleMessage = "";
@@ -1276,25 +1343,61 @@ async function addVehicle(event){
   }
 
   let result;
+  let uploadedPhotoPath = null;
+  const oldPhotoPath = existingVehicle?.photoPath || "";
 
-  if(wasEditing){
-    /* UPDATE EXISTING VEHICLE — NO DUPLICATE INSERT */
-    result = await supabaseClient
-      .from("vehicles")
-      .update(vehicle)
-      .eq("id",originalId)
-      .select()
-      .single();
-  }else{
-    /* REGISTER NEW VEHICLE */
-    result = await supabaseClient
-      .from("vehicles")
-      .insert(vehicle)
-      .select()
-      .single();
+  try{
+    if(photoFile){
+      const extension = photoFile.type==="image/png" ? "png" : photoFile.type==="image/webp" ? "webp" : "jpg";
+      const photoPath = "vehicles/" + crypto.randomUUID() + "." + extension;
+      const {error:uploadError} = await supabaseClient.storage
+        .from("vehicle-photos")
+        .upload(photoPath,photoFile,{
+          cacheControl:"3600",
+          upsert:false,
+          contentType:photoFile.type
+        });
+      if(uploadError) throw uploadError;
+      uploadedPhotoPath = photoPath;
+      vehicle.photo_path = photoPath;
+    }else if(oldPhotoPath){
+      vehicle.photo_path = oldPhotoPath;
+    }
+
+    if(wasEditing){
+      result = await supabaseClient.from("vehicles")
+        .update(vehicle).eq("id",originalId).select().single();
+    }else{
+      result = await supabaseClient.from("vehicles")
+        .insert(vehicle).select().single();
+    }
+    if(result.error) throw result.error;
+  }catch(error){
+    if(uploadedPhotoPath){
+      await supabaseClient.storage.from("vehicle-photos").remove([uploadedPhotoPath]);
+    }
+    vehicleSaving = false;
+    vehicleMessage = "Vehicle was not saved: " + (error?.message || "Unknown upload or database error.");
+    render();
+    const failedForm = document.getElementById("vehicleForm");
+    if(failedForm){
+      failedForm.classList.remove("hidden");
+      fillVehicleForm({
+        make,model,year,color,plate,rate,miles:mileage,
+        status:{available:"Available",rented:"Rented",maintenance:"Maintenance",inactive:"Inactive"}[status],
+        photoUrl:existingVehicle?.photoUrl || ""
+      });
+      setVehicleFormMode(wasEditing);
+    }
+    return;
   }
 
   vehicleSaving = false;
+
+  if(oldPhotoPath && uploadedPhotoPath && oldPhotoPath!==uploadedPhotoPath){
+    const {error:cleanupError} = await supabaseClient.storage.from("vehicle-photos").remove([oldPhotoPath]);
+    if(cleanupError) console.warn("Old vehicle photo cleanup failed:",cleanupError.message);
+  }
 
   if(result.error){
     vehicleMessage = "Vehicle was not saved: " + result.error.message;
@@ -1391,6 +1494,10 @@ async function deleteVehicle(id){
     }
 
     cars = cars.filter(c=>String(c.id)!==String(id));
+    if(vehicle.photoPath){
+      const {error:photoError} = await supabaseClient.storage.from("vehicle-photos").remove([vehicle.photoPath]);
+      if(photoError) console.warn("Vehicle deleted, but its photo cleanup failed:",photoError.message);
+    }
     vehicleMessage = "✓ " + vehicle.name + " was deleted from your fleet.";
   }catch(error){
     vehicleMessage = "Vehicle was not deleted: " + (error?.message || "Unknown database error.");
