@@ -3037,7 +3037,7 @@ function customerInquiryInbox(){
   <div class="ho-stats"><div class="card"><div class="stat">${customerInquiries.length}</div><div class="label">Recent messages</div></div><div class="card"><div class="stat">${newCount}</div><div class="label">New</div></div><div class="card"><div class="stat">${customerInquiries.filter(x=>x.status==="reviewing").length}</div><div class="label">Reviewing</div></div><div class="card"><div class="stat">${customerInquiries.filter(x=>x.status==="resolved").length}</div><div class="label">Resolved</div></div></div>
   ${customerInquiries.length?customerInquiries.map(item=>`
     <article class="card section mr-inbox-item">
-      <div class="row"><span class="status ${item.status==="new"?"warn":item.status==="resolved"?"":"off"}">${customerEscape(item.status)}</span><small class="muted">${customerEscape(new Date(item.created_at).toLocaleString())}</small></div>
+      <div class="row"><span class="status ${item.status==="new"||item.status==="reviewing"?"warn":item.status==="resolved"?"":"off"}">${customerEscape(item.status)}</span><small class="muted">${customerEscape(new Date(item.created_at).toLocaleString())}</small></div>
       <h3>${customerEscape(item.subject.replace(/_/g," "))}</h3>
       <div class="mr-inbox-contact"><b>${customerEscape(item.customer_name)}</b><span>${customerEscape(item.customer_phone)}</span>${item.customer_email?`<span>${customerEscape(item.customer_email)}</span>`:""}</div>
       <p class="mr-inbox-message">${customerEscape(item.message)}</p>
@@ -3181,6 +3181,7 @@ async function logoutOwner(){
   clearTimeout(loginTimer);
   currentSession = null;
   bookings = [];
+  customerInquiries=[];customerInquiryError="";customerInquiryUpdatingId=null;
   expenses = [];
   expenseMessage = "";
   maintenanceRecords=[];vehicleInspections=[];rentalHandoffs=[];handoffMessage="";vehicleDocuments=[];maintenanceMessage="";
@@ -3454,6 +3455,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
   if(event === "SIGNED_OUT"){
     bookings = [];
+    customerInquiries=[];customerInquiryError="";customerInquiryUpdatingId=null;
     customerProfiles = [];
     customerProfileEditingId = null;
     customerProfileMessage = "";
