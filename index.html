@@ -2045,20 +2045,20 @@ async function refreshHandoffPhotoUrls(){
 function handoffPage(){
   if(!isAuthorizedOwner())return '<section class="command-panel">Owner authorization required.</section>';
   const eligible=bookings.filter(b=>["confirmed","active","completed"].includes(b.status));
-  const options=eligible.map(b=>\`<option value="\${b.id}">\${astroEscape(b.customer)} · \${astroEscape(b.name)} · \${astroEscape(b.start)} (\${astroEscape(b.status)})</option>\`).join("");
+  const options=eligible.map(b=>`<option value="${b.id}">${astroEscape(b.customer)} · ${astroEscape(b.name)} · ${astroEscape(b.start)} (${astroEscape(b.status)})</option>`).join("");
   const records=rentalHandoffs.map(r=>{
     const b=bookings.find(x=>String(x.id)===String(r.reservation_id));
-    return \`<article class="ho-record"><div class="ho-record-top"><div><strong>\${astroEscape(b?.customer||"Client")} · \${astroEscape(b?.name||"Vehicle")}</strong><small>\${r.handoff_phase.toUpperCase()} · \${new Date(r.completed_at).toLocaleString()}</small></div><span class="mini-tag">\${r.odometer==null?"NO MILEAGE":Number(r.odometer).toLocaleString()+" MI"}</span></div>
-      <div class="ho-metrics"><span>Fuel <b>\${r.fuel_level==null?"—":r.fuel_level+"%"}</b></span><span>Exterior <b>\${astroEscape(r.exterior_condition.replaceAll("_"," "))}</b></span><span>Interior <b>\${astroEscape(r.interior_condition.replaceAll("_"," "))}</b></span><span>Client ack <b>\${r.client_acknowledged?"Recorded":"Not recorded"}</b></span></div>
-      \${r.damage_notes?\`<p class="ho-damage">\${astroEscape(r.damage_notes)}</p>\`:""}\${r.owner_notes?\`<p class="muted">\${astroEscape(r.owner_notes)}</p>\`:""}
-      \${(r.photoUrls||[]).length?\`<div class="ho-photos">\${r.photoUrls.map(url=>\`<img src="\${url}" alt="Vehicle handoff evidence" loading="lazy">\`).join("")}</div>\`:""}</article>\`;
+    return `<article class="ho-record"><div class="ho-record-top"><div><strong>${astroEscape(b?.customer||"Client")} · ${astroEscape(b?.name||"Vehicle")}</strong><small>${r.handoff_phase.toUpperCase()} · ${new Date(r.completed_at).toLocaleString()}</small></div><span class="mini-tag">${r.odometer==null?"NO MILEAGE":Number(r.odometer).toLocaleString()+" MI"}</span></div>
+      <div class="ho-metrics"><span>Fuel <b>${r.fuel_level==null?"—":r.fuel_level+"%"}</b></span><span>Exterior <b>${astroEscape(r.exterior_condition.replaceAll("_"," "))}</b></span><span>Interior <b>${astroEscape(r.interior_condition.replaceAll("_"," "))}</b></span><span>Client ack <b>${r.client_acknowledged?"Recorded":"Not recorded"}</b></span></div>
+      ${r.damage_notes?`<p class="ho-damage">${astroEscape(r.damage_notes)}</p>`:""}${r.owner_notes?`<p class="muted">${astroEscape(r.owner_notes)}</p>`:""}
+      ${(r.photoUrls||[]).length?`<div class="ho-photos">${r.photoUrls.map(url=>`<img src="${url}" alt="Vehicle handoff evidence" loading="lazy">`).join("")}</div>`:""}</article>`;
   }).join("");
-  return \`<div class="command-head"><div><div class="eyebrow">Fleet operations / condition evidence</div><h1>Vehicle Handoffs<span>.</span></h1><p class="sub">Document every pickup and return with mileage, fuel, condition and photo evidence.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
-  \${handoffMessage?\`<div class="notice">\${astroEscape(handoffMessage)}</div>\`:""}
-  <div class="ho-stats"><div class="command-stat"><div class="kicker">TOTAL RECORDS</div><div class="value">\${rentalHandoffs.length}</div><div class="delta">Saved handoffs</div></div><div class="command-stat"><div class="kicker">PICKUPS</div><div class="value">\${rentalHandoffs.filter(x=>x.handoff_phase==="pickup").length}</div><div class="delta">Departure reports</div></div><div class="command-stat"><div class="kicker">RETURNS</div><div class="value">\${rentalHandoffs.filter(x=>x.handoff_phase==="return").length}</div><div class="delta">Return reports</div></div><div class="command-stat"><div class="kicker">DAMAGE FLAGS</div><div class="value">\${rentalHandoffs.filter(x=>x.exterior_condition==="damage"||x.interior_condition==="damage"||x.damage_notes).length}</div><div class="delta">Reports with damage notes</div></div></div>
+  return `<div class="command-head"><div><div class="eyebrow">Fleet operations / condition evidence</div><h1>Vehicle Handoffs<span>.</span></h1><p class="sub">Document every pickup and return with mileage, fuel, condition and photo evidence.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
+  ${handoffMessage?`<div class="notice">${astroEscape(handoffMessage)}</div>`:""}
+  <div class="ho-stats"><div class="command-stat"><div class="kicker">TOTAL RECORDS</div><div class="value">${rentalHandoffs.length}</div><div class="delta">Saved handoffs</div></div><div class="command-stat"><div class="kicker">PICKUPS</div><div class="value">${rentalHandoffs.filter(x=>x.handoff_phase==="pickup").length}</div><div class="delta">Departure reports</div></div><div class="command-stat"><div class="kicker">RETURNS</div><div class="value">${rentalHandoffs.filter(x=>x.handoff_phase==="return").length}</div><div class="delta">Return reports</div></div><div class="command-stat"><div class="kicker">DAMAGE FLAGS</div><div class="value">${rentalHandoffs.filter(x=>x.exterior_condition==="damage"||x.interior_condition==="damage"||x.damage_notes).length}</div><div class="delta">Reports with damage notes</div></div></div>
   <section class="command-panel section"><div class="panel-top"><h2>New handoff report</h2><span class="mini-tag">PICKUP / RETURN</span></div>
-  \${eligible.length?\`<form id="handoffForm" class="ho-form">
-    <label>Reservation<select name="reservation_id" required><option value="">Select reservation</option>\${options}</select></label>
+  ${eligible.length?`<form id="handoffForm" class="ho-form">
+    <label>Reservation<select name="reservation_id" required><option value="">Select reservation</option>${options}</select></label>
     <label>Handoff type<select name="handoff_phase" required><option value="pickup">Pickup</option><option value="return">Return</option></select></label>
     <label>Odometer (miles)<input name="odometer" type="number" min="0" step="1" placeholder="Dashboard reading"></label>
     <label>Fuel level (%)<input name="fuel_level" type="number" min="0" max="100" step="1" placeholder="0–100"></label>
@@ -2069,10 +2069,10 @@ function handoffPage(){
     <label class="ho-full">Vehicle photos<input name="handoff_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Up to 6 photos · JPEG, PNG or WebP · 10 MB each.</small></label>
     <label class="ho-ack ho-full"><input name="client_acknowledged" type="checkbox"> Client has reviewed and acknowledged this report.</label>
     <label class="ho-full">Client acknowledgment name<input name="acknowledged_name" maxlength="120" placeholder="Only if acknowledgment was actually given"></label>
-    <button class="btn ho-full" type="submit" \${handoffSaving?"disabled":""}>\${handoffSaving?"Saving handoff…":"Save handoff report"}</button>
-  </form>\`:'<p class="muted">Handoffs are available after a reservation is confirmed.</p>'}
+    <button class="btn ho-full" type="submit" ${handoffSaving?"disabled":""}>${handoffSaving?"Saving handoff…":"Save handoff report"}</button>
+  </form>`:'<p class="muted">Handoffs are available after a reservation is confirmed.</p>'}
   <p class="ho-note">Acknowledgment is owner-recorded, not an electronic signature. Mileage and fuel are manually entered; GPS is not connected.</p></section>
-  <section class="command-panel section"><div class="panel-top"><h2>Handoff history</h2><span class="mini-tag">\${rentalHandoffs.length} REPORTS</span></div>\${records||'<p class="muted">No handoffs recorded yet.</p>'}</section>\`;
+  <section class="command-panel section"><div class="panel-top"><h2>Handoff history</h2><span class="mini-tag">${rentalHandoffs.length} REPORTS</span></div>${records||'<p class="muted">No handoffs recorded yet.</p>'}</section>`;
 }
 async function saveHandoff(event){
   event.preventDefault();
@@ -2102,11 +2102,11 @@ async function saveHandoff(event){
     const ix=rentalHandoffs.findIndex(x=>x.id===data.id);if(ix>=0)rentalHandoffs[ix]=data;else rentalHandoffs.unshift(data);
     const mileage=Number(data.odometer||0),vehicle=cars.find(v=>String(v.id)===String(data.vehicle_id));
     if(vehicle&&mileage>vehicle.miles){const {error:mileageError}=await supabaseClient.from("vehicles").update({mileage}).eq("id",data.vehicle_id);if(!mileageError)vehicle.miles=mileage;}
-    await refreshHandoffPhotoUrls();handoffMessage="Handoff report saved securely.";render();
+    await refreshHandoffPhotoUrls();handoffMessage="Handoff report saved securely.";
   }catch(error){
     if(uploaded.length)await supabaseClient.storage.from("rental-handoff-photos").remove(uploaded);
-    handoffMessage="Handoff could not be saved: "+(error.message||"Unknown error");render();
-  }finally{handoffSaving=false;}
+    handoffMessage="Handoff could not be saved: "+(error.message||"Unknown error");
+  }finally{handoffSaving=false;render();}
 }
 
 function maintenancePage(){
