@@ -1438,7 +1438,9 @@ function tabs(){
     : [
       ["browse","⌕","Fleet"],
       ["mybookings","▤","My requests"],
-      ["profile","◉","How it works"]
+      ["profile","◉","How it works"],
+       ["faq","?","FAQs"],
+       ["rentalinfo","▣","Rental info"]
     ];
 
   const alertCount=mode==="owner"?astroGetOperationalAlerts().length:0;
@@ -2684,6 +2686,9 @@ function customerEscape(value){
 let customerSearchTerm="";
 let customerPriceFilter="all";
 let customerSort="recommended";
+let customerLookupResult=null;
+let customerLookupMessage="";
+let customerLookupBusy=false;
 
 function browse(){
   const available=customerFleet.filter(c=>c.status==="Available");
@@ -2707,7 +2712,7 @@ function browse(){
         <div class="mr-car-meta">${customerEscape(c.color||"Private fleet")} <span>·</span> Philadelphia</div>
         <div class="mr-car-bottom">
           <div class="mr-price"><strong>${money(c.rate)}</strong><span>/ day</span></div>
-          <button class="mr-book-btn" data-book="${customerEscape(c.id)}" type="button">Request <span>↗</span></button>
+          <div class="mr-car-actions"><button class="mr-details-btn" data-details="${customerEscape(c.id)}" type="button">Details</button><button class="mr-book-btn" data-book="${customerEscape(c.id)}" type="button">Request <span>↗</span></button></div>
         </div>
       </div>
     </article>`).join("");
@@ -2759,12 +2764,30 @@ function browse(){
 
 function myBookings(){
   return `
-  <section class="mr-subpage-head"><div class="mr-overline">YOUR ACTIVITY</div><h1>Trip <em>requests.</em></h1><p>Keep track of requests submitted from this device.</p></section>
+  <section class="mr-subpage-head"><div class="mr-overline">YOUR ACTIVITY</div><h1>Trip <em>requests.</em></h1><p>Look up a request from any device with its full reference and the phone number used when it was submitted.</p></section>
+  <section class="mr-lookup-card">
+    <div class="mr-lookup-heading"><span>01</span><div><h2>Find a request</h2><p>Enter the reference from your confirmation and the same phone number.</p></div></div>
+    <form id="mrLookupForm" class="mr-lookup-form">
+      <label>Request reference<input name="reference" required maxlength="36" minlength="36" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false"></label>
+      <label>Phone number<input name="phone" required type="tel" maxlength="24" autocomplete="tel" placeholder="Phone used on the request"></label>
+      <button class="mr-submit-btn" type="submit">Look up request <span>↗</span></button>
+    </form>
+    <div id="mrLookupMessage" class="mr-form-message mr-lookup-message" role="status" aria-live="polite"></div>
+    ${customerLookupResult?`<article class="mr-lookup-result">
+      <div class="mr-overline">REQUEST FOUND · ${customerEscape(String(customerLookupResult.reference||"").toUpperCase())}</div>
+      <h3>${customerEscape(customerLookupResult.vehicle||"Vehicle request")}</h3>
+      <p>${customerEscape(new Date(customerLookupResult.pickup_date).toLocaleDateString())} → ${customerEscape(new Date(customerLookupResult.return_date).toLocaleDateString())}</p>
+      <span class="mr-request-status">${customerEscape(String(customerLookupResult.status||"pending").replace(/_/g," "))}</span>
+      <small>Submitted ${customerEscape(new Date(customerLookupResult.created_at).toLocaleString())}. A request is not a confirmed reservation until the owner approves it.</small>
+    </article>`: ""}
+  </section>
   ${customerBookings.length?`
-    <div class="mr-request-list">${customerBookings.slice().reverse().map((b,i)=>`
-      <article class="mr-request-card"><div class="mr-request-icon">↗</div><div class="mr-request-main"><div class="mr-overline">REQUEST ${customerEscape(b.reference||"SUBMITTED")}</div><h3>${customerEscape(b.name)}</h3><p>${customerEscape(b.start)} → ${customerEscape(b.end)}</p><span class="mr-request-status">${customerEscape(b.status||"pending")==="pending"?"Awaiting owner review":customerEscape(b.status)}</span></div><div class="mr-request-price">${b.rate?money(b.rate)+" / day":"—"}</div></article>`).join("")}</div>
-    <div class="mr-note-card">Your request history is stored locally on this device for now. It is not a customer login or a synced account. Keep your confirmation details until the team contacts you.</div>`
-    :`<div class="mr-empty"><div class="mr-empty-mark">↗</div><h3>No requests yet.</h3><p>When you request a vehicle, the details will appear here on this device.</p><button class="mr-primary-cta" type="button" data-go="browse">Explore the fleet ↗</button></div>`}`;
+    <div class="mr-local-history-title"><div class="mr-overline">THIS DEVICE</div><h2>Recent activity</h2></div>
+    <div class="mr-request-list">${customerBookings.slice().reverse().map(b=>`
+      <article class="mr-request-card"><div class="mr-request-icon">↗</div><div class="mr-request-main"><div class="mr-overline">REQUEST ${customerEscape(b.reference||"SUBMITTED")}</div><h3>${customerEscape(b.name)}</h3><p>${customerEscape(b.start)} → ${customerEscape(b.end)}</p><span class="mr-request-status">Awaiting owner review</span></div><div class="mr-request-price">${b.rate?money(b.rate)+" / day":"—"}</div></article>`).join("")}</div>
+    <div class="mr-note-card">Recent activity is a convenience saved on this device. The request lookup above checks the live reservation record and works on another device when you have the full reference and matching phone number.</div>`
+    :`<div class="mr-empty"><div class="mr-empty-mark">↗</div><h3>No requests saved on this device.</h3><p>If you requested a vehicle elsewhere, use the lookup form above.</p><button class="mr-primary-cta" type="button" data-go="browse">Explore the fleet ↗</button></div>`}
+  `;
 }
 
 function profile(){
@@ -2778,19 +2801,58 @@ function profile(){
   <div class="mr-note-card"><strong>Good to know</strong><p>Submitting a request does not guarantee a reservation. Do not send payment details, driver's license numbers, or identity documents through this page. If your request is accepted, the owner will provide the next steps.</p></div>
   <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
 }
-function myBookings(){
+function faq(){
   return `
-  <div class="eyebrow">Your account</div><h1>My trips.</h1>
-  ${customerBookings.length
-    ? customerBookings.map(b=>`
-      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted · Awaiting review</span></div>`).join("")
-    : '<div class="card muted">Your submitted booking requests will show here on this device.</div>'}`;
+  <section class="mr-subpage-head"><div class="mr-overline">A FEW QUICK ANSWERS</div><h1>Good to <em>know.</em></h1><p>Clear answers before you send a request.</p></section>
+  <div class="mr-faq-list">
+    <details open><summary>Does sending a request confirm my rental?</summary><p>No. It sends your preferred dates to the owner for review. Your reservation is confirmed only after the owner approves it and provides the next steps.</p></details>
+    <details><summary>When will I hear back?</summary><p>The website does not promise an automatic approval time. Keep your request reference and phone available so the team can reach you using the contact details you submitted.</p></details>
+    <details><summary>Are the prices final?</summary><p>The displayed rate is the vehicle's daily base rate. Any deposit, taxes, delivery charge, or other applicable amount must be explained before you agree to a rental.</p></details>
+    <details><summary>What do I need to rent?</summary><p>Exact age, license, insurance, and eligibility requirements are confirmed by the owner before a booking is accepted. Do not upload identity documents or enter license details on this public page.</p></details>
+    <details><summary>Can I change or cancel a request?</summary><p>A pending request is not a confirmed rental. If your plans change, contact the team using the details provided in your request correspondence and include your request reference.</p></details>
+    <details><summary>How do I check my request?</summary><p>Open My requests and enter the full request reference plus the same phone number used when you submitted it. The lookup checks the live reservation status.</p></details>
+    <details><summary>Are all vehicles always available?</summary><p>No. Listings show vehicles currently marked available. Dates remain subject to review and may no longer be available when the owner checks your request.</p></details>
+  </div>
+  <div class="mr-note-card"><strong>Still deciding?</strong><p>Browse the fleet first, then send a request only when your dates and contact details are ready.</p><button class="mr-text-btn" type="button" data-go="browse">Explore vehicles ↗</button></div>
+  <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
 }
 
-function profile(){
+function rentalInfo(){
   return `
-  <div class="eyebrow">Customer profile</div><h1>Your account.</h1>
-  <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
+  <section class="mr-subpage-head"><div class="mr-overline">BEFORE YOU BOOK</div><h1>Rental <em>details.</em></h1><p>What happens between choosing a vehicle and getting on the road.</p></section>
+  <div class="mr-info-steps">
+    <article><span>01 / REQUEST</span><h2>Choose dates</h2><p>Select a vehicle, enter your pickup and return dates, and provide a phone number the owner can reach.</p></article>
+    <article><span>02 / REVIEW</span><h2>Owner approval</h2><p>The owner checks the vehicle, dates, and rental eligibility. Sending the form does not reserve the vehicle.</p></article>
+    <article><span>03 / AGREEMENT</span><h2>Review the terms</h2><p>Before you commit, review the rental agreement, total price, any deposit, pickup arrangements, and return expectations.</p></article>
+    <article><span>04 / HANDOFF</span><h2>Pickup & return</h2><p>Follow the confirmed handoff instructions. Record the vehicle's condition with the owner and return it as agreed.</p></article>
+  </div>
+  <section class="mr-info-panel"><div class="mr-overline">IMPORTANT</div><h2>No surprises.</h2><p>Vehicle-specific eligibility, required documents, deposits, payment methods, cancellation terms, mileage rules, and pickup arrangements are not published as fixed policies here. The owner must provide the actual terms for your selected rental before you accept.</p></section>
+  <div class="mr-note-card">Never send card numbers, passwords, Social Security numbers, or photos of identity documents through this public request form.</div>
+  <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
+}
+
+function createVehicleDetails(vehicleId){
+  const c=customerFleet.find(x=>String(x.id)===String(vehicleId));
+  if(!c)return;
+  const overlay=document.createElement("div");
+  overlay.className="mr-modal-backdrop";
+  overlay.innerHTML=`
+    <section class="mr-detail-modal" role="dialog" aria-modal="true" aria-labelledby="mrDetailTitle">
+      <button class="mr-modal-close" type="button" aria-label="Close">×</button>
+      ${c.photoUrl?`<img class="mr-detail-photo" src="${customerEscape(c.photoUrl)}" alt="${customerEscape(c.name)}">`:`<div class="mr-detail-photo mr-detail-placeholder">MANUEL RENTALS</div>`}
+      <div class="mr-overline">PRIVATE FLEET · PHILADELPHIA</div>
+      <h2 id="mrDetailTitle">${customerEscape(c.name)}</h2>
+      <p class="mr-detail-meta">${customerEscape(c.color||"Color not listed")} · ${customerEscape(c.year||"Year not listed")}</p>
+      <div class="mr-detail-price"><strong>${money(c.rate)}</strong><span>per day · base rate</span></div>
+      <div class="mr-detail-facts"><div><small>STATUS</small><b>Available to request</b></div><div><small>LOCATION</small><b>Philadelphia, PA</b></div></div>
+      <p class="mr-detail-disclaimer">Availability is checked again when the owner reviews your dates. Daily price is a base rate and does not represent a final quote.</p>
+      <button class="mr-submit-btn mr-detail-request" type="button" data-detail-book="${customerEscape(c.id)}">Request this vehicle ↗</button>
+    </section>`;
+  document.body.appendChild(overlay);
+  const close=()=>overlay.remove();
+  overlay.querySelector(".mr-modal-close").onclick=close;
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  overlay.querySelector("[data-detail-book]").onclick=()=>{close();createPreviewBooking(vehicleId);};
 }
 
 /* CUSTOMER RESERVATION REQUEST — SECURE PUBLIC RPC */
@@ -2811,6 +2873,7 @@ async function createPreviewBooking(vehicleId){
         <label class="mr-form-wide">Email address <span>Optional</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
         <label>Pickup date<input name="pickup" type="date" required></label>
         <label>Return date<input name="return" type="date" required></label>
+        <div class="mr-estimate mr-form-wide" id="mrBookingEstimate">Choose dates to see an estimated base rental total.</div>
         <div class="mr-form-note mr-form-wide">Your request is not a confirmed reservation. Please do not enter card details or sensitive identity information here.</div>
         <div class="mr-form-message mr-form-wide" id="mrBookingMessage" role="status" aria-live="polite"></div>
         <div class="mr-form-actions mr-form-wide"><button class="mr-cancel-btn" type="button" data-close-booking>Cancel</button><button class="mr-submit-btn" type="submit">Send request <span>↗</span></button></div>
@@ -2823,7 +2886,16 @@ async function createPreviewBooking(vehicleId){
   const today=new Date();
   const minDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
   pickup.min=minDate;returned.min=minDate;
-  pickup.onchange=()=>{returned.min=pickup.value||minDate;if(returned.value&&returned.value<=pickup.value)returned.value="";};
+  const updateEstimate=()=>{
+    returned.min=pickup.value||minDate;
+    if(returned.value&&pickup.value&&returned.value<=pickup.value)returned.value="";
+    const days=pickup.value&&returned.value?Math.ceil((Date.parse(returned.value+"T00:00:00Z")-Date.parse(pickup.value+"T00:00:00Z"))/86400000):0;
+    const estimate=overlay.querySelector("#mrBookingEstimate");
+    if(days>0)estimate.innerHTML="<strong>"+days+" day"+(days===1?"":"s")+"</strong> · estimated base rental <strong>"+money(days*c.rate)+"</strong><small>Excludes any additional amounts the owner discloses before confirmation.</small>";
+    else estimate.textContent="Choose dates to see an estimated base rental total.";
+  };
+  pickup.onchange=updateEstimate;
+  returned.onchange=updateEstimate;
   const close=()=>overlay.remove();
   overlay.querySelector(".mr-modal-close").onclick=close;
   overlay.querySelector("[data-close-booking]").onclick=close;
@@ -2847,7 +2919,7 @@ async function createPreviewBooking(vehicleId){
       });
       if(error)throw error;
       const requestId=String(data||"");
-      const shortRef=requestId?requestId.slice(0,8).toUpperCase():"SUBMITTED";
+      const shortRef=requestId?requestId.toUpperCase():"SUBMITTED";
       customerBookings.push({name:c.name,customer,phone,email,start,end,status:"pending",reference:shortRef,rate:c.rate,requestId});
       saveCustomerData();
       close();
@@ -2951,7 +3023,9 @@ function render(){
     settings,
     browse,
     mybookings:myBookings,
-    profile
+    profile,
+    faq,
+    rentalinfo:rentalInfo
   };
 
   app.innerHTML = (views[page] || browse)();
@@ -3032,6 +3106,36 @@ function render(){
   app.querySelectorAll("[data-book]").forEach(b =>
     b.onclick = () => createPreviewBooking(b.dataset.book)
   );
+  app.querySelectorAll("[data-details]").forEach(b=>b.onclick=()=>createVehicleDetails(b.dataset.details));
+  app.querySelectorAll("[data-detail-book]").forEach(b=>b.onclick=()=>createPreviewBooking(b.dataset.detailBook));
+  const lookupForm=document.getElementById("mrLookupForm");
+  if(lookupForm)lookupForm.onsubmit=async event=>{
+    event.preventDefault();
+    if(customerLookupBusy)return;
+    const reference=String(lookupForm.elements.reference.value||"").trim();
+    const phone=String(lookupForm.elements.phone.value||"").trim();
+    const message=document.getElementById("mrLookupMessage");
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference)){
+      message.textContent="Enter the full request reference from your confirmation.";
+      message.classList.add("visible");return;
+    }
+    customerLookupBusy=true;
+    const submit=lookupForm.querySelector("button[type=submit]");
+    submit.disabled=true;submit.textContent="Checking…";
+    message.classList.remove("visible");
+    const {data,error}=await supabaseClient.rpc("lookup_customer_request",{p_request_id:reference,p_customer_phone:phone});
+    customerLookupBusy=false;
+    submit.disabled=false;submit.innerHTML='Look up request <span>↗</span>';
+    if(error){
+      customerLookupResult=null;message.textContent="We couldn't check that request right now. Please try again.";
+      message.classList.add("visible");
+    }else if(!data){
+      customerLookupResult=null;message.textContent="We couldn't find a matching request. Check the full reference and phone number.";
+      message.classList.add("visible");
+    }else{
+      customerLookupResult=data;customerLookupMessage="";render();
+    }
+  };
   const customerSearch=document.getElementById("mrVehicleSearch");
   if(customerSearch)customerSearch.oninput=()=>{customerSearchTerm=customerSearch.value;const start=customerSearch.selectionStart;const end=customerSearch.selectionEnd;render();const next=document.getElementById("mrVehicleSearch");if(next){next.focus();next.setSelectionRange(start,end);}};
   app.querySelectorAll("[data-customer-filter]").forEach(b=>b.onclick=()=>{customerPriceFilter=b.dataset.customerFilter;render();});
