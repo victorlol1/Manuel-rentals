@@ -148,6 +148,21 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 @media(max-width:760px){.cc-intel-grid{grid-template-columns:1fr}}
 @media(max-width:380px){.cc-money-grid{gap:7px}.cc-money-grid>div{padding:10px}.cc-agenda-status{font-size:8px;padding:4px 5px}}
 
+/* OWNER EXPENSE LEDGER */
+.cc-expense-ledger{margin-top:15px;padding-top:13px;border-top:1px solid #30313a}
+.cc-expense-heading{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cc-expense-heading b{display:block;font-size:10px;letter-spacing:.1em}
+.cc-expense-heading small{display:block;color:#9ba0aa;font-size:10px;margin-top:3px}
+.cc-expense-form{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cc-expense-form input,.cc-expense-form select{min-width:0;width:100%;min-height:39px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f6f8;padding:8px;font:inherit;font-size:11px}
+.cc-expense-form button{grid-column:1/-1;min-height:40px;border:1px solid #9e3544;border-radius:8px;background:#8f2434;color:white;font-size:10px;font-weight:800;letter-spacing:.08em}
+.cc-expense-message{font-size:10px;color:#f2bd72;margin:8px 0}
+.cc-expense-list{margin-top:10px}
+.cc-expense-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #292b33}
+.cc-expense-row strong,.cc-expense-row small{display:block}
+.cc-expense-row strong{font-size:11px}
+.cc-expense-row small{font-size:9px;color:#9297a2;margin-top:3px}
+.cc-expense-row>b{font-size:12px;white-space:nowrap}
 /* RED HACKER-STYLE OWNER LOGIN */
 .login-wrap{max-width:470px;margin:48px auto 35px;position:relative;isolation:isolate}
 .login-wrap:before{content:"";position:absolute;inset:-35px -25px;background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);z-index:-1;pointer-events:none}
@@ -886,6 +901,8 @@ const seedCars = [
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = [];
+let expenses = [];
+let expenseMessage = "";
 let customerFleet = [];
 let customerFleetLoading = true;
 let customerFleetError = "";
@@ -1148,6 +1165,9 @@ async function loadOwnerDatabase(){
   }
 
   bookings = (reservationRows || []).map(bookingFromDatabase);
+  const {data:expenseRows,error:expenseError}=await supabaseClient.from("expenses").select("*").order("expense_date",{ascending:false}).limit(100);
+  expenses=expenseError?[]:(expenseRows||[]);
+  expenseMessage=expenseError?"Expense ledger unavailable: "+expenseError.message:"";
   await astroLoadMemory();
   const {data:notificationPrefs}=await supabaseClient.from("astro_notification_preferences").select("*").maybeSingle();
   astroNotificationPrefs=notificationPrefs||{push_enabled:false,sms_enabled:false,phone_e164:"",sms_verified_at:null,critical_only_sms:true};
@@ -1597,6 +1617,37 @@ async function askAstro(question){
 }
 
 /* OWNER COMMAND CENTER */
+async function addExpense(event){
+  event.preventDefault();
+  if(!isAuthorizedOwner() || !currentSession?.user?.id) return;
+  const form=document.getElementById("expenseForm");
+  if(!form) return;
+  const data=new FormData(form);
+  const amount=Number(data.get("amount"));
+  const category=String(data.get("category")||"");
+  const description=String(data.get("description")||"").trim();
+  const expenseDate=String(data.get("expense_date")||"");
+  const vehicleId=String(data.get("vehicle_id")||"")||null;
+  const allowed=["maintenance","insurance","cleaning","fuel","registration","other"];
+  if(!Number.isFinite(amount)||amount<=0||!allowed.includes(category)||!description||description.length>240||!expenseDate){
+    expenseMessage="Enter a valid amount, category, description, and date.";
+    render();
+    return;
+  }
+  const button=form.querySelector('button[type="submit"]');
+  if(button){button.disabled=true;button.textContent="Saving…";}
+  const {data:row,error}=await supabaseClient.from("expenses").insert({
+    owner_id:currentSession.user.id,vehicle_id:vehicleId,amount,category,description,expense_date:expenseDate
+  }).select().single();
+  if(error){
+    expenseMessage="Expense was not saved: "+error.message;
+  }else{
+    expenses=[row,...expenses];
+    expenseMessage="Expense saved to your owner ledger.";
+  }
+  render();
+}
+
 function ownerOverview(){
   const available=cars.filter(c=>c.status==="Available").length;
   const active=cars.filter(c=>c.status==="Rented").length;
@@ -1608,6 +1659,10 @@ function ownerOverview(){
   const pendingValue=bookings.filter(b=>b.status==="pending").reduce((sum,b)=>sum+Number(b.totalPrice||0),0);
   const dailyRateCapacity=cars.filter(c=>c.status==="Available").reduce((sum,c)=>sum+Number(c.rate||0),0);
   const utilization=cars.length?Math.round((active/cars.length)*100):0;
+  const currentMonth=new Date().toISOString().slice(0,7);
+  const monthSpend=expenses.filter(e=>String(e.expense_date||"").slice(0,7)===currentMonth).reduce((sum,e)=>sum+Number(e.amount||0),0);
+  const expenseRows=expenses.slice().sort((a,b)=>String(b.expense_date||"").localeCompare(String(a.expense_date||""))).slice(0,5);
+  const expenseMarkup=expenseRows.length?expenseRows.map(e=>{const vehicle=cars.find(v=>String(v.id)===String(e.vehicle_id));return `<div class="cc-expense-row"><div><strong>${astroEscape(e.description)}</strong><small>${astroEscape(e.category)} · ${e.expense_date||""}${vehicle?" · "+astroEscape(vehicle.name):""}</small></div><b>${money(e.amount)}</b></div>`;}).join(""):'<p class="muted">No expenses recorded yet. Add your first business expense above.</p>';
   const upcomingBookings=bookings
     .filter(b=>["pending","confirmed","active"].includes(b.status)&&b.pickupISO&&b.returnISO&&new Date(b.returnISO)>=new Date())
     .sort((a,b)=>new Date(a.pickupISO)-new Date(b.pickupISO))
@@ -1663,7 +1718,20 @@ function ownerOverview(){
         <div><small>Available fleet daily-rate capacity</small><strong>${money(dailyRateCapacity)}<em>/day</em></strong></div>
         <div><small>Fleet utilization</small><strong>${utilization}%</strong></div>
       </div>
-      <p class="cc-footnote">Booking values are based on reservation totals, not verified payments. Collected revenue and expenses will appear when payment and expense tracking are connected.</p>
+      <div class="cc-expense-ledger">
+        <div class="cc-expense-heading"><div><b>EXPENSE LEDGER</b><small>Month-to-date spend · ${money(monthSpend)}</small></div></div>
+        <form id="expenseForm" class="cc-expense-form">
+          <input id="expenseAmount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Amount $" required aria-label="Expense amount">
+          <select id="expenseCategory" name="category" required aria-label="Expense category"><option value="maintenance">Maintenance</option><option value="insurance">Insurance</option><option value="cleaning">Cleaning</option><option value="fuel">Fuel</option><option value="registration">Registration</option><option value="other">Other</option></select>
+          <input id="expenseDescription" name="description" maxlength="240" placeholder="What was this expense?" required aria-label="Expense description">
+          <input id="expenseDate" name="expense_date" type="date" value="${new Date().toISOString().slice(0,10)}" required aria-label="Expense date">
+          <select id="expenseVehicle" name="vehicle_id" aria-label="Related vehicle"><option value="">Business-wide / no vehicle</option>${cars.map(v=>`<option value="${v.id}">${astroEscape(v.name)}</option>`).join("")}</select>
+          <button type="submit">ADD EXPENSE</button>
+        </form>
+        ${expenseMessage?'<p class="cc-expense-message">'+astroEscape(expenseMessage)+'</p>':""}
+        <div class="cc-expense-list">${expenseMarkup}</div>
+      </div>
+      <p class="cc-footnote">Booking values are reservation totals, not verified payments. Expenses are owner-entered and do not include bank transactions automatically.</p>
     </article>
     <article class="cc-intel-card">
       <div class="cc-panel-head"><div><span class="eyebrow">UP NEXT</span><h2>Pickup & return schedule</h2></div><button class="btn ghost" data-go="bookings">View all ↗</button></div>
@@ -2198,6 +2266,8 @@ function render(){
   }
 
   if(vehicleForm) vehicleForm.onsubmit = addVehicle;
+  const expenseForm=document.getElementById("expenseForm");
+  if(expenseForm) expenseForm.onsubmit=addExpense;
 
   const photoInput = document.getElementById("vehiclePhoto");
   if(photoInput) photoInput.onchange = handleVehiclePhotoSelection;
