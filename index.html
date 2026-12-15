@@ -935,15 +935,32 @@ function vehicleFromDatabase(v){
 
 function bookingFromDatabase(b){
   const vehicle = cars.find(c => String(c.id) === String(b.vehicle_id));
+  const pickup = b.pickup_date ? new Date(b.pickup_date) : null;
+  const returned = b.return_date ? new Date(b.return_date) : null;
+  const validDates = pickup && returned &&
+    Number.isFinite(pickup.getTime()) &&
+    Number.isFinite(returned.getTime()) &&
+    returned > pickup;
+  const rentalDays = validDates
+    ? Math.max(1,Math.ceil((Date.UTC(returned.getFullYear(),returned.getMonth(),returned.getDate())-
+        Date.UTC(pickup.getFullYear(),pickup.getMonth(),pickup.getDate()))/86400000))
+    : null;
+  const dailyRate = Number(vehicle?.rate || 0);
 
   return {
     id:b.id,
+    vehicleId:b.vehicle_id,
     name:vehicle?.name || "Vehicle reservation",
     customer:b.customer_name || "Customer",
     phone:b.customer_phone || "",
     email:b.customer_email || "",
-    start:b.pickup_date ? new Date(b.pickup_date).toLocaleDateString() : "",
-    end:b.return_date ? new Date(b.return_date).toLocaleDateString() : "",
+    start:pickup ? pickup.toLocaleDateString() : "",
+    end:returned ? returned.toLocaleDateString() : "",
+    pickupISO:validDates ? pickup.toISOString() : null,
+    returnISO:validDates ? returned.toISOString() : null,
+    rentalDays,
+    dailyRate,
+    estimatedValue:validDates && dailyRate > 0 ? rentalDays*dailyRate : null,
     status:b.status || "pending"
   };
 }
@@ -1352,28 +1369,53 @@ async function askAstro(question){
   }else{
     const status=document.getElementById("astroStatus");
     if(status) status.textContent="GEMINI AI THINKING…";
+    const now = new Date();
+    const next30Days = new Date(now.getTime()+30*86400000);
+    const activeReservations = bookings.filter(b=>b.status!=="declined");
+    const estimateTotal = list => list.reduce((sum,b)=>sum+(Number.isFinite(b.estimatedValue)?b.estimatedValue:0),0);
     const snapshot={
-      totalVehicles:cars.length,
-      available:cars.filter(c=>c.status==="Available").length,
-      rented:cars.filter(c=>c.status==="Rented").length,
-      maintenance:cars.filter(c=>c.status==="Maintenance").length,
-      pendingReservations:bookings.filter(b=>b.status==="pending").length,
-      confirmedReservations:bookings.filter(b=>b.status==="confirmed").length,
-      declinedReservations:bookings.filter(b=>b.status==="declined").length,
-      vehicles:cars.slice(0,20).map(c=>({
-        name:c.name,
-        status:c.status,
-        dailyRate:Number(c.rate||0)
-      })),
-      upcomingReservations:bookings
-        .filter(b=>b.status!=="declined")
-        .slice(0,12)
-        .map(b=>({
-          vehicle:b.name,
-          pickup:b.start,
-          return:b.end,
-          status:b.status
+      generatedAt:now.toISOString(),
+      currency:"USD",
+      dataScope:"Current records loaded from the MANUEL RENTALS owner database.",
+      fleet:{
+        total:cars.length,
+        available:cars.filter(c=>c.status==="Available").length,
+        rented:cars.filter(c=>c.status==="Rented").length,
+        maintenance:cars.filter(c=>c.status==="Maintenance").length,
+        inactive:cars.filter(c=>c.status==="Inactive").length,
+        vehicles:cars.slice(0,50).map(c=>({
+          name:c.name,
+          status:c.status,
+          dailyRate:Number(c.rate||0)
         }))
+      },
+      reservations:{
+        total:bookings.length,
+        pending:bookings.filter(b=>b.status==="pending").length,
+        confirmed:bookings.filter(b=>b.status==="confirmed").length,
+        declined:bookings.filter(b=>b.status==="declined").length,
+        upcoming30Days:activeReservations.filter(b=>{
+          const d=b.pickupISO?new Date(b.pickupISO):null;
+          return d && d>=now && d<=next30Days;
+        }).length,
+        estimatedValuePendingUSD:estimateTotal(bookings.filter(b=>b.status==="pending")),
+        estimatedValueConfirmedUSD:estimateTotal(bookings.filter(b=>b.status==="confirmed")),
+        records:activeReservations.slice(0,40).map(b=>({
+          vehicle:b.name,
+          pickup:b.pickupISO,
+          return:b.returnISO,
+          status:b.status,
+          rentalDays:b.rentalDays,
+          dailyRateUSD:b.dailyRate,
+          estimatedValueUSD:b.estimatedValue
+        }))
+      },
+      savedOwnerNotes:astroGetMemory().slice(0,15).map(note=>note.text),
+      limitations:[
+        "No payment ledger or verified payment transactions are connected.",
+        "Estimated booking values are daily rate multiplied by calendar rental days; they are not actual revenue or collected payments.",
+        "Customer names, phone numbers, email addresses, and license details are intentionally excluded."
+      ]
     };
     const history=astroMessages.slice(-9,-1).map(m=>({
       role:m.role==="you"?"user":"model",
@@ -1440,7 +1482,7 @@ function ownerOverview(){
       <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
       <button type="submit">ASK ASTRO ↗</button>
     </form>
-    <p class="manuel-ai-note">Gemini runs through your private Supabase Edge Function. Astro receives a limited operations snapshot; customer names and contact details are not sent. Saved notes remain local to this browser. Direct booking actions, payments, pricing negotiation, and GPS are not connected yet.</p>
+    <p class="manuel-ai-note">Gemini runs through your private Supabase Edge Function. Astro receives fleet and reservation summaries, estimated booking values, and your saved owner notes. Customer names and contact details are excluded. Estimates are not collected revenue. Chat access is read-only; booking changes, payments, and GPS are not connected.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
