@@ -842,6 +842,7 @@ const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
 const OWNER_EMAIL = "v.manuel512@yahoo.com";
 const OWNER_ACCESS_HASH = "#owner-access";
+const ASTRO_VAPID_PUBLIC_KEY = "BPTwpeN8U7-WICoBwy3_eYKAGsREpHRQxbfo-KP78uWEYW9rK314xz26KBXf-AnyEZ2MRMullTmZbS_jEVfa62M";
 
 if (!window.supabase) {
   document.getElementById("app").innerHTML =
@@ -881,6 +882,10 @@ let loginTimer = null;
 let databaseLoading = false;
 let databaseLoaded = false;
 let databaseError = "";
+let astroNotificationPrefs = {push_enabled:false,sms_enabled:false,phone_e164:"",sms_verified_at:null,critical_only_sms:true};
+let astroPushEnabledThisDevice = false;
+let astroSmsCodeSent = false;
+let astroNotificationMessage = "";
 let bookingUpdatingId = null;
 let vehicleSaving = false;
 let vehicleMessage = "";
@@ -908,6 +913,94 @@ function go(p){
   page = p;
   render();
 }
+
+function urlBase64ToUint8Array(base64String){
+  const padding="=".repeat((4-base64String.length%4)%4);
+  const raw=atob((base64String+padding).replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+}
+async function astroRefreshPushState(){
+  try{
+    if(!("serviceWorker" in navigator))return;
+    const reg=await navigator.serviceWorker.ready;
+    astroPushEnabledThisDevice=!!(await reg.pushManager.getSubscription());
+  }catch(_){astroPushEnabledThisDevice=false;}
+}
+async function astroEnablePush(){
+  if(!isAuthorizedOwner())return;
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+    astroNotificationMessage="This browser does not support web push. On iPhone, add MANUEL RENTALS to your Home Screen first.";
+    render();return;
+  }
+  try{
+    const permission=await Notification.requestPermission();
+    if(permission!=="granted"){astroNotificationMessage="Notifications were not allowed. You can enable them in your browser settings.";render();return;}
+    const reg=await navigator.serviceWorker.ready;
+    const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(ASTRO_VAPID_PUBLIC_KEY)});
+    const sub=subscription.toJSON();
+    const {error:prefError}=await supabaseClient.from("astro_notification_preferences")
+      .upsert({user_id:currentSession.user.id,push_enabled:true},{onConflict:"user_id"});
+    if(prefError)throw prefError;
+    const {error:subError}=await supabaseClient.from("astro_push_subscriptions").upsert({
+      user_id:currentSession.user.id,endpoint:sub.endpoint,p256dh:sub.keys.p256dh,auth_secret:sub.keys.auth,user_agent:navigator.userAgent.slice(0,300)
+    },{onConflict:"endpoint"});
+    if(subError)throw subError;
+    astroNotificationPrefs.push_enabled=true;astroPushEnabledThisDevice=true;
+    astroNotificationMessage="Push is enabled on this device. Astro will alert you when an operational event is detected.";
+  }catch(error){
+    console.error("Astro push setup failed:",error);
+    astroNotificationMessage="Push setup failed: "+(error.message||"Please try again.");
+  }
+  render();
+}
+async function astroDisablePush(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){
+      await supabaseClient.from("astro_push_subscriptions").delete().eq("endpoint",sub.endpoint);
+      await sub.unsubscribe();
+    }
+    const {count}=await supabaseClient.from("astro_push_subscriptions").select("id",{count:"exact",head:true}).eq("user_id",currentSession.user.id);
+    if(!count){
+      await supabaseClient.from("astro_notification_preferences").update({push_enabled:false}).eq("user_id",currentSession.user.id);
+      astroNotificationPrefs.push_enabled=false;
+    }
+    astroPushEnabledThisDevice=false;astroNotificationMessage="Push notifications are disabled on this device.";
+  }catch(error){astroNotificationMessage="Could not disable push: "+(error.message||"Please retry.");}
+  render();
+}
+async function astroSendSmsCode(){
+  const phone=document.getElementById("astroPhoneInput")?.value.trim()||"";
+  const {data,error}=await supabaseClient.functions.invoke("astro-notifications",{body:{action:"send_sms_verification",phone}});
+  if(error||data?.error){astroNotificationMessage=data?.error||error.message;render();return;}
+  astroNotificationPrefs.phone_e164=phone;astroSmsCodeSent=true;
+  astroNotificationMessage="Verification code sent. Check your phone.";
+  render();
+}
+async function astroVerifySmsCode(){
+  const phone=document.getElementById("astroPhoneInput")?.value.trim()||astroNotificationPrefs.phone_e164;
+  const code=document.getElementById("astroSmsCode")?.value.trim()||"";
+  const {data,error}=await supabaseClient.functions.invoke("astro-notifications",{body:{action:"check_sms_verification",phone,code}});
+  if(error||data?.error){astroNotificationMessage=data?.error||error.message;render();return;}
+  astroNotificationPrefs.phone_e164=phone;astroNotificationPrefs.sms_verified_at=new Date().toISOString();
+  astroSmsCodeSent=false;astroNotificationMessage="Phone verified. SMS is still off until you explicitly opt in below.";
+  render();
+}
+async function astroSetSmsEnabled(enabled){
+  if(!isAuthorizedOwner()||enabled&&!astroNotificationPrefs.sms_verified_at)return;
+  const consent=document.getElementById("astroSmsConsent");
+  if(enabled&& !consent?.checked){astroNotificationMessage="Please confirm SMS consent before enabling text alerts.";render();return;}
+  const {error}=await supabaseClient.from("astro_notification_preferences").upsert({
+    user_id:currentSession.user.id,phone_e164:astroNotificationPrefs.phone_e164,
+    sms_verified_at:astroNotificationPrefs.sms_verified_at,sms_enabled:enabled,critical_only_sms:true
+  },{onConflict:"user_id"});
+  if(error){astroNotificationMessage="Could not update SMS settings: "+error.message;render();return;}
+  astroNotificationPrefs.sms_enabled=enabled;
+  astroNotificationMessage=enabled?"SMS enabled. Astro will text verified critical alerts only.":"SMS alerts disabled.";
+  render();
+}
+
 
 /* DATABASE MAPPING */
 function vehicleFromDatabase(v){
@@ -1031,6 +1124,9 @@ async function loadOwnerDatabase(){
 
   bookings = (reservationRows || []).map(bookingFromDatabase);
   await astroLoadMemory();
+  const {data:notificationPrefs}=await supabaseClient.from("astro_notification_preferences").select("*").maybeSingle();
+  astroNotificationPrefs=notificationPrefs||{push_enabled:false,sms_enabled:false,phone_e164:"",sms_verified_at:null,critical_only_sms:true};
+  await astroRefreshPushState();
 
   databaseLoading = false;
   databaseLoaded = true;
@@ -1733,12 +1829,20 @@ function settings(){
   </div>
   <div class="card section">
     <div class="eyebrow">Astro / background delivery</div><h2>Reach me outside the command center.</h2>
-    <p class="muted">Background delivery is being configured. Your notification preferences will live here.</p>
-    <div class="row"><div><b>Web push</b><div class="tiny muted">Phone and desktop notifications, even when the site is closed.</div></div><span class="status warn">Service worker added · delivery setup pending</span></div>
+    <div class="row"><div><b>Web push</b><div class="tiny muted">Phone and desktop notifications, even when the site is closed.</div></div><span class="status ${astroPushEnabledThisDevice?"":"warn"}">${astroPushEnabledThisDevice?"Enabled on this device":"Not enabled here"}</span></div>
+    <div class="actions"><button class="btn" id="astroPushToggle">${astroPushEnabledThisDevice?"Disable push on this device":"Enable push on this device"}</button></div>
     <div class="divider"></div>
-    <div class="row"><div><b>SMS alerts</b><div class="tiny muted">Critical return and reservation alerts by text.</div></div><span class="status warn">Messaging provider setup pending</span></div>
+    <div><b>SMS alerts</b><div class="tiny muted">Verified phone · critical operational events only.</div></div>
+    <input id="astroPhoneInput" type="tel" placeholder="+12125550123" value="${astroEscape(astroNotificationPrefs.phone_e164||"")}" style="width:100%;margin:10px 0;padding:12px;border-radius:10px;background:#11151a;border:1px solid var(--line);color:var(--text)">
+    <div class="actions"><button class="btn secondary" id="astroSendSmsCode">Send verification code</button></div>
+    ${astroSmsCodeSent?'<div class="actions"><input id="astroSmsCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Verification code" style="flex:1;min-width:0;padding:12px;border-radius:10px;background:#11151a;border:1px solid var(--line);color:var(--text)"><button class="btn" id="astroVerifySms">Verify phone</button></div>':""}
+    <div class="tiny muted">${astroNotificationPrefs.sms_verified_at?"Verified phone: "+astroEscape(astroNotificationPrefs.phone_e164):"Phone not verified yet."}</div>
+    <label class="tiny" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="astroSmsConsent" type="checkbox" ${astroNotificationPrefs.sms_enabled?"checked":""} ${!astroNotificationPrefs.sms_verified_at?"disabled":""}> I agree to receive automated operational text alerts from MANUEL RENTALS. Message frequency varies. Message and data rates may apply. Reply STOP to opt out.</label>
+    <div class="actions"><button class="btn" id="astroSmsEnable" ${!astroNotificationPrefs.sms_verified_at?"disabled":""}>${astroNotificationPrefs.sms_enabled?"Turn SMS off":"Enable critical SMS alerts"}</button></div>
+    <div class="tiny muted">SMS defaults to critical alerts only, such as overdue returns. You can turn it off any time.</div>
+    ${astroNotificationMessage?'<div class="notice section">'+astroEscape(astroNotificationMessage)+'</div>':""}
     <div class="divider"></div>
-    <div class="tiny muted">Push on iPhone requires adding the website to your Home Screen and allowing notifications. SMS will only be sent to a number you verify and explicitly opt in.</div>
+    <div class="tiny muted">On iPhone, add this website to your Home Screen before enabling push. Keep notifications enabled in iOS settings.</div>
   </div>
   <div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div>
   <div class="actions"><button class="btn secondary" id="resetDemo">Reset customer preview data</button><button class="btn" id="logoutButton">Log out</button></div>`;
@@ -2006,6 +2110,15 @@ function render(){
   app.querySelectorAll("[data-go]").forEach(b =>
     b.onclick = () => go(b.dataset.go)
   );
+
+  const pushToggle=document.getElementById("astroPushToggle");
+  if(pushToggle)pushToggle.onclick=()=>astroPushEnabledThisDevice?astroDisablePush():astroEnablePush();
+  const smsSend=document.getElementById("astroSendSmsCode");
+  if(smsSend)smsSend.onclick=astroSendSmsCode;
+  const smsVerify=document.getElementById("astroVerifySms");
+  if(smsVerify)smsVerify.onclick=astroVerifySmsCode;
+  const smsEnable=document.getElementById("astroSmsEnable");
+  if(smsEnable)smsEnable.onclick=()=>astroSetSmsEnabled(!astroNotificationPrefs.sms_enabled);
 
   /* SINGLE OWNER FLEET ACTION HANDLERS */
   const add = document.getElementById("addCar");
