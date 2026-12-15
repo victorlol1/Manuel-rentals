@@ -1451,9 +1451,20 @@ async function addVehicle(event){
   databaseLoaded = true;
   databaseError = "";
 
+  const savedPhotoPath = result.data?.photo_path || "";
+  const photoWasSelected = !!photoFile;
+
   vehicleMessage = wasEditing
-    ? "✓ Vehicle successfully updated in your database."
-    : "✓ Vehicle successfully saved to your database.";
+    ? (photoWasSelected && savedPhotoPath
+        ? "✓ Vehicle updated and photo uploaded successfully."
+        : photoWasSelected
+          ? "Vehicle updated, but Supabase did not return a photo path. Edit the vehicle and try uploading its photo again."
+          : "✓ Vehicle successfully updated in your database.")
+    : (photoWasSelected && savedPhotoPath
+        ? "✓ Vehicle saved and photo uploaded successfully."
+        : photoWasSelected
+          ? "Vehicle saved, but Supabase did not return a photo path. Edit the vehicle and try uploading its photo again."
+          : "✓ Vehicle successfully saved to your database.");
 
   render();
 }
