@@ -1081,9 +1081,10 @@ function tabs(){
       ["profile","◉","Profile"]
     ];
 
+  const alertCount=mode==="owner"?astroGetOperationalAlerts().length:0;
   nav.innerHTML = list.map(([id,ic,t]) =>
     `<button class="${page===id?"active":""}" data-page="${id}">
-      <b>${ic}</b>${t}
+      <b>${ic}</b>${t}${id==="alerts"&&alertCount?` <span class="nav-count">${alertCount}</span>`:""}
     </button>`
   ).join("");
 
@@ -1281,9 +1282,10 @@ function astroWelcome(){
   astroWelcomed=true;
   const pending=bookings.filter(b=>b.status==="pending").length;
   const available=cars.filter(c=>c.status==="Available").length;
+  const attention=astroGetOperationalAlerts().length;
   const line=pending
-    ? "Welcome back, boss. "+pending+" reservation request"+(pending===1?" is":"s are")+" waiting for your decision. "+available+" vehicle"+(available===1?" is":"s are")+" marked available. I’ve kept the engines warm."
-    : "Welcome back, boss. Systems are synced: "+cars.length+" vehicles on file, "+available+" currently available, and no pending reservation requests. A suspiciously peaceful dashboard.";
+    ? "Welcome back, boss. "+pending+" reservation request"+(pending===1?" is":"s are")+" waiting for your decision. "+available+" vehicle"+(available===1?" is":"s are")+" marked available. I’m also watching "+attention+" operational alert"+(attention===1:"":"s")+"."
+    : "Welcome back, boss. Systems are synced: "+cars.length+" vehicles on file, "+available+" currently available, and "+attention+" operational alert"+(attention===1:"":"s")+". All systems looking respectable.";
   astroMessages.push({role:"astro",text:line});
   astroMessages=astroMessages.slice(-20);
 }
