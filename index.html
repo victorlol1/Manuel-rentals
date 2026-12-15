@@ -331,7 +331,7 @@ async function loadCustomerFleet(){
 
   const {data,error} = await supabaseClient
     .from("vehicles")
-    .select("*")
+    .select("id,make,model,year,daily_rate,status,photo_path")
     .eq("status","available")
     .order("created_at",{ascending:false});
 
@@ -881,7 +881,7 @@ async function createPreviewBooking(vehicleId){
     return;
   }
 
-  const {data,error} = await supabaseClient
+  const {error} = await supabaseClient
     .from("reservations")
     .insert({
       vehicle_id:c.id,
@@ -891,9 +891,7 @@ async function createPreviewBooking(vehicleId){
       pickup_date:start,
       return_date:end,
       status:"pending"
-    })
-    .select("id,customer_name,pickup_date,return_date,status")
-    .single();
+    });
 
   if(error){
     alert("Your request could not be submitted: "+error.message);
@@ -901,12 +899,11 @@ async function createPreviewBooking(vehicleId){
   }
 
   customerBookings.push({
-    id:data.id,
     name:c.name,
-    customer:data.customer_name,
-    start:data.pickup_date,
-    end:data.return_date,
-    status:data.status
+    customer:customer.trim(),
+    start,
+    end,
+    status:"pending"
   });
   saveCustomerData();
 
