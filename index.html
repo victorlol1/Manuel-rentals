@@ -647,7 +647,9 @@ function carCard(c){
   return `
   <div class="card section">
     <div class="vehicle">
-      <div class="caricon">🚘</div>
+      ${c.photoUrl
+        ? `<img src="${c.photoUrl}" alt="${c.name} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`
+        : `<div class="caricon">🚘</div>`}
       <div style="flex:1;min-width:0">
         <div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>
         <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
