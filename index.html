@@ -240,6 +240,9 @@ const seedCars = [
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = [];
+let customerFleet = [];
+let customerFleetLoading = true;
+let customerFleetError = "";
 let customerBookings = JSON.parse(localStorage.getItem("mr_customer_bookings") || "[]");
 
 let mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
@@ -318,6 +321,30 @@ function bookingFromDatabase(b){
     end:b.return_date ? new Date(b.return_date).toLocaleDateString() : "",
     status:b.status || "pending"
   };
+}
+
+/* LOAD PUBLIC CUSTOMER FLEET */
+async function loadCustomerFleet(){
+  customerFleetLoading = true;
+  customerFleetError = "";
+  render();
+
+  const {data,error} = await supabaseClient
+    .from("vehicles")
+    .select("*")
+    .eq("status","available")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    customerFleet = [];
+    customerFleetError = "Vehicle listings could not be loaded. Please try again later.";
+    console.error("Customer fleet load failed:",error.message);
+  }else{
+    customerFleet = (data||[]).map(vehicleFromDatabase);
+  }
+
+  customerFleetLoading = false;
+  if(mode==="customer" && page==="browse") render();
 }
 
 /* LOAD OWNER DATABASE */
@@ -788,18 +815,24 @@ function settings(){
   <div class="actions"><button class="btn secondary" id="resetDemo">Reset customer preview data</button><button class="btn" id="logoutButton">Log out</button></div>`;
 }
 
-/* CUSTOMER PREVIEW */
+/* CUSTOMER VEHICLE LISTINGS AND RESERVATIONS */
 function browse(){
   return `
   <div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1>
   <p class="sub">A cleaner way to get where you're going.</p>
-  ${seedCars.filter(c=>c.status==="Available").map(c=>`
+  ${customerFleetLoading?'<div class="card muted">Loading available vehicles...</div>':""}
+  ${customerFleetError?`<div class="notice">${customerFleetError}</div>`:""}
+  ${customerFleet.filter(c=>c.status==="Available").map(c=>`
     <div class="card section">
-      <div class="vehicle"><div class="caricon">🚘</div><div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div></div>
+      <div class="vehicle">
+        ${c.photoUrl? `<img src="${c.photoUrl}" alt="${c.name} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`:'<div class="caricon">🚘</div>'}
+        <div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div>
+      </div>
       <div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div>
     </div>
   `).join("")}
-  <div class="tiny section">Vehicle listings and prices are illustrative preview data. Booking requests are not sent to the business yet.</div>`;
+  ${!customerFleetLoading&&!customerFleetError&&!customerFleet.some(c=>c.status==="Available")?'<div class="card muted">No vehicles are currently available. Please check back soon.</div>':""}
+  <div class="tiny section">Availability and vehicle details are loaded from MANUEL RENTALS. Booking requests are subject to owner confirmation.</div>`;
 }
 
 function myBookings(){
@@ -807,8 +840,8 @@ function myBookings(){
   <div class="eyebrow">Your account</div><h1>My trips.</h1>
   ${customerBookings.length
     ? customerBookings.map(b=>`
-      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Preview request</span></div>`).join("")
-    : '<div class="card muted">Your preview booking requests will show here.</div>'}`;
+      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted · Awaiting review</span></div>`).join("")
+    : '<div class="card muted">Your submitted booking requests will show here on this device.</div>'}`;
 }
 
 function profile(){
@@ -817,16 +850,18 @@ function profile(){
   <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
 }
 
-/* CUSTOMER PREVIEW BOOKING */
-function createPreviewBooking(vehicleId){
-  const c = seedCars.find(x=>x.id===Number(vehicleId));
+/* CUSTOMER RESERVATION REQUEST */
+async function createPreviewBooking(vehicleId){
+  const c = customerFleet.find(x=>String(x.id)===String(vehicleId));
   if(!c) return;
 
   const customer = prompt("Your name");
-  if(!customer) return;
+  if(!customer?.trim()) return;
 
   const phone = prompt("Phone number");
-  if(!phone) return;
+  if(!phone?.trim()) return;
+
+  const email = prompt("Email address (optional)") || "";
 
   const start = prompt("Pickup date (YYYY-MM-DD)");
   if(!start) return;
@@ -834,10 +869,48 @@ function createPreviewBooking(vehicleId){
   const end = prompt("Return date (YYYY-MM-DD)");
   if(!end) return;
 
-  customerBookings.push({name:c.name,customer,phone,start,end});
+  const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+  if(!datePattern.test(start)||!datePattern.test(end)){
+    alert("Please enter both dates in YYYY-MM-DD format.");
+    return;
+  }
+  const pickup = new Date(start+"T00:00:00");
+  const dropoff = new Date(end+"T00:00:00");
+  if(Number.isNaN(pickup.getTime())||Number.isNaN(dropoff.getTime())||dropoff<=pickup){
+    alert("Return date must be later than pickup date.");
+    return;
+  }
+
+  const {data,error} = await supabaseClient
+    .from("reservations")
+    .insert({
+      vehicle_id:c.id,
+      customer_name:customer.trim(),
+      customer_phone:phone.trim(),
+      customer_email:email.trim()||null,
+      pickup_date:start,
+      return_date:end,
+      status:"pending"
+    })
+    .select("id,customer_name,pickup_date,return_date,status")
+    .single();
+
+  if(error){
+    alert("Your request could not be submitted: "+error.message);
+    return;
+  }
+
+  customerBookings.push({
+    id:data.id,
+    name:c.name,
+    customer:data.customer_name,
+    start:data.pickup_date,
+    end:data.return_date,
+    status:data.status
+  });
   saveCustomerData();
 
-  alert("Preview request saved on this device. This is not a confirmed reservation.");
+  alert("Your booking request was submitted! MANUEL RENTALS will review it. This is not a confirmed reservation.");
   go("mybookings");
 }
 
@@ -1037,6 +1110,8 @@ async function initializeApp(){
 
   if(isAuthorizedOwner() && mode === "owner"){
     await loadOwnerDatabase();
+  }else{
+    await loadCustomerFleet();
   }
 }
 
