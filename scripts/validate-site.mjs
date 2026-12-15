@@ -35,7 +35,7 @@ else {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "manuel-rentals-check-"));
   try {
     for (let i = 0; i < blocks.length; i++) {
-      const file = path.join(temp, `inline-${i + 1}.mjs`);
+      const file = path.join(temp, `inline-${i + 1}.cjs`);
       fs.writeFileSync(file, blocks[i]);
       const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
       if (result.status !== 0) {
