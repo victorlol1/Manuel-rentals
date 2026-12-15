@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,83 +7,30 @@
 <meta name="theme-color" content="#101114">
 <title>MANUEL RENTALS</title>
 <link rel="manifest" href="manifest.webmanifest">
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
-<title>MANUEL RENTALS</title>
-<link rel="manifest" href="manifest.webmanifest">
-<style>
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101114">
-<title>MANUEL RENTALS</title>
-<link rel="manifest" href="manifest.webmanifest">
-/* ADMIN AUTHENTICATION */
-body:not(.auth-ready) .shell {
-  display: none;
-}
 
-#authGate {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 22px;
-  background: #0b0c0f;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 420px;
-  background: #14161b;
-  border: 1px solid #343039;
-  border-radius: 18px;
-  padding: 25px;
-}
-
-.auth-card h1 {
-  font-size: 28px;
-  margin: 12px 0 5px;
-}
-
-.auth-card input {
-  width: 100%;
-  padding: 14px;
-  background: #0b0c0f;
-  color: white;
-  border: 1px solid #343039;
-  border-radius: 10px;
-}
-
-.auth-error {
-  color: #ff858b;
-  font-size: 12px;
-  margin-top: 12px;
-}
-
-body.auth-ready #authGate {
-  display: none;
-}
 <style>
 :root{--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e24;--line:#2b2f38;--text:#f5f6f8;--muted:#9299a5;--red:#e23b43;--red2:#8f2028;--green:#61c99a;--amber:#e8b75a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
 .shell{max-width:1120px;margin:auto;min-height:100vh;padding:18px 16px 96px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 22px;border-bottom:1px solid var(--line)}
-.brand{font-weight:850;letter-spacing:.13em;font-size:15px}.brand span{color:var(--red)}
+.brand{font-weight:850;letter-spacing:.13em;font-size:15px}
+.brand span{color:var(--red)}
 .pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}
 h1{font-size:clamp(27px,6vw,40px);line-height:1.08;margin:25px 0 8px;letter-spacing:-.04em}
-h2{font-size:19px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 22px}.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:14px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 22px}
+.eyebrow{color:var(--red);font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}
-.stat{font-size:25px;font-weight:800;letter-spacing:-.04em}.label{font-size:12px;color:var(--muted);margin-top:3px}
-.section{margin-top:24px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stat{font-size:25px;font-weight:800;letter-spacing:-.04em}
+.label{font-size:12px;color:var(--muted);margin-top:3px}
+.section{margin-top:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .btn{border:0;border-radius:11px;padding:12px 15px;background:var(--red);color:white;font-weight:750;min-height:44px}
 .btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
@@ -91,12 +39,17 @@ h2{font-size:19px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#101115f2;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
 .navinner{display:flex;max-width:720px;width:100%;justify-content:space-around;gap:3px}
 .nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:8px 5px;min-width:54px}
-.nav button.active{color:white}.nav b{display:block;font-size:17px;margin-bottom:2px}
-.vehicle{display:flex;gap:13px;align-items:center}.caricon{width:68px;height:54px;border-radius:12px;background:linear-gradient(145deg,#292d35,#17191e);display:grid;place-items:center;font-size:26px;flex:none}
+.nav button.active{color:white}
+.nav b{display:block;font-size:17px;margin-bottom:2px}
+.vehicle{display:flex;gap:13px;align-items:center}
+.caricon{width:68px;height:54px;border-radius:12px;background:linear-gradient(145deg,#292d35,#17191e);display:grid;place-items:center;font-size:26px;flex:none}
 .status{font-size:11px;border-radius:999px;padding:4px 8px;background:#1b392d;color:var(--green);white-space:nowrap}
-.status.warn{background:#3a2e18;color:var(--amber)}.status.off{background:#392024;color:#ff858b}
-.muted{color:var(--muted);font-size:12px}.divider{border-top:1px solid var(--line);margin:13px 0}
-.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}
+.status.warn{background:#3a2e18;color:var(--amber)}
+.status.off{background:#392024;color:#ff858b}
+.muted{color:var(--muted);font-size:12px}
+.divider{border-top:1px solid var(--line);margin:13px 0}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;color:var(--muted)}
 .field input,.field select{width:100%;background:#0e1014;border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--text);min-height:46px}
 .notice{border:1px solid #553036;background:#241619;padding:13px;border-radius:12px;color:#f1c6c8;font-size:12px}
 .map{height:220px;border:1px solid var(--line);border-radius:15px;background:radial-gradient(ellipse at 30% 30%,#242a30,#111318 70%);position:relative;overflow:hidden}
@@ -104,10 +57,24 @@ h2{font-size:19px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
 .map:after{transform:rotate(55deg);top:0;left:52%;width:2px;height:130%;box-shadow:42px 0 #353b43,-48px 0 #353b43}
 .pin{position:absolute;z-index:1;background:var(--red);border:2px solid #ffc1c4;border-radius:50%;width:12px;height:12px;box-shadow:0 0 0 5px #e23b4333}
 .pinlabel{position:absolute;z-index:1;font-size:10px;background:#101216;border:1px solid #444;padding:3px 6px;border-radius:5px}
-.hidden{display:none!important}.wide{grid-column:1/-1}.tiny{font-size:11px;color:var(--muted)}
-@media(min-width:700px){.shell{padding-top:26px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid .wide{grid-column:span 2}.nav{position:static;border:1px solid var(--line);border-radius:14px;margin-top:22px}.navinner{max-width:none}.shell{padding-bottom:24px}}
-@media(max-width:360px){.grid3{grid-template-columns:1fr 1fr}.stat{font-size:22px}}
-/* OWNER COMMAND CENTER — scoped so customer screens retain their original look */
+.hidden{display:none!important}
+.wide{grid-column:1/-1}
+.tiny{font-size:11px;color:var(--muted)}
+
+@media(min-width:700px){
+.shell{padding-top:26px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid .wide{grid-column:span 2}
+.nav{position:static;border:1px solid var(--line);border-radius:14px;margin-top:22px}
+.navinner{max-width:none}
+.shell{padding-bottom:24px}
+}
+@media(max-width:360px){
+.grid3{grid-template-columns:1fr 1fr}
+.stat{font-size:22px}
+}
+
+/* OWNER COMMAND CENTER */
 body.owner-mode{background:#07090d;background-image:radial-gradient(ellipse at 82% 0%,#3a1018 0,transparent 34%),linear-gradient(145deg,#090b10,#07080b 65%)}
 body.owner-mode .shell{max-width:1440px}
 body.owner-mode .top{border-color:#3b2028}
@@ -115,7 +82,7 @@ body.owner-mode .brand span{color:#ff354b;text-shadow:0 0 16px #ff354b88}
 body.owner-mode .pill{border-color:#49232c;background:#160d12;color:#ff9aa5}
 body.owner-mode .nav{background:#090b10f2;border-color:#3b2028}
 body.owner-mode .nav button.active{color:#ff5264}
-body.owner-mode .nav button.active b{ text-shadow:0 0 12px #ff354b }
+body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:25px 0 18px}
 .command-head h1{margin:7px 0 6px;font-size:clamp(30px,5vw,48px);letter-spacing:-.055em}
 .command-head .sub{margin:0;max-width:620px}
@@ -152,186 +119,755 @@ body.owner-mode .nav button.active b{ text-shadow:0 0 12px #ff354b }
 .ai-box p{font-size:11px;color:#b9aeb3;line-height:1.55;margin:10px 0}
 .command-vehicle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #2c2c34}
 .command-vehicle:first-of-type{border-top:0}
-.command-vehicle strong{font-size:11px;display:block}.command-vehicle small{font-size:9px;color:#8f929c}
+.command-vehicle strong{font-size:11px;display:block}
+.command-vehicle small{font-size:9px;color:#8f929c}
 .command-vehicle .status{font-size:9px}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
-@media(max-width:760px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.command-columns{grid-template-columns:1fr}.command-head{align-items:flex-start;flex-direction:column}.command-map{height:220px}}
 
+/* OWNER LOGIN */
+.login-wrap{max-width:430px;margin:55px auto 30px}
+.login-card{background:linear-gradient(145deg,#191a20,#101116);border:1px solid #4a2931;border-radius:18px;padding:24px;box-shadow:0 15px 55px #0007}
+.login-card h1{font-size:30px;margin:10px 0}
+.login-card .sub{line-height:1.6}
+.login-icon{width:48px;height:48px;border-radius:14px;background:#35131d;border:1px solid #71303e;display:grid;place-items:center;font-size:23px;margin-bottom:18px}
+.login-error{color:#ff9299;background:#35161b;border:1px solid #71303e;border-radius:9px;padding:11px;font-size:12px;margin-top:12px}
+.login-success{color:#83dbb2;background:#142c22;border:1px solid #28563e;border-radius:9px;padding:11px;font-size:12px;margin-top:12px}
+.login-card .btn{width:100%;margin-top:12px}
+.login-foot{font-size:10px;color:#858995;text-align:center;margin-top:18px}
+@media(max-width:760px){
+.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.command-columns{grid-template-columns:1fr}
+.command-head{align-items:flex-start;flex-direction:column}
+.command-map{height:220px}
+}
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+
 <body>
 <div class="shell">
-<header class="top"><div class="brand">MANUEL <span>RENTALS</span></div><div class="row"><span class="pill" id="modeLabel">OWNER PREVIEW</span><button class="btn secondary" id="switchMode">Customer view</button></div></header>
+<header class="top">
+  <div class="brand">MANUEL <span>RENTALS</span></div>
+  <div class="row">
+    <span class="pill" id="modeLabel">CUSTOMER VIEW</span>
+    <button class="btn secondary" id="switchMode">Owner login</button>
+  </div>
+</header>
 <main id="app"></main>
 <nav class="nav"><div class="navinner" id="nav"></div></nav>
 </div>
+
 <script>
-const seedCars=[
+/* =========================================
+   SUPABASE CONNECTION
+========================================= */
+
+const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
+
+const OWNER_EMAIL = "v.manuel512@yahoo.com";
+
+if (!window.supabase) {
+  document.getElementById("app").innerHTML =
+    '<div class="notice">Supabase could not load. Check your internet connection and refresh.</div>';
+  throw new Error("Supabase library failed to load.");
+}
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
+);
+
+/* =========================================
+   APPLICATION DATA
+========================================= */
+
+const seedCars = [
 {id:1,name:"2022 Honda Accord Sport",plate:"DEMO-101",rate:79,status:"Available",miles:28410,location:"Philadelphia, PA"},
 {id:2,name:"2021 Ford Escape SE",plate:"DEMO-202",rate:69,status:"Rented",miles:41620,location:"Philadelphia, PA"},
 {id:3,name:"2023 GMC Sierra 1500",plate:"DEMO-303",rate:139,status:"Maintenance",miles:12750,location:"Philadelphia, PA"}
 ];
-let cars=JSON.parse(localStorage.getItem("mr_cars")||"null")||seedCars;
-let bookings=JSON.parse(localStorage.getItem("mr_bookings")||"[]");
-let mode="owner",page="overview";
-const app=document.getElementById("app"),nav=document.getElementById("nav");
-const save=()=>{localStorage.setItem("mr_cars",JSON.stringify(cars));localStorage.setItem("mr_bookings",JSON.stringify(bookings))};
-const money=n=>"$"+Number(n).toLocaleString("en-US");
-function go(p){page=p;render()}
-function tabs(){let list=mode==="owner"?[["overview","▦","Overview"],["fleet","🚘","Fleet"],["bookings","▤","Bookings"],["alerts","⚑","Alerts"],["settings","⚙","Settings"]]:[["browse","⌕","Browse"],["mybookings","▤","My trips"],["profile","◉","Profile"]];nav.innerHTML=list.map(([id,ic,t])=>`<button class="${page===id?"active":""}" data-page="${id}"><b>${ic}</b>${t}</button>`).join("");nav.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.page))}
-function ownerOverview(){let available=cars.filter(c=>c.status==="Available").length,active=cars.filter(c=>c.status==="Rented").length,service=cars.filter(c=>c.status==="Maintenance").length;return `
-<div class="command-head"><div><div class="eyebrow">MANUEL RENTALS / OPERATIONS CENTER</div><h1>Command Center<span style="color:#ff465d">.</span></h1><p class="sub">Fleet intelligence, asset status and business activity — all from one control room.</p></div><div class="live-chip"><span class="live-dot"></span> OWNER SYSTEM · DEMO MODE</div></div>
-<div class="command-grid">
-<div class="command-stat accent"><div class="kicker">Total fleet</div><div class="value">${String(cars.length).padStart(2,"0")}</div><div class="delta">Registered vehicles</div></div>
-<div class="command-stat"><div class="kicker">Available assets</div><div class="value">${String(available).padStart(2,"0")}</div><div class="delta">Ready for booking</div></div>
-<div class="command-stat"><div class="kicker">Active rentals</div><div class="value">${String(active).padStart(2,"0")}</div><div class="delta">Currently checked out</div></div>
-<div class="command-stat"><div class="kicker">Service queue</div><div class="value">${String(service).padStart(2,"0")}</div><div class="delta">Vehicles in maintenance</div></div>
-</div>
-<div class="command-columns"><div>
-<section class="command-panel"><div class="panel-top"><h2>Fleet tracking grid</h2><span class="mini-tag">SIMULATED MAP</span></div><div class="command-map"><div class="map-hud">PHILADELPHIA REGION / GRID 01</div><span class="map-pin" style="left:25%;top:38%"></span><span class="map-pin-label" style="left:28%;top:34%">UNIT 001 · PARKED</span><span class="map-pin" style="left:68%;top:62%"></span><span class="map-pin-label" style="left:71%;top:58%">UNIT 002 · RENTED</span><span class="map-pin" style="left:48%;top:76%;background:#e8b75a;box-shadow:0 0 0 6px #e8b75a33,0 0 17px #e8b75a"></span><span class="map-pin-label" style="left:51%;top:72%">UNIT 003 · SERVICE</span><div class="map-disclaimer">Illustrative positions only · live GPS not connected</div></div></section>
-<section class="command-panel section"><div class="panel-top"><h2>Asset deployment</h2><button class="btn ghost" data-go="fleet">Manage fleet</button></div>${cars.slice(0,4).map(c=>`<div class="command-vehicle"><div><strong>${c.name}</strong><small>${c.plate} · ${Number(c.miles).toLocaleString()} mi · ${c.location}</small></div><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>`).join("")||'<div class="muted">No vehicles registered.</div>'}</section>
-</div><div>
-<section class="command-panel"><div class="panel-top"><h2>System integrity</h2><span class="mini-tag">PREVIEW</span></div><div class="system-list">
-<div><div class="system-row"><span>Fleet database</span><span class="system-state">LOCAL ONLY</span></div><div class="system-track"><span style="--w:35%"></span></div></div>
-<div><div class="system-row"><span>GPS telemetry</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
-<div><div class="system-row"><span>Payment gateway</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
-<div><div class="system-row"><span>Identity verification</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
-<div><div class="system-row"><span>Alerts & notifications</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
-</div></section>
-<div class="ai-box"><div class="ai-title"><span class="ai-orb"></span> AI OPERATIONS ASSISTANT</div><p>Your future command assistant will monitor fleet activity, summarize revenue, flag unusual events and prepare customer communications for your approval.</p><span class="mini-tag">CONCEPT MODULE · NOT CONNECTED</span></div>
-<section class="command-panel section"><div class="panel-top"><h2>Activity queue</h2><button class="btn ghost" data-go="bookings">View bookings</button></div><div class="command-vehicle"><div><strong>Booking requests</strong><small>Customer reservations awaiting review</small></div><b>${bookings.length}</b></div><div class="command-vehicle"><div><strong>Security alerts</strong><small>Live tracker alerts are not connected</small></div><span class="system-state">OFFLINE</span></div></section>
-</div></div>
-<div class="command-note">CONTROL NOTE: All map pins and system indicators are visual demo elements. This dashboard does not receive live vehicle locations, speed, tracker health, payments or alerts yet. Real integrations and secure owner authentication are required before operational use.</div>`}
 
-function carCard(c){return `<div class="card section"><div class="vehicle"><div class="caricon">🚘</div><div style="flex:1;min-width:0"><div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div><div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div><div class="muted">${c.location} · ${money(c.rate)}/day</div></div></div></div>`}
-function fleet(){return `<div class="eyebrow">Asset management</div><h1>Your fleet.</h1><p class="sub">Add and manage sample vehicle records before the real fleet arrives.</p><div class="actions"><button class="btn" id="addCar">＋ Add vehicle</button></div><div id="carList">${cars.map(carCard).join("")}</div>`}
-function bookingList(){return `<div class="eyebrow">Reservations</div><h1>Bookings.</h1><p class="sub">Requests created in this preview appear here.</p>${bookings.length?bookings.map((b,i)=>`<div class="card section"><div class="row"><h3>${b.name}</h3><span class="status warn">Request</span></div><div class="muted">${b.start} → ${b.end}</div><div class="muted">${b.customer} · ${b.phone}</div></div>`).join(""):`<div class="card muted">No bookings yet. Customer requests will appear here.</div>`}`}
-function alerts(){return `<div class="eyebrow">Security center</div><h1>Alerts.</h1><p class="sub">This is where connected tracker alerts will appear.</p><div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div><div class="card section"><h3>Planned alert types</h3><p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p></div>`}
-function settings(){return `<div class="eyebrow">Control room</div><h1>Settings.</h1><div class="card"><h3>Business profile</h3><div class="muted">MANUEL RENTALS · Philadelphia, PA</div><div class="divider"></div><h3>System connections</h3><p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p><span class="status warn">Not connected</span></div><div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div><div class="actions"><button class="btn secondary" id="resetDemo">Reset demo data</button></div>`}
-function browse(){return `<div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1><p class="sub">A cleaner way to get where you're going.</p>${cars.filter(c=>c.status==="Available").map(c=>`<div class="card section"><div class="vehicle"><div class="caricon">🚘</div><div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div></div><div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div></div>`).join("")||'<div class="card muted">No vehicles currently listed.</div>'}<div class="tiny section">Vehicle listings and prices are illustrative preview data.</div>`}
-function myBookings(){return `<div class="eyebrow">Your account</div><h1>My trips.</h1>${bookings.length?bookings.map(b=>`<div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted</span></div>`).join(""):'<div class="card muted">Your booking requests will show here.</div>'}`}
-function profile(){return `<div class="eyebrow">Customer profile</div><h1>Your account.</h1><div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`}
-function render(){document.body.classList.toggle("owner-mode",mode==="owner");document.getElementById("modeLabel").textContent=mode==="owner"?"OWNER PREVIEW":"CUSTOMER PREVIEW";document.getElementById("switchMode").textContent=mode==="owner"?"Customer view":"Owner view";tabs();let views={overview:ownerOverview,fleet,bookings:bookingList,alerts,settings,browse,mybookings:myBookings,profile};app.innerHTML=(views[page]||ownerOverview)();
-document.getElementById("switchMode").onclick=()=>{mode=mode==="owner"?"customer":"owner";page=mode==="owner"?"overview":"browse";render()};
-app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-const add=document.getElementById("addCar");if(add)add.onclick=()=>{let name=prompt("Vehicle name (example: 2022 Honda Accord Sport)");if(!name)return;let rate=Number(prompt("Daily rate in dollars","75"));if(!Number.isFinite(rate)||rate<=0){alert("Enter a valid daily rate.");return}cars.push({id:Date.now(),name,plate:"DEMO-"+String(cars.length+1).padStart(3,"0"),rate,status:"Available",miles:0,location:"Philadelphia, PA"});save();render()};
-app.querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>{let c=cars.find(x=>x.id===Number(b.dataset.book));let customer=prompt("Your name");if(!customer)return;let phone=prompt("Phone number");if(!phone)return;let start=prompt("Pickup date (YYYY-MM-DD)");if(!start)return;let end=prompt("Return date (YYYY-MM-DD)");if(!end)return;bookings.push({name:c.name,customer,phone,start,end});save();alert("Demo booking request saved on this device.");go("mybookings")});
-const reset=document.getElementById("resetDemo");if(reset)reset.onclick=()=>{if(confirm("Reset all local demo vehicles and bookings?")){cars=seedCars;bookings=[];save();render()}};
+let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
+let bookings = JSON.parse(localStorage.getItem("mr_bookings") || "[]");
+
+let mode = "customer";
+let page = "browse";
+let currentSession = null;
+let authReady = false;
+let loginError = "";
+let loginLoading = false;
+
+const app = document.getElementById("app");
+const nav = document.getElementById("nav");
+
+const save = () => {
+  localStorage.setItem("mr_cars",JSON.stringify(cars));
+  localStorage.setItem("mr_bookings",JSON.stringify(bookings));
+};
+
+const money = n => "$" + Number(n).toLocaleString("en-US");
+
+function isAuthorizedOwner(){
+  return !!(
+    currentSession &&
+    currentSession.user &&
+    currentSession.user.email &&
+    currentSession.user.email.toLowerCase() === OWNER_EMAIL
+  );
 }
-render();
-</script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+function go(p){
+  page = p;
+  render();
+}
 
-<div id="authGate">
-  <form class="auth-card" id="loginForm">
-    <div class="eyebrow">MANUEL RENTALS</div>
-    <h1>Owner Login.</h1>
-    <p class="muted">Authorized access only.</p>
+/* =========================================
+   NAVIGATION
+========================================= */
 
-    <div class="field">
-      <label>Email address</label>
-      <input id="loginEmail" type="email"
-        placeholder="Your admin email" required>
+function tabs(){
+  if(mode === "owner" && !isAuthorizedOwner()){
+    nav.innerHTML = "";
+    return;
+  }
+
+  let list = mode === "owner"
+    ? [
+      ["overview","▦","Overview"],
+      ["fleet","🚘","Fleet"],
+      ["bookings","▤","Bookings"],
+      ["alerts","⚑","Alerts"],
+      ["settings","⚙","Settings"]
+    ]
+    : [
+      ["browse","⌕","Browse"],
+      ["mybookings","▤","My trips"],
+      ["profile","◉","Profile"]
+    ];
+
+  nav.innerHTML = list.map(([id,ic,t]) =>
+    `<button class="${page===id?"active":""}" data-page="${id}">
+      <b>${ic}</b>${t}
+    </button>`
+  ).join("");
+
+  nav.querySelectorAll("button").forEach(b =>
+    b.onclick = () => go(b.dataset.page)
+  );
+}
+
+/* =========================================
+   OWNER LOGIN SCREEN
+========================================= */
+
+function loginScreen(){
+  return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">🔐</div>
+      <div class="eyebrow">MANUEL RENTALS / RESTRICTED ACCESS</div>
+      <h1>Owner login.</h1>
+      <p class="sub">Sign in with your authorized owner account to access your Command Center.</p>
+
+      <form id="ownerLoginForm">
+        <div class="field">
+          <label for="ownerEmail">Owner email</label>
+          <input
+            id="ownerEmail"
+            type="email"
+            autocomplete="username"
+            placeholder="Enter your owner email"
+            value="V.Manuel512@yahoo.com"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="ownerPassword">Password</label>
+          <input
+            id="ownerPassword"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          >
+        </div>
+
+        <button class="btn" id="loginButton" type="submit" ${loginLoading?"disabled":""}>
+          ${loginLoading?"Signing in...":"Sign in to Command Center"}
+        </button>
+      </form>
+
+      ${loginError ? `<div class="login-error">${loginError}</div>` : ""}
+
+      <div class="login-foot">
+        Authorized owner account only.<br>
+        MANUEL RENTALS · SECURE ACCESS
+      </div>
     </div>
+  </div>`;
+}
 
-    <div class="field">
-      <label>Password</label>
-      <input id="loginPassword" type="password"
-        placeholder="Your password" required>
-    </div>
+async function handleOwnerLogin(event){
+  event.preventDefault();
 
-    <button class="btn" type="submit"
-      style="width:100%;margin-top:12px">
-      Sign in
-    </button>
+  if(loginLoading) return;
 
-    <div id="loginError" class="auth-error"></div>
-  </form>
-</div>
+  const email = document.getElementById("ownerEmail").value.trim().toLowerCase();
+  const password = document.getElementById("ownerPassword").value;
 
-<script>
-const SUPABASE_URL =
-  "https://qggyibvyxxzrwlledmed.supabase.co";
+  if(email !== OWNER_EMAIL){
+    loginError = "This email is not authorized for owner access.";
+    render();
+    return;
+  }
 
-const SUPABASE_KEY =
-  "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
+  loginLoading = true;
+  loginError = "";
+  render();
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+  const {data,error} = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
 
-const loginForm = document.getElementById("loginForm");
-const loginError = document.getElementById("loginError");
+  loginLoading = false;
 
-function showDashboard() {
-  document.body.classList.add("auth-ready");
-  document.body.classList.add("owner-mode");
+  if(error){
+    loginError = "Login failed. Check your email and password, then try again.";
+    render();
+    return;
+  }
 
+  if(!data.user || !data.user.email ||
+     data.user.email.toLowerCase() !== OWNER_EMAIL){
+    await supabaseClient.auth.signOut();
+    currentSession = null;
+    loginError = "This account is not authorized for owner access.";
+    render();
+    return;
+  }
+
+  currentSession = data.session;
+  loginError = "";
   mode = "owner";
   page = "overview";
   render();
+}
 
-  if (!document.getElementById("logoutButton")) {
-    const logout = document.createElement("button");
-    logout.id = "logoutButton";
-    logout.className = "btn ghost";
-    logout.textContent = "Log out";
+/* =========================================
+   OWNER COMMAND CENTER
+========================================= */
 
-    document.querySelector(".top .row").appendChild(logout);
+function ownerOverview(){
+  let available = cars.filter(c=>c.status==="Available").length;
+  let active = cars.filter(c=>c.status==="Rented").length;
+  let service = cars.filter(c=>c.status==="Maintenance").length;
 
-    logout.onclick = async () => {
-      const { error } = await supabaseClient.auth.signOut();
+  return `
+<div class="command-head">
+  <div>
+    <div class="eyebrow">MANUEL RENTALS / OPERATIONS CENTER</div>
+    <h1>Command Center<span style="color:#ff465d">.</span></h1>
+    <p class="sub">Fleet intelligence, asset status and business activity — all from one control room.</p>
+  </div>
+  <div class="live-chip"><span class="live-dot"></span> OWNER SYSTEM · DEMO MODE</div>
+</div>
 
-      if (error) {
-        alert(error.message);
+<div class="command-grid">
+  <div class="command-stat accent">
+    <div class="kicker">Total fleet</div>
+    <div class="value">${String(cars.length).padStart(2,"0")}</div>
+    <div class="delta">Registered vehicles</div>
+  </div>
+  <div class="command-stat">
+    <div class="kicker">Available assets</div>
+    <div class="value">${String(available).padStart(2,"0")}</div>
+    <div class="delta">Ready for booking</div>
+  </div>
+  <div class="command-stat">
+    <div class="kicker">Active rentals</div>
+    <div class="value">${String(active).padStart(2,"0")}</div>
+    <div class="delta">Currently checked out</div>
+  </div>
+  <div class="command-stat">
+    <div class="kicker">Service queue</div>
+    <div class="value">${String(service).padStart(2,"0")}</div>
+    <div class="delta">Vehicles in maintenance</div>
+  </div>
+</div>
+
+<div class="command-columns">
+<div>
+<section class="command-panel">
+  <div class="panel-top">
+    <h2>Fleet tracking grid</h2>
+    <span class="mini-tag">SIMULATED MAP</span>
+  </div>
+  <div class="command-map">
+    <div class="map-hud">PHILADELPHIA REGION / GRID 01</div>
+    <span class="map-pin" style="left:25%;top:38%"></span>
+    <span class="map-pin-label" style="left:28%;top:34%">UNIT 001 · PARKED</span>
+    <span class="map-pin" style="left:68%;top:62%"></span>
+    <span class="map-pin-label" style="left:71%;top:58%">UNIT 002 · RENTED</span>
+    <span class="map-pin" style="left:48%;top:76%;background:#e8b75a;box-shadow:0 0 0 6px #e8b75a33,0 0 17px #e8b75a"></span>
+    <span class="map-pin-label" style="left:51%;top:72%">UNIT 003 · SERVICE</span>
+    <div class="map-disclaimer">Illustrative positions only · live GPS not connected</div>
+  </div>
+</section>
+
+<section class="command-panel section">
+  <div class="panel-top">
+    <h2>Asset deployment</h2>
+    <button class="btn ghost" data-go="fleet">Manage fleet</button>
+  </div>
+  ${cars.slice(0,4).map(c=>`
+    <div class="command-vehicle">
+      <div>
+        <strong>${c.name}</strong>
+        <small>${c.plate} · ${Number(c.miles).toLocaleString()} mi · ${c.location}</small>
+      </div>
+      <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
+    </div>
+  `).join("") || '<div class="muted">No vehicles registered.</div>'}
+</section>
+</div>
+
+<div>
+<section class="command-panel">
+  <div class="panel-top">
+    <h2>System integrity</h2>
+    <span class="mini-tag">PREVIEW</span>
+  </div>
+  <div class="system-list">
+    <div>
+      <div class="system-row"><span>Fleet database</span><span class="system-state">LOCAL ONLY</span></div>
+      <div class="system-track"><span style="--w:35%"></span></div>
+    </div>
+    <div>
+      <div class="system-row"><span>GPS telemetry</span><span class="system-state">NOT LINKED</span></div>
+      <div class="system-track"><span style="--w:4%"></span></div>
+    </div>
+    <div>
+      <div class="system-row"><span>Payment gateway</span><span class="system-state">NOT LINKED</span></div>
+      <div class="system-track"><span style="--w:4%"></span></div>
+    </div>
+    <div>
+      <div class="system-row"><span>Identity verification</span><span class="system-state">NOT LINKED</span></div>
+      <div class="system-track"><span style="--w:4%"></span></div>
+    </div>
+    <div>
+      <div class="system-row"><span>Alerts & notifications</span><span class="system-state">NOT LINKED</span></div>
+      <div class="system-track"><span style="--w:4%"></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ai-box">
+  <div class="ai-title"><span class="ai-orb"></span> AI OPERATIONS ASSISTANT</div>
+  <p>Your future command assistant will monitor fleet activity, summarize revenue, flag unusual events and prepare customer communications for your approval.</p>
+  <span class="mini-tag">CONCEPT MODULE · NOT CONNECTED</span>
+</div>
+
+<section class="command-panel section">
+  <div class="panel-top">
+    <h2>Activity queue</h2>
+    <button class="btn ghost" data-go="bookings">View bookings</button>
+  </div>
+  <div class="command-vehicle">
+    <div><strong>Booking requests</strong><small>Customer reservations awaiting review</small></div>
+    <b>${bookings.length}</b>
+  </div>
+  <div class="command-vehicle">
+    <div><strong>Security alerts</strong><small>Live tracker alerts are not connected</small></div>
+    <span class="system-state">OFFLINE</span>
+  </div>
+</section>
+</div>
+</div>
+
+<div class="command-note">
+CONTROL NOTE: All map pins and system indicators are visual demo elements. This dashboard does not receive live vehicle locations, speed, tracker health, payments or alerts yet. Real integrations and database security are still required before operational use.
+</div>`;
+}
+
+/* =========================================
+   CUSTOMER AND OWNER PAGES
+========================================= */
+
+function carCard(c){
+  return `
+  <div class="card section">
+    <div class="vehicle">
+      <div class="caricon">🚘</div>
+      <div style="flex:1;min-width:0">
+        <div class="row">
+          <h3>${c.name}</h3>
+          <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
+        </div>
+        <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
+        <div class="muted">${c.location} · ${money(c.rate)}/day</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fleet(){
+  return `
+  <div class="eyebrow">Asset management</div>
+  <h1>Your fleet.</h1>
+  <p class="sub">Add and manage sample vehicle records before the real fleet arrives.</p>
+  <div class="actions"><button class="btn" id="addCar">＋ Add vehicle</button></div>
+  <div id="carList">${cars.map(carCard).join("")}</div>`;
+}
+
+function bookingList(){
+  return `
+  <div class="eyebrow">Reservations</div>
+  <h1>Bookings.</h1>
+  <p class="sub">Requests created in this preview appear here.</p>
+  ${bookings.length
+    ? bookings.map(b=>`
+      <div class="card section">
+        <div class="row"><h3>${b.name}</h3><span class="status warn">Request</span></div>
+        <div class="muted">${b.start} → ${b.end}</div>
+        <div class="muted">${b.customer} · ${b.phone}</div>
+      </div>`).join("")
+    : '<div class="card muted">No bookings yet. Customer requests will appear here.</div>'
+  }`;
+}
+
+function alerts(){
+  return `
+  <div class="eyebrow">Security center</div>
+  <h1>Alerts.</h1>
+  <p class="sub">This is where connected tracker alerts will appear.</p>
+  <div class="card">
+    <div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div>
+    <p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p>
+  </div>
+  <div class="card section">
+    <h3>Planned alert types</h3>
+    <p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p>
+  </div>`;
+}
+
+function settings(){
+  return `
+  <div class="eyebrow">Control room</div>
+  <h1>Settings.</h1>
+  <div class="card">
+    <h3>Business profile</h3>
+    <div class="muted">MANUEL RENTALS · Philadelphia, PA</div>
+    <div class="divider"></div>
+    <h3>Signed in as</h3>
+    <div class="muted">${currentSession?.user?.email || OWNER_EMAIL}</div>
+    <div class="divider"></div>
+    <h3>System connections</h3>
+    <p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p>
+    <span class="status warn">Not fully connected</span>
+  </div>
+  <div class="section notice">
+    For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.
+  </div>
+  <div class="actions">
+    <button class="btn secondary" id="resetDemo">Reset demo data</button>
+    <button class="btn" id="logoutButton">Log out</button>
+  </div>`;
+}
+
+function browse(){
+  return `
+  <div class="eyebrow">Private vehicle rentals</div>
+  <h1>Find your next ride.</h1>
+  <p class="sub">A cleaner way to get where you're going.</p>
+  ${cars.filter(c=>c.status==="Available").map(c=>`
+    <div class="card section">
+      <div class="vehicle">
+        <div class="caricon">🚘</div>
+        <div>
+          <h3>${c.name}</h3>
+          <div class="muted">${money(c.rate)} / day</div>
+          <span class="status">Available</span>
+        </div>
+      </div>
+      <div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div>
+    </div>
+  `).join("") || '<div class="card muted">No vehicles currently listed.</div>'}
+  <div class="tiny section">Vehicle listings and prices are illustrative preview data.</div>`;
+}
+
+function myBookings(){
+  return `
+  <div class="eyebrow">Your account</div>
+  <h1>My trips.</h1>
+  ${bookings.length
+    ? bookings.map(b=>`
+      <div class="card section">
+        <h3>${b.name}</h3>
+        <div class="muted">${b.start} → ${b.end}</div>
+        <span class="status warn">Request submitted</span>
+      </div>`).join("")
+    : '<div class="card muted">Your booking requests will show here.</div>'
+  }`;
+}
+
+function profile(){
+  return `
+  <div class="eyebrow">Customer profile</div>
+  <h1>Your account.</h1>
+  <div class="card">
+    <h3>Welcome to MANUEL RENTALS</h3>
+    <p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p>
+    <span class="status warn">Preview only</span>
+  </div>`;
+}
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+async function logoutOwner(){
+  const {error} = await supabaseClient.auth.signOut();
+
+  if(error){
+    alert("Could not log out. Please try again.");
+    return;
+  }
+
+  currentSession = null;
+  mode = "customer";
+  page = "browse";
+  loginError = "";
+  render();
+}
+
+/* =========================================
+   RENDER APPLICATION
+========================================= */
+
+function render(){
+
+  const authorized = isAuthorizedOwner();
+
+  // Never display owner pages without an authorized session.
+  if(mode === "owner" && !authorized && authReady){
+    page = "login";
+  }
+
+  document.body.classList.toggle(
+    "owner-mode",
+    mode === "owner" && authorized
+  );
+
+  document.getElementById("modeLabel").textContent =
+    mode === "owner" && authorized
+      ? "OWNER SESSION ACTIVE"
+      : mode === "owner"
+        ? "OWNER LOGIN"
+        : "CUSTOMER VIEW";
+
+  document.getElementById("switchMode").textContent =
+    mode === "owner"
+      ? "Customer view"
+      : "Owner login";
+
+  tabs();
+
+  if(!authReady){
+    app.innerHTML = `
+      <div class="login-wrap">
+        <div class="card">
+          <h2>Connecting securely...</h2>
+          <p class="muted">Checking your authentication session.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if(mode === "owner" && !authorized){
+    app.innerHTML = loginScreen();
+
+    const loginForm = document.getElementById("ownerLoginForm");
+    if(loginForm){
+      loginForm.addEventListener("submit",handleOwnerLogin);
+    }
+    return;
+  }
+
+  const views = {
+    overview:ownerOverview,
+    fleet,
+    bookings:bookingList,
+    alerts,
+    settings,
+    browse,
+    mybookings:myBookings,
+    profile
+  };
+
+  app.innerHTML = (views[page] || browse)();
+
+  document.getElementById("switchMode").onclick = () => {
+    if(mode === "owner"){
+      mode = "customer";
+      page = "browse";
+    }else{
+      mode = "owner";
+      page = isAuthorizedOwner() ? "overview" : "login";
+      loginError = "";
+    }
+    render();
+  };
+
+  app.querySelectorAll("[data-go]").forEach(b =>
+    b.onclick = () => go(b.dataset.go)
+  );
+
+  const add = document.getElementById("addCar");
+
+  if(add){
+    add.onclick = () => {
+      let name = prompt("Vehicle name (example: 2022 Honda Accord Sport)");
+      if(!name) return;
+
+      let rate = Number(prompt("Daily rate in dollars","75"));
+
+      if(!Number.isFinite(rate) || rate <= 0){
+        alert("Enter a valid daily rate.");
         return;
       }
 
-      location.reload();
+      cars.push({
+        id:Date.now(),
+        name,
+        plate:"DEMO-"+String(cars.length+1).padStart(3,"0"),
+        rate,
+        status:"Available",
+        miles:0,
+        location:"Philadelphia, PA"
+      });
+
+      save();
+      render();
     };
   }
-}
 
-loginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  loginError.textContent = "Signing in...";
+  app.querySelectorAll("[data-book]").forEach(b =>
+    b.onclick = () => {
+      let c = cars.find(x=>x.id===Number(b.dataset.book));
+      if(!c) return;
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
+      let customer = prompt("Your name");
+      if(!customer) return;
 
-  const { data, error } =
-    await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+      let phone = prompt("Phone number");
+      if(!phone) return;
 
-  if (error || !data.session) {
-    loginError.textContent =
-      error ? error.message : "Login failed.";
-    return;
+      let start = prompt("Pickup date (YYYY-MM-DD)");
+      if(!start) return;
+
+      let end = prompt("Return date (YYYY-MM-DD)");
+      if(!end) return;
+
+      bookings.push({
+        name:c.name,
+        customer,
+        phone,
+        start,
+        end
+      });
+
+      save();
+      alert("Demo booking request saved on this device.");
+      go("mybookings");
+    }
+  );
+
+  const reset = document.getElementById("resetDemo");
+
+  if(reset){
+    reset.onclick = () => {
+      if(confirm("Reset all local demo vehicles and bookings?")){
+        cars = seedCars.map(c=>({...c}));
+        bookings = [];
+        save();
+        render();
+      }
+    };
   }
 
-  showDashboard();
+  const logout = document.getElementById("logoutButton");
+
+  if(logout){
+    logout.onclick = logoutOwner;
+  }
+}
+
+/* =========================================
+   AUTHENTICATION INITIALIZATION
+========================================= */
+
+// Listen for sign-in, sign-out and session changes.
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+  currentSession = session;
+
+  if(event === "SIGNED_OUT"){
+    mode = "customer";
+    page = "browse";
+  }
+
+  if(session && session.user &&
+     session.user.email &&
+     session.user.email.toLowerCase() !== OWNER_EMAIL){
+
+    currentSession = null;
+    mode = "customer";
+    page = "browse";
+
+    // Do not allow a different authenticated account into the owner area.
+    supabaseClient.auth.signOut();
+  }
+
+  if(authReady){
+    render();
+  }
 });
 
-async function initializeAuth() {
-  const { data, error } =
-    await supabaseClient.auth.getSession();
+// Restore any existing login session.
+async function initializeApp(){
 
-  if (error) {
-    loginError.textContent = error.message;
-    return;
+  const {data,error} = await supabaseClient.auth.getSession();
+
+  if(error){
+    console.error("Session check failed:",error);
+    currentSession = null;
+  }else{
+    currentSession = data.session;
   }
 
-  if (data.session) {
-    showDashboard();
+  authReady = true;
+
+  if(currentSession && !isAuthorizedOwner()){
+    await supabaseClient.auth.signOut();
+    currentSession = null;
   }
+
+  render();
 }
 
-initializeAuth();
-</script>
+initializeApp();
 
-  
-    
+</script>
+</body>
+</html>
