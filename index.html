@@ -4341,33 +4341,20 @@ function mrNotifications(){
 const mrLoadOwnerDatabaseBase=loadOwnerDatabase;loadOwnerDatabase=async function(){const ok=await mrLoadOwnerDatabaseBase();if(ok)await mrLoadTasks();return ok;};
 
 function mrLifecycle(){
-  const today=new Date();today.setHours(0,0,0,0);
-  const dayDiff=d=>{if(!d)return null;const x=new Date(String(d).slice(0,10)+"T00:00:00");return Number.isNaN(x.getTime())?null:Math.ceil((x-today)/86400000);};
-  const docsDue=vehicleDocuments.filter(d=>{const n=dayDiff(d.expires_on);return n!==null&&n<=30;});
-  const serviceDue=maintenanceRecords.filter(m=>{const n=dayDiff(m.next_service_date);return n!==null&&n<=30;});
-  const inspections=vehicleInspections.filter(i=>String(i.condition||"").toLowerCase()==="out_of_service"||String(i.damage_report||"").trim());
-  const totalCosts=expenses.reduce((n,e)=>n+Number(e.amount||0),0);
-  const rows=cars.map(v=>{
-    const d=vehicleDocuments.filter(x=>String(x.vehicle_id)===String(v.id));
-    const m=maintenanceRecords.filter(x=>String(x.vehicle_id)===String(v.id));
-    const i=vehicleInspections.filter(x=>String(x.vehicle_id)===String(v.id));
-    const cost=expenses.filter(x=>String(x.vehicle_id)===String(v.id)).reduce((n,e)=>n+Number(e.amount||0),0);
-    const due=d.filter(x=>{const n=dayDiff(x.expires_on);return n!==null&&n<=30;}).length;
-    const service=m.filter(x=>{const n=dayDiff(x.next_service_date);return n!==null&&n<=30;}).length;
-    const issues=i.filter(x=>String(x.condition||"").toLowerCase()==="out_of_service"||String(x.damage_report||"").trim()).length;
-    return '<div class="hq-record"><div><b>'+mrEsc(v.name)+'</b><small>'+mrEsc(v.status)+' · '+Number(v.miles||0).toLocaleString()+' miles · '+money(v.rate)+'/day</small><small>'+d.length+' documents · '+m.length+' service records · '+i.length+' inspections</small></div><div class="lc-metrics"><span>'+money(cost)+' costs</span><span>'+due+' doc alerts</span><span>'+service+' service alerts</span><span>'+issues+' inspection flags</span></div></div>';
-  }).join("")||'<p class="hq-footnote">Add vehicles to start tracking their lifecycle.</p>';
-  const dueDocs=docsDue.map(d=>{const v=cars.find(x=>String(x.id)===String(d.vehicle_id));const n=dayDiff(d.expires_on);return '<div class="hq-record"><div><b>'+mrEsc(String(d.document_type||"Vehicle document").replaceAll("_"," ").toUpperCase())+' · '+mrEsc(v?.name||"Vehicle")+'</b><small>'+mrEsc(d.expires_on||"No expiry date")+' · '+(n<0?Math.abs(n)+' days overdue':n+' days remaining')+'</small></div><span class="hq-status '+(n<0?"bad":"warn")+'">'+(n<0?"EXPIRED":"DUE SOON")+'</span></div>';}).join("")||'<p class="hq-footnote">No vehicle documents expire within the next 30 days.</p>';
-  const dueService=serviceDue.map(m=>{const v=cars.find(x=>String(x.id)===String(m.vehicle_id));return '<div class="hq-record"><div><b>'+mrEsc(v?.name||"Vehicle")+' · Service due</b><small>'+mrEsc(m.next_service_date)+' · '+mrEsc(m.service_type||m.description||"Scheduled maintenance")+'</small></div><span class="hq-status warn">FOLLOW UP</span></div>';}).join("")||'<p class="hq-footnote">No scheduled service dates fall within the next 30 days.</p>';
-  const issueRows=inspections.slice(0,12).map(i=>{const v=cars.find(x=>String(x.id)===String(i.vehicle_id));return '<div class="hq-record"><div><b>'+mrEsc(v?.name||"Vehicle")+' · Inspection follow-up</b><small>'+mrEsc(i.condition||"Condition not specified")+' · '+mrEsc(i.damage_report||"Out-of-service condition")+'</small></div><span class="hq-status bad">REVIEW</span></div>';}).join("")||'<p class="hq-footnote">No inspection flags are currently recorded.</p>';
-  return mrHead("ASSET INTELLIGENCE","Vehicle Lifecycle HQ","A vehicle-by-vehicle view of readiness, maintenance, compliance records and recorded operating costs.")
-    +mrStats([["Fleet assets",cars.length,"Vehicles registered"],["Documents due",docsDue.length,"Expired or due within 30 days"],["Service due",serviceDue.length,"Scheduled within 30 days"],["Recorded fleet costs",money(totalCosts),"All entered expenses; not total ownership cost"]])
-    +mrPanel("Fleet asset register",rows)
-    +mrPanel("Compliance deadlines",dueDocs)
-    +mrPanel("Upcoming maintenance",dueService)
-    +mrPanel("Inspection follow-ups",issueRows)
-    +'<p class="hq-footnote">This is a read-only roll-up of existing owner records. It does not estimate depreciation, ownership value, insurance coverage, or actual odometer-based service intervals. Add and update source records in Fleet, Vehicle Health and Document Vault.</p>'
-    +'<div class="hq-actions"><button class="btn secondary" data-go="fleet">Manage fleet</button><button class="btn secondary" data-go="maintenance">Vehicle Health</button><button class="btn secondary" data-go="documents">Document Vault</button><button class="btn secondary" data-go="profit">Financial HQ</button></div>';
+ const received=reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="rental");
+ const linked=expenses.filter(e=>e.vehicle_id),unassigned=expenses.filter(e=>!e.vehicle_id);
+ const revenueAll=received.reduce((n,p)=>n+Number(p.amount||0),0);
+ const rows=cars.map(v=>{
+  const ids=bookings.filter(b=>String(b.vehicleId)===String(v.id)).map(b=>String(b.id));
+  const revenue=received.filter(p=>ids.includes(String(p.reservation_id))).reduce((n,p)=>n+Number(p.amount||0),0);
+  const cost=linked.filter(e=>String(e.vehicle_id)===String(v.id)).reduce((n,e)=>n+Number(e.amount||0),0);
+  return '<div class="hq-record"><div><b>'+mrEsc(v.name)+'</b><small>'+mrEsc(v.status)+' · '+Number(v.miles||0).toLocaleString()+' miles · '+money(v.rate)+'/day</small><small>Acquisition cost: <span class="hq-status warn">NOT RECORDED</span> · Depreciation: <span class="hq-status warn">NOT CONFIGURED</span></small></div><div class="lc-metrics"><span>'+money(revenue)+' rental receipts</span><span>'+money(cost)+' linked expenses</span><span>'+money(revenue-cost)+' receipts less costs</span></div></div>';
+ }).join("")||'<p class="hq-footnote">Add vehicles to start your asset portfolio.</p>';
+ return mrHead("ASSET INTELLIGENCE","Asset Portfolio HQ","Vehicle investment performance using recorded rental receipts and vehicle-linked expenses.")
+  +mrStats([["Fleet assets",cars.length,"Registered vehicles"],["Rental receipts",money(revenueAll),"Received rental payments"],["Linked expenses",money(linked.reduce((n,e)=>n+Number(e.amount||0),0)),"Vehicle-assigned expenses"],["Unassigned expenses",money(unassigned.reduce((n,e)=>n+Number(e.amount||0),0)),"Not allocated to an asset"]])
+  +mrPanel("Vehicle investment performance",rows)
+  +mrPanel("Asset valuation & replacement readiness",'<div class="an-defs"><p><b>Acquisition cost, purchase date, financing balance, current market value and resale value:</b> not currently recorded in verified vehicle data.</p><p><b>Receipts less linked expenses:</b> a limited operating contribution indicator, not ROI, net profit, equity or total ownership cost. Deposits and fees are excluded; refunds appear in Financial Intelligence.</p><p>When asset purchase and valuation records are added, this workspace can calculate payback, depreciation estimates and keep/replace/sell comparisons without guessing.</p></div>')
+  +'<div class="hq-actions"><button class="btn secondary" data-go="profit">Financial Intelligence</button><button class="btn secondary" data-go="fleet">Manage fleet</button></div>';
 }
 function mrLifecycleLauncher(){
   const items=[
