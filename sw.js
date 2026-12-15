@@ -12,8 +12,6 @@ self.addEventListener("push", event => {
   const title = String(payload.title || "Astro · MANUEL RENTALS").slice(0, 80);
   const options = {
     body: String(payload.body || "A new operations alert needs your attention.").slice(0, 220),
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
     tag: String(payload.tag || "manuel-rentals-astro").slice(0, 100),
     renotify: false,
     data: { url: payload.url || "./#owner-access" }
