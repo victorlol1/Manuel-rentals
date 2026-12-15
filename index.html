@@ -3663,7 +3663,7 @@ async function mrLoadSecurity(){
   mrSecurityLoading=true;mrSecurityMessage="";
   const {data,error}=await supabaseClient.functions.invoke("astro-notifications",{body:{action:"security_snapshot"}});
   mrSecurityLoading=false;
-  if(error||data?.error){mrSecurityMessage=data?.error||error.message||"Security feed unavailable.";return;}
+  if(error||data?.error){mrSecurityMessage=data?.error||error.message||"Security feed unavailable.";if(page==="security"&&mode==="owner"&&isAuthorizedOwner())render();return;}
   mrSecurityData=data;mrSecurityMessage="";
   if(page==="security"&&mode==="owner"&&isAuthorizedOwner())render();
 }
