@@ -51,3 +51,21 @@ create index if not exists vehicle_documents_owner_id_idx
   on public.vehicle_documents (owner_id);
 create index if not exists vehicle_inspections_owner_id_idx
   on public.vehicle_inspections (owner_id);
+
+
+-- Public vehicle listing hardening (2026-12-15).
+-- The view returns only safe listing fields and is evaluated as the caller.
+-- Grant the anon role only the underlying columns required by the view.
+alter view public.customer_vehicle_listings set (security_invoker = true);
+grant select (id, make, model, year, color, daily_rate, photo_path, status, created_at)
+  on public.vehicles to anon;
+
+-- Owner-only tables are accessed by the authenticated owner portal and
+-- SECURITY DEFINER customer RPCs, not directly by anonymous API clients.
+revoke all privileges on table
+  public.expenses,
+  public.maintenance_records,
+  public.reservations,
+  public.vehicle_documents,
+  public.vehicle_inspections
+from anon;
