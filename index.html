@@ -1380,8 +1380,8 @@ function astroWelcome(){
   const available=cars.filter(c=>c.status==="Available").length;
   const attention=astroGetOperationalAlerts().length;
   const line=pending
-    ? "Welcome back, boss. "+pending+" reservation request"+(pending===1?" is":"s are")+" waiting for your decision. "+available+" vehicle"+(available===1?" is":"s are")+" marked available. I’m also watching "+attention+" operational alert"+(attention===1:"":"s")+"."
-    : "Welcome back, boss. Systems are synced: "+cars.length+" vehicles on file, "+available+" currently available, and "+attention+" operational alert"+(attention===1:"":"s")+". All systems looking respectable.";
+    ? "Welcome back, boss. "+pending+" reservation request"+(pending===1?" is":"s are")+" waiting for your decision. "+available+" vehicle"+(available===1?" is":"s are")+" marked available. I’m also watching "+attention+" operational alert"+(attention===1?"":"s")+"."
+    : "Welcome back, boss. Systems are synced: "+cars.length+" vehicles on file, "+available+" currently available, and "+attention+" operational alert"+(attention===1?"":"s")+". All systems looking respectable.";
   astroMessages.push({role:"astro",text:line});
   astroMessages=astroMessages.slice(-20);
 }
