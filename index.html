@@ -1492,6 +1492,16 @@ function loginScreen(){
 }
 
 /* OWNER LOGIN AUTHENTICATION */
+async function reportOwnerGateFailure(email){
+  try{
+    await supabaseClient.functions.invoke("astro-notifications",{
+      body:{action:"report_failed_owner_login",email:String(email||"").trim().toLowerCase()}
+    });
+  }catch(error){
+    console.warn("Owner security alert could not be submitted.",error);
+  }
+}
+
 async function handleOwnerLogin(event){
   event.preventDefault();
 
@@ -1501,6 +1511,7 @@ async function handleOwnerLogin(event){
   const password = document.getElementById("ownerPassword").value;
 
   if(email !== OWNER_EMAIL){
+    await reportOwnerGateFailure(email);
     loginError = "This email is not authorized for owner access.";
     render();
     return;
@@ -1518,6 +1529,7 @@ async function handleOwnerLogin(event){
   loginLoading = false;
 
   if(error){
+    await reportOwnerGateFailure(email);
     loginError = "Authentication failed. Check your credentials and try again.";
     render();
     return;
