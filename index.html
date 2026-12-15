@@ -921,6 +921,10 @@ function render(){
     button.onclick = () => openVehicleEditor(button.dataset.edit);
   });
 
+  app.querySelectorAll("[data-delete]").forEach(button => {
+    button.onclick = () => deleteVehicle(button.dataset.delete);
+  });
+
   if(add && vehicleForm){
     add.onclick = () => {
       if(!isAuthorizedOwner() || vehicleSaving) return;
@@ -1030,6 +1034,7 @@ initializeApp();
    ========================================= */
 
 let editingVehicleId = null;
+let vehicleDeletingId = null;
 
 /* Preserve original vehicle fields from Supabase */
 function vehicleFromDatabase(v){
@@ -1075,6 +1080,9 @@ function carCard(c){
     <div class="actions">
       <button class="btn secondary" type="button" data-edit="${c.id}">
         Edit vehicle
+      </button>
+      <button class="btn secondary" type="button" data-delete="${c.id}" ${String(vehicleDeletingId)===String(c.id)?"disabled":""}>
+        ${String(vehicleDeletingId)===String(c.id)?"Deleting...":"Delete vehicle"}
       </button>
     </div>
   </div>`;
@@ -1340,6 +1348,56 @@ async function addVehicle(event){
     : "✓ Vehicle successfully saved to your database.";
 
   render();
+}
+
+/* DELETE VEHICLE — OWNER ONLY, WITH CONFIRMATION */
+async function deleteVehicle(id){
+  if(!isAuthorizedOwner()){
+    alert("Owner authorization required.");
+    return;
+  }
+
+  if(vehicleSaving || vehicleDeletingId !== null) return;
+
+  const vehicle = cars.find(c=>String(c.id)===String(id));
+  if(!vehicle){
+    vehicleMessage = "Vehicle could not be found.";
+    render();
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Delete " + vehicle.name + " from your fleet? This permanently removes the vehicle record. This action cannot be undone."
+  );
+
+  if(!confirmed) return;
+
+  vehicleDeletingId = id;
+  vehicleMessage = "";
+  render();
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("vehicles")
+      .delete()
+      .eq("id",id)
+      .select("id")
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data){
+      throw new Error("No vehicle was deleted. Refresh the fleet and try again.");
+    }
+
+    cars = cars.filter(c=>String(c.id)!==String(id));
+    vehicleMessage = "✓ " + vehicle.name + " was deleted from your fleet.";
+  }catch(error){
+    vehicleMessage = "Vehicle was not deleted: " + (error?.message || "Unknown database error.");
+  }finally{
+    vehicleDeletingId = null;
+    render();
+  }
 }
 
 /* END VEHICLE EDIT INTEGRATION */
