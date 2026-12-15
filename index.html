@@ -188,6 +188,7 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 @media(max-width:760px){.vh-grid{grid-template-columns:1fr}.vh-doc-panel{grid-column:auto}.vh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
+.status.good{background:#1b392d;color:var(--green)}
 /* RESERVATION MANAGEMENT HQ */
 .rm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .rm-calendar-panel{margin-top:14px}
@@ -2106,7 +2107,7 @@ function bookingList(){
         ${canPickup?`<button class="btn" data-booking-status="active" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Confirm pickup</button>`:""}
         ${canReturn?`<button class="btn" data-booking-status="completed" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Complete return</button>`:""}
         ${canExtend?`<button class="btn secondary" data-booking-extend="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Extend rental</button>`:""}
-        <button class="btn ghost" data-booking-inspect="${b.id}">Inspection log</button>
+        <button class="btn ghost" data-booking-inspect="${b.id}">Vehicle health</button>
       </div>
       <form class="rm-notes-form" data-booking-notes-form="${b.id}"><input name="owner_notes" maxlength="1000" value="${astroEscape(b.ownerNotes)}" placeholder="Private owner notes"><button class="btn ghost" type="submit" ${bookingUpdatingId===b.id?"disabled":""}>Save note</button></form>
     </article>`;
@@ -2151,6 +2152,8 @@ async function updateBookingStatus(id,nextStatus){
     active:["completed"]
   };
   if(!booking||!(allowed[booking.status]||[]).includes(nextStatus)){databaseError="That reservation transition is not allowed.";render();return;}
+  const linkedVehicle=cars.find(v=>String(v.id)===String(booking.vehicleId));
+  if(nextStatus==="active"&&linkedVehicle&&linkedVehicle.status!=="Available"){databaseError="This vehicle is not marked available. Check its fleet or maintenance status before pickup.";render();return;}
   bookingUpdatingId=id;databaseError="";reservationActionMessage="";render();
   const update={status:nextStatus};
   if(nextStatus==="active")update.pickup_confirmed_at=new Date().toISOString();
@@ -2165,9 +2168,12 @@ async function updateBookingStatus(id,nextStatus){
     bookings=bookings.map(b=>String(b.id)===String(id)?bookingFromDatabase(data):b);
     if(nextStatus==="active"||nextStatus==="completed"){
       const vehicleStatus=nextStatus==="active"?"rented":"available";
-      const {error:vehicleError}=await supabaseClient.from("vehicles").update({status:vehicleStatus}).eq("id",booking.vehicleId);
-      if(vehicleError)reservationActionMessage="Reservation updated, but fleet status needs a manual refresh: "+vehicleError.message;
-      else cars=cars.map(v=>String(v.id)===String(booking.vehicleId)?{...v,status:vehicleStatus==="rented"?"Rented":"Available"}:v);
+      const shouldUpdateVehicle=nextStatus==="active"||linkedVehicle?.status==="Rented";
+      if(shouldUpdateVehicle){
+        const {error:vehicleError}=await supabaseClient.from("vehicles").update({status:vehicleStatus}).eq("id",booking.vehicleId);
+        if(vehicleError)reservationActionMessage="Reservation updated, but fleet status needs a manual refresh: "+vehicleError.message;
+        else cars=cars.map(v=>String(v.id)===String(booking.vehicleId)?{...v,status:vehicleStatus==="rented"?"Rented":"Available"}:v);
+      }
     }
     if(!reservationActionMessage)reservationActionMessage=nextStatus==="confirmed"?"Reservation approved.":nextStatus==="declined"?"Reservation declined.":nextStatus==="active"?"Pickup confirmed. Rental is now active.":"Return recorded. Vehicle marked available.";
   }catch(error){
