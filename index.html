@@ -179,6 +179,7 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .login-card.access-granted .login-divider{background:linear-gradient(90deg,transparent,#35e58b,transparent)}
 .login-card.access-granted .login-foot strong{color:#55f5a1}
 .login-card.access-granted .login-code{border-color:#287c50;color:#55a77b}
+.login-success{color:#a4ffd0;background:#0c291b;border:1px solid #287c50;border-radius:9px;padding:14px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.04em}
 @keyframes accessFlash{0%{transform:scale(.98);filter:brightness(2)}100%{transform:scale(1);filter:brightness(1)}}
 .login-card.access-granted{animation:accessFlash .7s ease}
 
@@ -204,7 +205,6 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
   <div class="brand">MANUEL <span>RENTALS</span></div>
   <div class="row">
     <span class="pill" id="modeLabel">CUSTOMER VIEW</span>
-    <button class="btn secondary" id="switchMode">Owner login</button>
   </div>
 </header>
 <main id="app"></main>
@@ -216,6 +216,7 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
 const OWNER_EMAIL = "v.manuel512@yahoo.com";
+const OWNER_ACCESS_HASH = "#owner-access";
 
 if (!window.supabase) {
   document.getElementById("app").innerHTML =
@@ -238,13 +239,14 @@ const seedCars = [
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = JSON.parse(localStorage.getItem("mr_bookings") || "[]");
-let mode = "customer";
-let page = "browse";
+let mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
+let page = mode === "owner" ? "login" : "browse";
 let currentSession = null;
 let authReady = false;
 let loginError = "";
 let loginLoading = false;
 let accessGranted = false;
+let loginTimer = null;
 
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
@@ -269,6 +271,20 @@ function go(p){
   page = p;
   render();
 }
+
+/* PRIVATE OWNER ROUTE */
+window.addEventListener("hashchange",()=>{
+  if(window.location.hash === OWNER_ACCESS_HASH){
+    mode = "owner";
+    page = isAuthorizedOwner() ? "overview" : "login";
+  }else{
+    mode = "customer";
+    page = "browse";
+    accessGranted = false;
+    loginError = "";
+  }
+  render();
+});
 
 /* NAVIGATION */
 function tabs(){
@@ -336,13 +352,13 @@ function loginScreen(){
 
         <p class="sub">
           ${success
-            ?"Authentication successful. Welcome back, owner. Initializing your Command Center..."
+            ?"Authentication successful. Welcome back, Victor. Initializing your Command Center..."
             :"This terminal is restricted. Authenticate with your authorized owner credentials to enter the Command Center."}
         </p>
 
         ${success?`
           <div class="login-divider"></div>
-          <div class="login-success">✓ Secure authentication confirmed. Opening Command Center...</div>
+          <div class="login-success">✓ Welcome back, Victor. Opening your Command Center...</div>
         `:`
           <div class="login-divider"></div>
 
@@ -435,8 +451,8 @@ async function handleOwnerLogin(event){
 
   render();
 
-  // Show the green success screen before entering the dashboard.
-  setTimeout(() => {
+  clearTimeout(loginTimer);
+  loginTimer = setTimeout(() => {
     accessGranted = false;
     render();
   },1600);
@@ -620,11 +636,17 @@ async function logoutOwner(){
     return;
   }
 
+  clearTimeout(loginTimer);
   currentSession = null;
   accessGranted = false;
   mode = "customer";
   page = "browse";
   loginError = "";
+
+  if(window.location.hash === OWNER_ACCESS_HASH){
+    history.replaceState(null,"",window.location.pathname + window.location.search);
+  }
+
   render();
 }
 
@@ -641,25 +663,7 @@ function render(){
   document.getElementById("modeLabel").textContent =
     mode === "owner" && authorized
       ? "OWNER SESSION ACTIVE"
-      : mode === "owner"
-        ? "OWNER LOGIN"
-        : "CUSTOMER VIEW";
-
-  document.getElementById("switchMode").textContent =
-    mode === "owner" ? "Customer view" : "Owner login";
-
-  document.getElementById("switchMode").onclick = () => {
-    if(mode === "owner"){
-      mode = "customer";
-      page = "browse";
-      accessGranted = false;
-    }else{
-      mode = "owner";
-      page = isAuthorizedOwner() ? "overview" : "login";
-      loginError = "";
-    }
-    render();
-  };
+      : "CUSTOMER VIEW";
 
   tabs();
 
@@ -672,7 +676,6 @@ function render(){
     return;
   }
 
-  // Display green success animation before dashboard.
   if(mode === "owner" && authorized && accessGranted){
     app.innerHTML = loginScreen();
     return;
@@ -777,7 +780,6 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     supabaseClient.auth.signOut();
   }
 
-  // Avoid rendering the dashboard before the login success animation.
   if(authReady && !loginLoading){
     render();
   }
@@ -798,6 +800,14 @@ async function initializeApp(){
   if(currentSession && !isAuthorizedOwner()){
     await supabaseClient.auth.signOut();
     currentSession = null;
+  }
+
+  if(window.location.hash === OWNER_ACCESS_HASH){
+    mode = "owner";
+    page = isAuthorizedOwner() ? "overview" : "login";
+  }else{
+    mode = "customer";
+    page = "browse";
   }
 
   render();
