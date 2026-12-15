@@ -322,6 +322,57 @@ body.owner-mode .login-foot strong{color:#315d48}
   body.owner-mode .nav{border-radius:12px}
 }
 
+
+/* =========================================
+   MANUEL RENTALS — SIGNATURE ATMOSPHERE
+   ========================================= */
+body.owner-mode{
+  background-color:#eeece4!important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%,rgba(178,196,174,.62),transparent 31%),
+    radial-gradient(ellipse at 92% 38%,rgba(203,211,190,.52),transparent 34%),
+    radial-gradient(ellipse at 48% 100%,rgba(220,214,197,.7),transparent 42%),
+    linear-gradient(135deg,#f4f1e9 0%,#e9e9df 48%,#f2efe7 100%)!important;
+  background-attachment:fixed!important;
+}
+body.owner-mode:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.24;
+  background-image:
+    linear-gradient(rgba(43,70,52,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(43,70,52,.075) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+body.owner-mode:after{
+  content:"MANUEL  /  PRIVATE MOBILITY";
+  position:fixed;right:-34px;bottom:86px;z-index:0;pointer-events:none;
+  color:rgba(35,75,59,.045);font:600 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.42em;transform:rotate(-90deg);transform-origin:right bottom;
+}
+body.owner-mode .shell{position:relative;z-index:1}
+body.owner-mode .cc-welcome{
+  background:
+    radial-gradient(ellipse at 88% 12%,rgba(49,93,72,.13),transparent 38%),
+    linear-gradient(115deg,rgba(255,253,248,.97),rgba(239,239,228,.94) 66%,rgba(222,231,219,.96))!important;
+  border-color:rgba(74,102,78,.22);
+  box-shadow:0 24px 65px rgba(38,54,41,.09),inset 0 1px rgba(255,255,255,.9);
+}
+body.owner-mode .cc-kpi,
+body.owner-mode .cc-panel,
+body.owner-mode .cc-card,
+body.owner-mode .panel{
+  box-shadow:0 14px 38px rgba(38,54,41,.055),inset 0 1px rgba(255,255,255,.85);
+  backdrop-filter:blur(8px);
+}
+body.owner-mode .cc-kpi{border-color:rgba(82,104,79,.18)}
+body.owner-mode .cc-panel{border-color:rgba(82,104,79,.18)}
+@media(max-width:700px){
+  body.owner-mode{background-attachment:scroll!important}
+  body.owner-mode:before{background-size:38px 38px;opacity:.17}
+  body.owner-mode:after{font-size:8px;right:-24px;bottom:72px}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
