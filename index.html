@@ -124,21 +124,284 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-vehicle .status{font-size:9px}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
 
-/* OWNER LOGIN */
-.login-wrap{max-width:430px;margin:55px auto 30px}
-.login-card{background:linear-gradient(145deg,#191a20,#101116);border:1px solid #4a2931;border-radius:18px;padding:24px;box-shadow:0 15px 55px #0007}
-.login-card h1{font-size:30px;margin:10px 0}
-.login-card .sub{line-height:1.6}
-.login-icon{width:48px;height:48px;border-radius:14px;background:#35131d;border:1px solid #71303e;display:grid;place-items:center;font-size:23px;margin-bottom:18px}
-.login-error{color:#ff9299;background:#35161b;border:1px solid #71303e;border-radius:9px;padding:11px;font-size:12px;margin-top:12px}
-.login-success{color:#83dbb2;background:#142c22;border:1px solid #28563e;border-radius:9px;padding:11px;font-size:12px;margin-top:12px}
-.login-card .btn{width:100%;margin-top:12px}
-.login-foot{font-size:10px;color:#858995;text-align:center;margin-top:18px}
+/* RED HACKER-STYLE OWNER LOGIN */
+.login-wrap{
+  max-width:470px;
+  margin:48px auto 35px;
+  position:relative;
+  isolation:isolate;
+}
+.login-wrap:before{
+  content:"";
+  position:absolute;
+  inset:-35px -25px;
+  background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);
+  z-index:-1;
+  pointer-events:none;
+}
+.login-card{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,#160d12,#090a0e 55%,#160a10);
+  border:1px solid #7b202e;
+  border-radius:18px;
+  padding:27px 24px 23px;
+  box-shadow:0 0 25px #f0193420,0 20px 65px #000b,inset 0 0 35px #e21c2410;
+}
+.login-card:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.22;
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    #ff344b 4px,
+    transparent 5px
+  );
+  background-size:100% 7px;
+}
+.login-card:after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-100%;
+  width:60%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#ff354b,transparent);
+  box-shadow:0 0 18px #ff354b;
+  animation:securitySweep 5s linear infinite;
+}
+@keyframes securitySweep{
+  0%{left:-70%}
+  100%{left:120%}
+}
+.login-content{position:relative;z-index:1}
+.login-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:24px;
+}
+.login-brand{
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.2em;
+}
+.login-brand span{color:#ff354b}
+.security-status{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:9px;
+  letter-spacing:.12em;
+  color:#ff7785;
+  border:1px solid #66202d;
+  background:#240b12;
+  padding:6px 8px;
+  border-radius:5px;
+}
+.security-status i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#ff354b;
+  box-shadow:0 0 10px #ff354b;
+  animation:lockPulse 1.5s infinite;
+}
+@keyframes lockPulse{
+  50%{opacity:.35;box-shadow:0 0 2px #ff354b}
+}
+.login-lock-stage{
+  display:grid;
+  place-items:center;
+  padding:13px 0 19px;
+}
+.digital-lock{
+  width:116px;
+  height:116px;
+  position:relative;
+  display:grid;
+  place-items:center;
+  filter:drop-shadow(0 0 13px #ff1f3b80);
+  animation:lockFloat 3s ease-in-out infinite;
+}
+@keyframes lockFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+.lock-shackle{
+  position:absolute;
+  top:5px;
+  width:55px;
+  height:54px;
+  border:8px solid #ff354b;
+  border-bottom:0;
+  border-radius:30px 30px 0 0;
+  box-shadow:0 0 9px #ff354b, inset 0 0 8px #ff354b55;
+}
+.lock-body{
+  position:absolute;
+  bottom:7px;
+  width:91px;
+  height:70px;
+  border:2px solid #ff5365;
+  border-radius:13px;
+  background:linear-gradient(145deg,#5b101d,#200910 70%);
+  box-shadow:0 0 18px #ff354b55,inset 0 0 18px #ff354b25;
+  display:grid;
+  place-items:center;
+}
+.lock-keyhole{
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#ff9ba6;
+  box-shadow:0 0 12px #ff354b;
+  position:relative;
+}
+.lock-keyhole:after{
+  content:"";
+  position:absolute;
+  top:9px;
+  left:4px;
+  width:5px;
+  height:15px;
+  background:#ff9ba6;
+  border-radius:2px;
+}
+.lock-ring{
+  position:absolute;
+  inset:-8px;
+  border:1px solid #ff354b45;
+  border-radius:50%;
+  box-shadow:0 0 0 8px #ff354b0b,0 0 0 17px #ff354b08;
+}
+.login-eyebrow{
+  color:#ff5368;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.22em;
+  text-align:center;
+  text-transform:uppercase;
+}
+.login-card h1{
+  font-size:clamp(29px,7vw,36px);
+  text-align:center;
+  margin:10px 0 8px;
+  letter-spacing:-.045em;
+  text-shadow:0 0 18px #ff354b30;
+}
+.login-card .sub{
+  text-align:center;
+  font-size:12px;
+  line-height:1.7;
+  color:#a6a0a5;
+  margin:0 auto 24px;
+  max-width:330px;
+}
+.login-divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,#762330,transparent);
+  margin:20px 0;
+}
+.login-card .field{margin:15px 0}
+.login-card .field label{
+  color:#d58b95;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.login-card .field input{
+  background:#09090d;
+  border:1px solid #49202a;
+  border-radius:9px;
+  color:#fff;
+  padding:14px;
+  min-height:49px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.login-card .field input:focus{
+  outline:none;
+  border-color:#ff4058;
+  box-shadow:0 0 0 3px #ff354b20,0 0 15px #ff354b22;
+}
+.login-card .field input::placeholder{color:#66616a}
+.login-card .btn{
+  width:100%;
+  margin-top:17px;
+  min-height:51px;
+  border:1px solid #ff6475;
+  border-radius:9px;
+  background:linear-gradient(100deg,#a90e27,#f02b45 55%,#a90e27);
+  background-size:200% 100%;
+  color:white;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  box-shadow:0 0 18px #ff1f3b35,inset 0 1px #ffffff30;
+  transition:background-position .4s,box-shadow .2s,transform .2s;
+}
+.login-card .btn:hover{
+  background-position:100% 0;
+  box-shadow:0 0 25px #ff1f3b65;
+}
+.login-card .btn:active{transform:scale(.99)}
+.login-error{
+  color:#ff9ba5;
+  background:#310d17;
+  border:1px solid #a62b40;
+  border-radius:8px;
+  padding:11px;
+  font-size:12px;
+  margin-top:13px;
+  position:relative;
+  z-index:2;
+}
+.login-success{
+  color:#83dbb2;
+  background:#142c22;
+  border:1px solid #28563e;
+  border-radius:9px;
+  padding:11px;
+  font-size:12px;
+  margin-top:12px;
+}
+.login-foot{
+  font-size:9px;
+  color:#756c73;
+  text-align:center;
+  line-height:1.8;
+  letter-spacing:.1em;
+  margin-top:20px;
+}
+.login-foot strong{color:#c24b5c}
+.login-code{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  color:#71434c;
+  font-size:8px;
+  letter-spacing:.13em;
+  margin-top:17px;
+  border-top:1px solid #48202a;
+  padding-top:12px;
+}
 @media(max-width:760px){
 .command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .command-columns{grid-template-columns:1fr}
 .command-head{align-items:flex-start;flex-direction:column}
 .command-map{height:220px}
+.login-wrap{margin-top:30px}
+.login-card{padding:23px 19px}
+}
+@media(prefers-reduced-motion:reduce){
+.digital-lock,.security-status i,.login-card:after{animation:none}
 }
 </style>
 
@@ -273,45 +536,72 @@ function loginScreen(){
   return `
   <div class="login-wrap">
     <div class="login-card">
-      <div class="login-icon">🔐</div>
-      <div class="eyebrow">MANUEL RENTALS / RESTRICTED ACCESS</div>
-      <h1>Owner login.</h1>
-      <p class="sub">Sign in with your authorized owner account to access your Command Center.</p>
+      <div class="login-content">
 
-      <form id="ownerLoginForm">
-        <div class="field">
-          <label for="ownerEmail">Owner email</label>
-          <input
-            id="ownerEmail"
-            type="email"
-            autocomplete="username"
-            placeholder="Enter your owner email"
-            value="V.Manuel512@yahoo.com"
-            required
-          >
+        <div class="login-topline">
+          <div class="login-brand">MANUEL <span>RENTALS</span></div>
+          <div class="security-status"><i></i> SYSTEM LOCKED</div>
         </div>
 
-        <div class="field">
-          <label for="ownerPassword">Password</label>
-          <input
-            id="ownerPassword"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Enter your password"
-            required
-          >
+        <div class="login-lock-stage">
+          <div class="digital-lock">
+            <div class="lock-ring"></div>
+            <div class="lock-shackle"></div>
+            <div class="lock-body">
+              <div class="lock-keyhole"></div>
+            </div>
+          </div>
         </div>
 
-        <button class="btn" id="loginButton" type="submit" ${loginLoading?"disabled":""}>
-          ${loginLoading?"Signing in...":"Sign in to Command Center"}
-        </button>
-      </form>
+        <div class="login-eyebrow">Restricted access // Owner authorization</div>
+        <h1>Access denied<span style="color:#ff354b">.</span></h1>
+        <p class="sub">This terminal is restricted. Authenticate with your authorized owner credentials to enter the Command Center.</p>
 
-      ${loginError ? `<div class="login-error">${loginError}</div>` : ""}
+        <div class="login-divider"></div>
 
-      <div class="login-foot">
-        Authorized owner account only.<br>
-        MANUEL RENTALS · SECURE ACCESS
+        <form id="ownerLoginForm">
+          <div class="field">
+            <label for="ownerEmail">Owner identification</label>
+            <input
+              id="ownerEmail"
+              type="email"
+              autocomplete="username"
+              placeholder="Enter your owner email"
+              value="V.Manuel512@yahoo.com"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="ownerPassword">Security passcode</label>
+            <input
+              id="ownerPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            >
+          </div>
+
+          <button class="btn" id="loginButton" type="submit" ${loginLoading?"disabled":""}>
+            ${loginLoading?"Authenticating...":"Unlock Command Center"}
+          </button>
+        </form>
+
+        ${loginError ? `<div class="login-error">${loginError}</div>` : ""}
+
+        <div class="login-foot">
+          <strong>AUTHORIZED PERSONNEL ONLY</strong><br>
+          Unauthorized access is prohibited.<br>
+          MANUEL RENTALS · SECURE OWNER TERMINAL
+        </div>
+
+        <div class="login-code">
+          <span>MR-SECURITY-01</span>
+          <span>ENCRYPTED SESSION</span>
+          <span>V.1.0</span>
+        </div>
+
       </div>
     </div>
   </div>`;
@@ -343,7 +633,7 @@ async function handleOwnerLogin(event){
   loginLoading = false;
 
   if(error){
-    loginError = "Login failed. Check your email and password, then try again.";
+    loginError = "Authentication failed. Check your credentials and try again.";
     render();
     return;
   }
@@ -681,6 +971,19 @@ function render(){
       ? "Customer view"
       : "Owner login";
 
+  // Keep the header button working on the login screen too.
+  document.getElementById("switchMode").onclick = () => {
+    if(mode === "owner"){
+      mode = "customer";
+      page = "browse";
+    }else{
+      mode = "owner";
+      page = isAuthorizedOwner() ? "overview" : "login";
+      loginError = "";
+    }
+    render();
+  };
+
   tabs();
 
   if(!authReady){
@@ -716,18 +1019,6 @@ function render(){
   };
 
   app.innerHTML = (views[page] || browse)();
-
-  document.getElementById("switchMode").onclick = () => {
-    if(mode === "owner"){
-      mode = "customer";
-      page = "browse";
-    }else{
-      mode = "owner";
-      page = isAuthorizedOwner() ? "overview" : "login";
-      loginError = "";
-    }
-    render();
-  };
 
   app.querySelectorAll("[data-go]").forEach(b =>
     b.onclick = () => go(b.dataset.go)
