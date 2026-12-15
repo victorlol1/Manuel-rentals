@@ -1335,19 +1335,44 @@ function astroStartListening(){
   astroRecognition.onerror=()=>{astroMessages.push({role:"astro",text:"I couldn’t catch that. Check microphone permission and give it another shot."});render();};
   astroRecognition.start();
 }
-function askAstro(question){
+async function askAstro(question){
   const value=String(question||"").trim();
   if(!value || !isAuthorizedOwner()) return;
   const rememberMatch=value.match(/^(?:remember|save note|remember this)[: ,]+(.+)/i);
-  let answer;
+  astroMessages.push({role:"you",text:value});
+  astroMessages=astroMessages.slice(-20);
+  render();
+  let answer="";
   if(rememberMatch){
     answer=astroSaveMemory(rememberMatch[1])
       ? "Locked in, boss. I’ve saved that note on this device. Ask me “what do you remember?” whenever you need it."
       : "I need an actual note to save, boss.";
-  }else{
+  }else if(/what do you remember|my memories|saved memories|what have you saved/i.test(value)){
     answer=astroReply(value);
+  }else{
+    const status=document.getElementById("astroStatus");
+    if(status) status.textContent="ASTRO AI THINKING…";
+    const snapshot={
+      totalVehicles:cars.length,
+      available:cars.filter(c=>c.status==="Available").length,
+      rented:cars.filter(c=>c.status==="Rented").length,
+      maintenance:cars.filter(c=>c.status==="Maintenance").length,
+      pendingReservations:bookings.filter(b=>b.status==="pending").length,
+      confirmedReservations:bookings.filter(b=>b.status==="confirmed").length,
+      declinedReservations:bookings.filter(b=>b.status==="declined").length
+    };
+    const history=astroMessages.slice(-9,-1).map(m=>({role:m.role==="you"?"user":"assistant",content:String(m.text||"").slice(0,1200)}));
+    try{
+      const {data,error}=await supabaseClient.functions.invoke("astro",{body:{message:value,history,snapshot}});
+      if(error) throw error;
+      if(!data || !data.reply) throw new Error("Astro returned an empty response.");
+      answer=String(data.reply);
+    }catch(error){
+      console.error("Astro AI request failed:",error);
+      answer="I’m still online, boss, but my AI connection isn’t ready. The secure backend needs to be deployed and its Groq key added in Supabase. Your existing dashboard data is untouched.";
+    }
   }
-  astroMessages.push({role:"you",text:value},{role:"astro",text:answer});
+  astroMessages.push({role:"astro",text:answer});
   astroMessages=astroMessages.slice(-20);
   render();
   if(astroVoiceEnabled) astroSpeak(answer);
@@ -1392,7 +1417,7 @@ function ownerOverview(){
       <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
       <button type="submit">ASK ASTRO ↗</button>
     </form>
-    <p class="manuel-ai-note">Astro can summarize synced operations, save notes locally, and use browser voice features where supported. Open-ended AI, payment records, customer CRM, pricing negotiation, GPS, and direct booking actions are not connected yet. Saved notes stay in this browser on this device.</p>
+    <p class="manuel-ai-note">Astro can use a secure AI backend when configured, summarize the live operations snapshot, and save notes locally. Customer personal details are not sent to the AI. Direct booking actions, payments, pricing negotiation, and GPS are not connected yet.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
