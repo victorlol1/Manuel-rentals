@@ -773,6 +773,15 @@ body>.site-snow span{position:absolute!important;display:block!important;top:-32
 @media(prefers-reduced-motion:reduce){.holiday-lights .bulb{animation:none}}
 
 
+/* ASTRO — live operations chat */
+body.owner-mode .manuel-ai-prompts button{padding:8px 10px;border:1px solid #ffffff30;background:#ffffff0b;color:#e7e9e2;font:inherit;font-size:10px;cursor:pointer}
+body.owner-mode .manuel-ai-prompts button:active{background:#ffffff20}
+body.owner-mode .astro-chat-log{display:grid;gap:8px;max-height:240px;overflow:auto;margin-top:15px}
+body.owner-mode .astro-message{display:grid;gap:4px;padding:10px 12px;border:1px solid #ffffff20;background:#ffffff0a;font-size:11px;line-height:1.5}
+body.owner-mode .astro-message b{font-size:8px;letter-spacing:.14em;color:#d2b58b}
+body.owner-mode .astro-message.you{border-color:#ffffff14;background:#ffffff06}
+body.owner-mode .astro-message.bot{border-left:2px solid #c29a70}
+body.owner-mode .astro-empty{padding:12px;border:1px dashed #ffffff28;color:#c6d0c7;font-size:11px}
 /* ASTRO — owner-only preview panel */
 body.owner-mode .manuel-ai{margin:18px 0 26px;padding:22px;border:1px solid #d9ddd4;background:linear-gradient(125deg,#17231d,#26352c 68%,#334238);color:#f5f3ed;box-shadow:0 16px 38px rgba(25,38,29,.12)}
 body.owner-mode .manuel-ai-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}
@@ -1188,6 +1197,62 @@ async function handleOwnerLogin(event){
   },1600);
 }
 
+/* ASTRO — LOCAL OPERATIONS INTELLIGENCE (uses the live owner database; no external AI/API yet) */
+let astroMessages = [];
+
+function astroEscape(value){
+  return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function astroReply(question){
+  const q=String(question||"").toLowerCase();
+  const pending=bookings.filter(b=>b.status==="pending");
+  const confirmed=bookings.filter(b=>b.status==="confirmed");
+  const available=cars.filter(c=>c.status==="Available");
+  const rented=cars.filter(c=>c.status==="Rented");
+  const service=cars.filter(c=>c.status==="Maintenance");
+  const today=new Date(); today.setHours(0,0,0,0);
+  const weekEnd=new Date(today); weekEnd.setDate(weekEnd.getDate()+7);
+  const dateValue=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?null:d;};
+  const upcoming=bookings.filter(b=>{const d=dateValue(b.start);return d&&d>=today&&d<weekEnd&&b.status!=="declined";});
+  const attention=[];
+  if(pending.length) attention.push(pending.length+" reservation request"+(pending.length===1?"":"s")+" awaiting review");
+  if(service.length) attention.push(service.length+" vehicle"+(service.length===1?"":"s")+" marked for maintenance");
+  if(!databaseLoaded) return "I can’t read the latest business data yet. Let the database finish syncing, then ask me again.";
+  if(/pending|awaiting|request/.test(q)){
+    return pending.length ? "You have "+pending.length+" pending reservation"+(pending.length===1?"":"s")+": "+pending.slice(0,5).map(b=>b.customer+" — "+b.name+" ("+b.start+" to "+b.end+")").join("; ")+". Open Bookings to approve or decline them." : "There are no pending reservation requests right now.";
+  }
+  if(/available|fleet|vehicle/.test(q)){
+    if(/rented|on rent/.test(q)) return rented.length ? rented.length+" vehicle"+(rented.length===1?" is":"s are")+" currently marked Rented: "+rented.map(c=>c.name).join(", ")+".":"No vehicles are currently marked Rented.";
+    return "Fleet snapshot: "+cars.length+" total; "+available.length+" available; "+rented.length+" rented; "+service.length+" in maintenance. "+(available.length?"Available now: "+available.slice(0,6).map(c=>c.name+" ("+money(c.rate)+"/day)").join(", ")+".":"No vehicles are currently marked available.");
+  }
+  if(/week|upcoming|pickup|return|schedule/.test(q)){
+    return upcoming.length ? upcoming.length+" reservation"+(upcoming.length===1?"":"s")+" start"+(upcoming.length===1?"s":"")+" within the next 7 days: "+upcoming.slice(0,8).map(b=>b.customer+" — "+b.name+" ("+b.start+" to "+b.end+")").join("; ")+". This is based on pickup dates currently saved." : "I don’t see any non-declined reservations with pickup dates in the next 7 days.";
+  }
+  if(/attention|urgent|issue|alert|need/.test(q)){
+    return attention.length ? "Here’s what needs attention: "+attention.join("; ")+". "+(pending.length?"Start in Bookings and review the pending requests.":"") : "Nothing is flagged by the current basic checks. Keep an eye on upcoming pickups and vehicle condition updates.";
+  }
+  if(/confirm|booking|reservation/.test(q)){
+    return "Reservation totals: "+bookings.length+" overall, "+pending.length+" pending, "+confirmed.length+" confirmed, "+bookings.filter(b=>b.status==="declined").length+" declined. I can list pending requests or upcoming pickups if you ask.";
+  }
+  if(/revenue|money|income|sales|paid|payment/.test(q)){
+    return "I can see vehicle rates and reservation statuses, but payment transactions and actual amounts collected are not connected yet. I won’t guess revenue. We’ll add a proper payment ledger before showing financial totals.";
+  }
+  if(/customer|client/.test(q)){
+    const unique=new Set(bookings.map(b=>(b.phone||b.email||b.customer).toLowerCase()));
+    return "Your reservations currently contain "+unique.size+" distinct customer contact record"+(unique.size===1?"":"s")+". Customer details are visible in the Bookings workspace. A dedicated customer CRM is still to be built.";
+  }
+  return "I’m Astro. I can currently summarize live reservations, fleet availability, upcoming pickups, and attention items. Try asking “Any pending reservations?”, “Which vehicles are available?”, “What’s coming up this week?”, or “What needs attention?”. I’ll tell you when a feature isn’t connected rather than inventing an answer.";
+}
+
+function askAstro(question){
+  const value=String(question||"").trim();
+  if(!value || !isAuthorizedOwner()) return;
+  astroMessages.push({role:"you",text:value},{role:"astro",text:astroReply(value)});
+  astroMessages=astroMessages.slice(-12);
+  render();
+}
+
 /* OWNER COMMAND CENTER */
 function ownerOverview(){
   const available=cars.filter(c=>c.status==="Available").length;
@@ -1198,21 +1263,27 @@ function ownerOverview(){
   const declined=bookings.filter(b=>b.status==="declined").length;
   return `
   <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and customer relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-tree" aria-hidden="true"><svg viewBox="0 0 300 310" role="img" aria-label=""><defs><linearGradient id="treeGreen" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#477b58"/><stop offset=".55" stop-color="#1f563d"/><stop offset="1" stop-color="#123526"/></linearGradient><linearGradient id="treeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e7a7"/><stop offset="1" stop-color="#c99539"/></linearGradient></defs><path d="M150 10l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="url(#treeGold)" stroke="#fff0bd" stroke-width="2"/><path d="M150 37L85 118h37L64 177h49L45 240h210l-68-63h49l-58-59h37z" fill="url(#treeGreen)" stroke="#8bb08b" stroke-width="2"/><path d="M139 239h22v42h-22z" fill="#765036"/><path d="M91 118q58 34 118 0M72 177q78 43 156 0M54 239q96 49 192 0" fill="none" stroke="#d9c28a" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 102q49 27 100 1M83 163q67 34 134 0M65 224q85 40 170 0" fill="none" stroke="#f6d77a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#f8e6c2" stroke-width="1.5"><circle cx="121" cy="128" r="7" fill="#d94b50"/><circle cx="178" cy="142" r="7" fill="#e7bd58"/><circle cx="94" cy="184" r="7" fill="#e7bd58"/><circle cx="151" cy="190" r="8" fill="#d94b50"/><circle cx="207" cy="181" r="7" fill="#d94b50"/><circle cx="80" cy="226" r="7" fill="#d94b50"/><circle cx="126" cy="235" r="7" fill="#e7bd58"/><circle cx="184" cy="228" r="7" fill="#e7bd58"/><circle cx="222" cy="220" r="7" fill="#d94b50"/></g><g fill="#fff4d5"><circle cx="137" cy="92" r="3"/><circle cx="197" cy="166" r="3"/><circle cx="111" cy="211" r="3"/><circle cx="168" cy="211" r="3"/></g><path d="M43 280q20-15 42 0v20H43z" fill="#b83b45" stroke="#f2d7b0" stroke-width="2"/><path d="M43 286h42M63 280v20" stroke="#f2d7b0" stroke-width="3"/><path d="M214 278q20-15 42 0v22h-42z" fill="#1d6748" stroke="#f2d7b0" stroke-width="2"/><path d="M214 285h42M235 278v22" stroke="#f2d7b0" stroke-width="3"/></svg><span>SEASON'S GREETINGS • MANUEL RENTALS</span></div></section>
-  <section class="manuel-ai" aria-label="Astro assistant preview">
+  <section class="manuel-ai" aria-label="Astro operations assistant">
     <div class="manuel-ai-head">
       <div class="manuel-ai-mark" aria-hidden="true">✦</div>
-      <div><div class="manuel-ai-kicker">MANUEL RENTALS / ASTRO INTELLIGENCE</div><h2 class="manuel-ai-title">Meet Astro.</h2></div>
-      <span class="manuel-ai-status">ASTRO · OWNER ASSISTANT PREVIEW</span>
+      <div><div class="manuel-ai-kicker">MANUEL RENTALS / ASTRO INTELLIGENCE</div><h2 class="manuel-ai-title">Astro.</h2></div>
+      <span class="manuel-ai-status">OWNER OPERATIONS · LIVE DATA</span>
     </div>
-    <p class="manuel-ai-copy">Your operations assistant is taking shape. Soon, you’ll be able to ask questions about reservations, fleet availability, revenue and customer activity using your live business data.</p>
-    <div class="manuel-ai-prompts" aria-label="Example questions">
-      <span>Pending reservations?</span><span>Which vehicles are available?</span><span>Summarize this week</span><span>What needs attention?</span>
+    <p class="manuel-ai-copy">Your operations assistant can now answer basic questions using the fleet and reservation records currently synced to your owner account.</p>
+    <div class="manuel-ai-prompts" aria-label="Ask Astro">
+      <button type="button" data-astro-prompt="Any pending reservations?">Pending reservations</button>
+      <button type="button" data-astro-prompt="Which vehicles are available?">Available vehicles</button>
+      <button type="button" data-astro-prompt="What’s coming up this week?">This week</button>
+      <button type="button" data-astro-prompt="What needs attention?">Needs attention</button>
     </div>
-    <div class="manuel-ai-compose">
-      <input type="text" aria-label="Ask Astro" placeholder="Ask your business anything…" disabled>
-      <button type="button" disabled>COMING SOON</button>
+    <div class="astro-chat-log" id="astroChatLog" aria-live="polite">
+      ${astroMessages.length?astroMessages.map(m=>'<div class="astro-message '+(m.role==="you"?"you":"bot")+'"><b>'+(m.role==="you"?"YOU":"ASTRO")+'</b><span>'+astroEscape(m.text)+'</span></div>').join(""):'<div class="astro-empty">I’m online. Ask me about reservations, fleet availability, upcoming pickups, or items needing attention.</div>'}
     </div>
-    <p class="manuel-ai-note">AI connection not enabled yet · No messages are sent or data processed in this preview.</p>
+    <form class="manuel-ai-compose" id="astroAskForm">
+      <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
+      <button type="submit">ASK ASTRO ↗</button>
+    </form>
+    <p class="manuel-ai-note">Astro’s current answers are rule-based summaries of synced Supabase data, not generative AI. Payments, customer CRM, pricing negotiation, and GPS are not connected yet.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
@@ -1750,6 +1821,19 @@ function render(){
       }
     };
   }
+
+  const astroForm=document.getElementById("astroAskForm");
+  if(astroForm) astroForm.onsubmit=event=>{
+    event.preventDefault();
+    const field=document.getElementById("astroQuestion");
+    const question=field?.value||"";
+    askAstro(question);
+  };
+  app.querySelectorAll("[data-astro-prompt]").forEach(button=>{
+    button.onclick=()=>askAstro(button.dataset.astroPrompt);
+  });
+  const astroLog=document.getElementById("astroChatLog");
+  if(astroLog) astroLog.scrollTop=astroLog.scrollHeight;
 
   const logout = document.getElementById("logoutButton");
   if(logout) logout.onclick = logoutOwner;
