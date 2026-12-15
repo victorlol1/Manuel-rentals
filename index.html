@@ -163,6 +163,30 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .cc-expense-row strong{font-size:11px}
 .cc-expense-row small{font-size:9px;color:#9297a2;margin-top:3px}
 .cc-expense-row>b{font-size:12px;white-space:nowrap}
+
+/* VEHICLE HEALTH OPERATIONS */
+.vh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.vh-doc-panel{grid-column:1/-1}
+.vh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
+.vh-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vh-form label{display:grid;gap:5px;font-size:10px;color:#aeb1ba}
+.vh-form input,.vh-form select{width:100%;min-width:0;min-height:40px;padding:9px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f6f8;font:inherit;font-size:11px}
+.vh-form button{grid-column:1/-1}
+.vh-full{grid-column:1/-1}
+.vh-list{margin-top:15px}
+.vh-list-head{font-size:9px;letter-spacing:.13em;color:#ff9ba7;font-weight:850;margin-bottom:5px}
+.vh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #292b33;min-width:0}
+.vh-row>div{min-width:0}
+.vh-row strong,.vh-row small{display:block;overflow-wrap:anywhere}
+.vh-row strong{font-size:11px}
+.vh-row small{font-size:9px;color:#9297a2;margin-top:3px}
+.vh-row>b{font-size:11px;white-space:nowrap}
+.vh-status{font-size:8px;letter-spacing:.06em;padding:5px 7px;border-radius:5px;border:1px solid #3a5747;color:#82d9a9;white-space:nowrap}
+.vh-status.warn{border-color:#65502b;color:#efc16e}
+.vh-status.bad{border-color:#71313c;color:#ff8996}
+.vh-saving{padding:10px;border:1px solid #63303b;border-radius:8px;color:#ffb1ba;font-size:11px;margin:12px 0}
+@media(max-width:760px){.vh-grid{grid-template-columns:1fr}.vh-doc-panel{grid-column:auto}.vh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* RED HACKER-STYLE OWNER LOGIN */
 .login-wrap{max-width:470px;margin:48px auto 35px;position:relative;isolation:isolate}
 .login-wrap:before{content:"";position:absolute;inset:-35px -25px;background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);z-index:-1;pointer-events:none}
@@ -903,6 +927,11 @@ let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = [];
 let expenses = [];
 let expenseMessage = "";
+let maintenanceRecords = [];
+let vehicleInspections = [];
+let vehicleDocuments = [];
+let maintenanceMessage = "";
+let maintenanceSaving = false;
 let customerFleet = [];
 let customerFleetLoading = true;
 let customerFleetError = "";
@@ -1165,6 +1194,16 @@ async function loadOwnerDatabase(){
   }
 
   bookings = (reservationRows || []).map(bookingFromDatabase);
+  const [maintenanceResult,inspectionResult,documentResult] = await Promise.all([
+    supabaseClient.from("maintenance_records").select("*").order("service_date",{ascending:false}).limit(100),
+    supabaseClient.from("vehicle_inspections").select("*").order("inspection_date",{ascending:false}).limit(100),
+    supabaseClient.from("vehicle_documents").select("*").order("expires_on",{ascending:true}).limit(100)
+  ]);
+  maintenanceRecords=maintenanceResult.error?[]:(maintenanceResult.data||[]);
+  vehicleInspections=inspectionResult.error?[]:(inspectionResult.data||[]);
+  vehicleDocuments=documentResult.error?[]:(documentResult.data||[]);
+  const maintenanceErrors=[maintenanceResult.error,inspectionResult.error,documentResult.error].filter(Boolean);
+  maintenanceMessage=maintenanceErrors.length?"Vehicle health data could not fully load: "+maintenanceErrors.map(e=>e.message).join(" · "):"";
   const {data:expenseRows,error:expenseError}=await supabaseClient.from("expenses").select("*").order("expense_date",{ascending:false}).limit(100);
   expenses=expenseError?[]:(expenseRows||[]);
   expenseMessage=expenseError?"Expense ledger unavailable: "+expenseError.message:"";
@@ -1212,6 +1251,7 @@ function tabs(){
     ? [
       ["overview","▦","Overview"],
       ["fleet","🚘","Fleet"],
+      ["maintenance","🔧","Vehicle Health"],
       ["bookings","▤","Bookings"],
       ["alerts","⚑","Alerts"],
       ["settings","⚙","Settings"]
@@ -1852,6 +1892,121 @@ function fleet(){
   </div>`;
 }
 
+
+/* FLEET HEALTH — MAINTENANCE, INSPECTIONS & DOCUMENT CONTROL */
+function maintenanceVehicleOptions(selectedId){
+  return cars.map(car=>`<option value="${car.id}" ${String(selectedId||"")===String(car.id)?"selected":""}>${astroEscape(car.name)}</option>`).join("");
+}
+function maintenancePage(){
+  const serviceRows=maintenanceRecords.slice(0,8).map(r=>{
+    const v=cars.find(x=>String(x.id)===String(r.vehicle_id));
+    return `<div class="vh-row"><div><strong>${astroEscape(v?.name||"Vehicle")}</strong><small>${astroEscape(r.service_type.replaceAll("_"," "))} · ${r.service_date} · ${r.odometer==null?"Mileage not recorded":Number(r.odometer).toLocaleString()+" mi"}</small><small>${astroEscape(r.description)}</small></div><b>${money(r.cost)}</b></div>`;
+  }).join("")||'<p class="muted">No service records yet. Log the first oil change, repair or inspection.</p>';
+  const inspectionRows=vehicleInspections.slice(0,6).map(r=>{
+    const v=cars.find(x=>String(x.id)===String(r.vehicle_id));
+    return `<div class="vh-row"><div><strong>${astroEscape(v?.name||"Vehicle")} · ${astroEscape(r.inspection_type)}</strong><small>${new Date(r.inspection_date).toLocaleString()} · ${astroEscape(r.condition.replaceAll("_"," "))}</small><small>${astroEscape(r.damage_report||r.notes||"No notes")}</small></div><span class="vh-status ${r.condition==="good"?"good":r.condition==="needs_attention"?"warn":"bad"}">${astroEscape(r.condition.replaceAll("_"," "))}</span></div>`;
+  }).join("")||'<p class="muted">No inspections recorded yet.</p>';
+  const today=new Date();today.setHours(0,0,0,0);
+  const documentRows=vehicleDocuments.map(r=>{
+    const v=cars.find(x=>String(x.id)===String(r.vehicle_id));
+    const days=Math.ceil((new Date(r.expires_on+"T00:00:00")-today)/86400000);
+    const state=days<0?"EXPIRED":days<=30?"DUE SOON":"CURRENT";
+    return `<div class="vh-row"><div><strong>${astroEscape(v?.name||"Vehicle")} · ${astroEscape(r.document_type)}</strong><small>${r.expires_on}${r.reference_number?" · Ref "+astroEscape(r.reference_number):""}</small><small>${astroEscape(r.notes||"")}</small></div><span class="vh-status ${days<0?"bad":days<=30?"warn":"good"}">${state}</span></div>`;
+  }).join("")||'<p class="muted">No registration, insurance or inspection expirations tracked yet.</p>';
+  const dueDocs=vehicleDocuments.filter(r=>new Date(r.expires_on+"T23:59:59")<new Date(Date.now()+31*86400000)).length;
+  const attention=vehicleInspections.filter(r=>r.condition!=="good").length;
+  return `
+  <div class="eyebrow">Fleet operations / asset protection</div>
+  <h1>Vehicle Health<span>.</span></h1>
+  <p class="sub">Service history, rental inspections and critical document deadlines — all tied to each vehicle.</p>
+  ${maintenanceMessage?`<div class="notice">${astroEscape(maintenanceMessage)}</div>`:""}
+  ${maintenanceSaving?'<div class="vh-saving">Saving vehicle health record…</div>':""}
+  <div class="vh-stats">
+    <div class="command-stat"><div class="kicker">SERVICE RECORDS</div><div class="value">${maintenanceRecords.length}</div><div class="delta">Logged maintenance events</div></div>
+    <div class="command-stat"><div class="kicker">INSPECTIONS</div><div class="value">${vehicleInspections.length}</div><div class="delta">Pickup, return and routine</div></div>
+    <div class="command-stat"><div class="kicker">DOCS NEED ATTENTION</div><div class="value">${dueDocs}</div><div class="delta">Expired or due within 30 days</div></div>
+    <div class="command-stat"><div class="kicker">CONDITION FLAGS</div><div class="value">${attention}</div><div class="delta">Inspections needing attention / out of service</div></div>
+  </div>
+  <div class="vh-grid">
+    <section class="command-panel">
+      <div class="panel-top"><h2>Log maintenance</h2><span class="mini-tag">SERVICE HISTORY</span></div>
+      ${cars.length?`<form id="maintenanceRecordForm" class="vh-form">
+        <label>Vehicle<select name="vehicle_id" required>${maintenanceVehicleOptions()}</select></label>
+        <label>Service type<select name="service_type" required><option value="oil_change">Oil change</option><option value="tires">Tires</option><option value="brakes">Brakes</option><option value="repair">Repair</option><option value="inspection">Inspection</option><option value="other">Other</option></select></label>
+        <label>Service date<input name="service_date" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
+        <label>Odometer (miles)<input name="odometer" type="number" min="0" step="1" placeholder="Current mileage"></label>
+        <label>Cost ($)<input name="cost" type="number" min="0" step="0.01" value="0" required></label>
+        <label>Next service date<input name="next_service_date" type="date"></label>
+        <label>Next service mileage<input name="next_service_mileage" type="number" min="0" step="1" placeholder="Optional"></label>
+        <label class="vh-full">Work performed / notes<input name="description" maxlength="500" placeholder="Oil and filter replaced…" required></label>
+        <button class="btn" type="submit" ${maintenanceSaving?"disabled":""}>Save service record</button>
+      </form>`:'<p class="muted">Add a vehicle to your fleet before logging maintenance.</p>'}
+      <div class="vh-list"><div class="vh-list-head">RECENT SERVICE HISTORY</div>${serviceRows}</div>
+    </section>
+    <section class="command-panel">
+      <div class="panel-top"><h2>Vehicle inspections</h2><span class="mini-tag">CONDITION LOG</span></div>
+      ${cars.length?`<form id="vehicleInspectionForm" class="vh-form">
+        <label>Vehicle<select name="vehicle_id" required>${maintenanceVehicleOptions()}</select></label>
+        <label>Inspection type<select name="inspection_type"><option value="pickup">Rental pickup</option><option value="return">Rental return</option><option value="routine">Routine check</option></select></label>
+        <label>Overall condition<select name="condition"><option value="good">Good — ready</option><option value="needs_attention">Needs attention</option><option value="out_of_service">Out of service</option></select></label>
+        <label class="vh-full">Notes<input name="notes" maxlength="1000" placeholder="Interior, tires, lights, fluids…"></label>
+        <label class="vh-full">Damage report<input name="damage_report" maxlength="1000" placeholder="Describe existing or new damage, or leave blank"></label>
+        <button class="btn" type="submit" ${maintenanceSaving?"disabled":""}>Save inspection</button>
+      </form>`:'<p class="muted">Add a vehicle before recording an inspection.</p>'}
+      <div class="vh-list"><div class="vh-list-head">RECENT INSPECTIONS</div>${inspectionRows}</div>
+    </section>
+    <section class="command-panel vh-doc-panel">
+      <div class="panel-top"><h2>Registration & insurance</h2><span class="mini-tag">EXPIRATION WATCH</span></div>
+      ${cars.length?`<form id="vehicleDocumentForm" class="vh-form">
+        <label>Vehicle<select name="vehicle_id" required>${maintenanceVehicleOptions()}</select></label>
+        <label>Document type<select name="document_type"><option value="registration">Registration</option><option value="insurance">Insurance</option><option value="inspection">Vehicle inspection</option></select></label>
+        <label>Expiration date<input name="expires_on" type="date" required></label>
+        <label>Reference number<input name="reference_number" maxlength="100" placeholder="Optional policy / document ref"></label>
+        <label class="vh-full">Notes<input name="notes" maxlength="500" placeholder="Provider, renewal details…"></label>
+        <button class="btn" type="submit" ${maintenanceSaving?"disabled":""}>Track document</button>
+      </form>`:'<p class="muted">Add a vehicle before tracking documents.</p>'}
+      <div class="vh-list"><div class="vh-list-head">DOCUMENT DEADLINES</div>${documentRows}</div>
+    </section>
+  </div>
+  <p class="tiny">Astro can use these records for reminders once notification scheduling is connected. No GPS or automatic odometer readings are assumed.</p>`;
+}
+async function saveVehicleHealthRecord(event,table,payloadBuilder,successText){
+  event.preventDefault();
+  if(!isAuthorizedOwner()||!currentSession?.user?.id||maintenanceSaving)return;
+  const form=event.currentTarget;
+  const data=new FormData(form);
+  let payload;
+  try{payload=payloadBuilder(data);}catch(error){maintenanceMessage=error.message;render();return;}
+  maintenanceSaving=true;maintenanceMessage="";render();
+  const {data:row,error}=await supabaseClient.from(table).insert({owner_id:currentSession.user.id,...payload}).select().single();
+  if(error){maintenanceMessage="Could not save this record: "+error.message;}
+  else{
+    if(table==="maintenance_records"){
+      maintenanceRecords=[row,...maintenanceRecords];
+      const newMileage=Number(row.odometer||0);
+      const vehicle=cars.find(v=>String(v.id)===String(row.vehicle_id));
+      if(vehicle&&newMileage>vehicle.miles){
+        const {error:mileageError}=await supabaseClient.from("vehicles").update({mileage:newMileage}).eq("id",row.vehicle_id);
+        if(!mileageError)vehicle.miles=newMileage;
+        else maintenanceMessage="Service record saved, but vehicle mileage did not update: "+mileageError.message;
+      }
+    }else if(table==="vehicle_inspections")vehicleInspections=[row,...vehicleInspections];
+    else vehicleDocuments=[row,...vehicleDocuments];
+    if(!maintenanceMessage)maintenanceMessage=successText;
+  }
+  maintenanceSaving=false;render();
+}
+function submitMaintenanceRecord(event){
+  const d=new FormData(event.currentTarget);
+  const date=String(d.get("service_date")||"");
+  const desc=String(d.get("description")||"").trim();
+  const cost=Number(d.get("cost"));
+  if(!date||!desc||desc.length>500||!Number.isFinite(cost)||cost<0)throw new Error("Enter a service date, description and valid non-negative cost.");
+  const odometer=String(d.get("odometer")||"");
+  const nextMiles=String(d.get("next_service_mileage")||"");
+  return {vehicle_id:String(d.get("vehicle_id")),service_type:String(d.get("service_type")),service_date:date,odometer:odometer===""?null:Number(odometer),cost,description:desc,next_service_date:String(d.get("next_service_date")||"")||null,next_service_mileage:nextMiles===""?null:Number(nextMiles)};
+}
+
 function bookingList(){
   return `
   <div class="eyebrow">Reservations</div>
@@ -2161,6 +2316,7 @@ async function logoutOwner(){
   bookings = [];
   expenses = [];
   expenseMessage = "";
+  maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
   databaseLoaded = false;
   databaseError = "";
   accessGranted = false;
@@ -2219,6 +2375,7 @@ function render(){
   const views = {
     overview:ownerOverview,
     fleet,
+    maintenance:maintenancePage,
     bookings:bookingList,
     alerts,
     settings,
@@ -2270,6 +2427,12 @@ function render(){
   if(vehicleForm) vehicleForm.onsubmit = addVehicle;
   const expenseForm=document.getElementById("expenseForm");
   if(expenseForm) expenseForm.onsubmit=addExpense;
+  const serviceForm=document.getElementById("maintenanceRecordForm");
+  if(serviceForm)serviceForm.onsubmit=event=>saveVehicleHealthRecord(event,"maintenance_records",submitMaintenanceRecord,"Service record saved.");
+  const inspectionForm=document.getElementById("vehicleInspectionForm");
+  if(inspectionForm)inspectionForm.onsubmit=event=>saveVehicleHealthRecord(event,"vehicle_inspections",data=>({vehicle_id:String(data.get("vehicle_id")),inspection_type:String(data.get("inspection_type")),condition:String(data.get("condition")),notes:String(data.get("notes")||"").trim(),damage_report:String(data.get("damage_report")||"").trim()}),"Inspection saved.");
+  const documentForm=document.getElementById("vehicleDocumentForm");
+  if(documentForm)documentForm.onsubmit=event=>saveVehicleHealthRecord(event,"vehicle_documents",data=>{const expiry=String(data.get("expires_on")||"");if(!expiry)throw new Error("Choose a document expiration date.");return {vehicle_id:String(data.get("vehicle_id")),document_type:String(data.get("document_type")),expires_on:expiry,reference_number:String(data.get("reference_number")||"").trim()||null,notes:String(data.get("notes")||"").trim()};},"Document expiration saved.");
 
   const photoInput = document.getElementById("vehiclePhoto");
   if(photoInput) photoInput.onchange = handleVehiclePhotoSelection;
@@ -2354,6 +2517,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     bookings = [];
     expenses = [];
     expenseMessage = "";
+    maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
     databaseLoaded = false;
     databaseError = "";
     accessGranted = false;
