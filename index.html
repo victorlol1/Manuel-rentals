@@ -961,7 +961,8 @@ function bookingFromDatabase(b){
     rentalDays,
     dailyRate,
     estimatedValue:validDates && dailyRate > 0 ? rentalDays*dailyRate : null,
-    status:b.status || "pending"
+    status:b.status || "pending",
+    createdAt:b.created_at || null
   };
 }
 
@@ -1029,6 +1030,7 @@ async function loadOwnerDatabase(){
   }
 
   bookings = (reservationRows || []).map(bookingFromDatabase);
+  await astroLoadMemory();
 
   databaseLoading = false;
   databaseLoaded = true;
@@ -1233,21 +1235,46 @@ let astroMessages = [];
 let astroVoiceEnabled = false;
 let astroRecognition = null;
 let astroWelcomed = false;
-const ASTRO_MEMORY_KEY = "manuelRentalsAstroMemoryV1";
-
-function astroGetMemory(){
-  try{
-    const value=JSON.parse(localStorage.getItem(ASTRO_MEMORY_KEY)||"[]");
-    return Array.isArray(value)?value:[];
-  }catch(error){return [];}
+let astroMemory = [];
+let astroMemoryLoaded = false;
+let astroMemoryBusy = false;
+function astroGetMemory(){return Array.isArray(astroMemory)?astroMemory:[];}
+async function astroLoadMemory(){
+  if(!isAuthorizedOwner()) return false;
+  const {data,error}=await supabaseClient.from("astro_owner_memory").select("id,note,created_at").order("created_at",{ascending:false}).limit(30);
+  if(error){console.error("Astro memory load failed:",error.message);astroMemoryLoaded=false;return false;}
+  astroMemory=(data||[]).map(row=>({id:row.id,text:row.note,createdAt:row.created_at}));
+  astroMemoryLoaded=true;return true;
 }
-function astroSaveMemory(note){
-  const clean=String(note||"").trim().slice(0,220);
-  if(!clean) return false;
-  const notes=astroGetMemory();
-  notes.unshift({text:clean,createdAt:new Date().toISOString()});
-  localStorage.setItem(ASTRO_MEMORY_KEY,JSON.stringify(notes.slice(0,30)));
-  return true;
+async function astroSaveMemory(note){
+  if(!isAuthorizedOwner()||astroMemoryBusy) return false;
+  const clean=String(note||"").trim().slice(0,500);if(!clean)return false;
+  astroMemoryBusy=true;
+  try{
+    const {data,error}=await supabaseClient.from("astro_owner_memory").insert({user_id:currentSession.user.id,note:clean}).select("id,note,created_at").single();
+    if(error)throw error;
+    astroMemory.unshift({id:data.id,text:data.note,createdAt:data.created_at});astroMemory=astroMemory.slice(0,30);astroMemoryLoaded=true;return true;
+  }catch(error){console.error("Astro memory save failed:",error.message);return false;}
+  finally{astroMemoryBusy=false;}
+}
+async function astroDeleteMemory(id){
+  if(!isAuthorizedOwner()||!id)return false;
+  const {error}=await supabaseClient.from("astro_owner_memory").delete().eq("id",id);
+  if(error){console.error("Astro memory delete failed:",error.message);return false;}
+  astroMemory=astroMemory.filter(n=>n.id!==id);return true;
+}
+function astroGetOperationalAlerts(){
+  const now=new Date(),soon=new Date(now.getTime()+48*60*60*1000),alerts=[];
+  bookings.forEach(b=>{
+    const pickup=b.pickupISO?new Date(b.pickupISO):null,returned=b.returnISO?new Date(b.returnISO):null;
+    const status=String(b.status||"").toLowerCase(),active=["confirmed","active"].includes(status);
+    if(active&&returned&&returned<now)alerts.push({level:"critical",title:"Return date passed",detail:b.name+" · scheduled return "+returned.toLocaleString(),key:"overdue-"+b.id});
+    else if(active&&returned&&returned>=now&&returned<=soon)alerts.push({level:"warning",title:"Return due within 48 hours",detail:b.name+" · "+returned.toLocaleString(),key:"return-"+b.id});
+    if(active&&pickup&&pickup>=now&&pickup<=soon)alerts.push({level:"info",title:"Pickup within 48 hours",detail:b.name+" · "+pickup.toLocaleString(),key:"pickup-"+b.id});
+    if(status==="pending"&&b.createdAt&&now-new Date(b.createdAt)>86400000)alerts.push({level:"warning",title:"Reservation awaiting review",detail:b.name+" · request older than 24 hours",key:"pending-"+b.id});
+  });
+  cars.filter(c=>c.status==="Maintenance").forEach(c=>alerts.push({level:"warning",title:"Vehicle in maintenance",detail:c.name+" · review its service status",key:"maintenance-"+c.id}));
+  const rank={critical:0,warning:1,info:2};return alerts.sort((a,b)=>rank[a.level]-rank[b.level]);
 }
 function astroWelcome(){
   if(astroWelcomed || !isAuthorizedOwner() || !databaseLoaded) return;
@@ -1361,11 +1388,10 @@ async function askAstro(question){
   render();
   let answer="";
   if(rememberMatch){
-    answer=astroSaveMemory(rememberMatch[1])
-      ? "Locked in, boss. I’ve saved that note on this device. Ask me “what do you remember?” whenever you need it."
-      : "I need an actual note to save, boss.";
+    const saved=await astroSaveMemory(rememberMatch[1]);
+    answer=saved?"Locked in, boss. That's saved to your secure account memory and will follow you across devices.":"I couldn't save that note to secure memory. Check your connection and try again.";
   }else if(/what do you remember|my memories|saved memories|what have you saved/i.test(value)){
-    answer=astroReply(value);
+    answer=astroGetMemory().length?"Here are the owner notes I have saved:\n"+astroGetMemory().map((n,i)=>(i+1)+". "+n.text).join("\n"):"No owner notes saved yet, boss. Use the memory box and I'll keep them with your account.";
   }else{
     const status=document.getElementById("astroStatus");
     if(status) status.textContent="GEMINI AI THINKING…";
@@ -1411,7 +1437,8 @@ async function askAstro(question){
           estimatedValueUSD:b.estimatedValue
         }))
       },
-      savedOwnerNotes:astroGetMemory().slice(0,15).map(note=>note.text),
+      savedOwnerNotes:astroGetMemory().slice(0,20).map(note=>note.text),
+      operationalAlerts:astroGetOperationalAlerts().map(({level,title,detail})=>({level,title,detail})),
       limitations:[
         "No payment ledger or verified payment transactions are connected.",
         "Estimated booking values are daily rate multiplied by calendar rental days; they are not actual revenue or collected payments.",
@@ -1475,8 +1502,12 @@ function ownerOverview(){
       <span class="astro-status" id="astroStatus">LOCAL SYSTEMS READY</span>
     </div>
     <div class="astro-memory-form">
-      <input id="astroMemoryInput" type="text" maxlength="220" placeholder="Save a note for Astro…">
+      <input id="astroMemoryInput" type="text" maxlength="500" placeholder="Save a note for Astro…">
       <button type="button" id="astroSaveMemory">SAVE TO MEMORY</button>
+    </div>
+    <div class="astro-saved-memory">
+      <div class="row"><b>LONG-TERM MEMORY</b><span class="tiny">${astroGetMemory().length} saved</span></div>
+      ${astroMemoryLoaded&&astroGetMemory().length?astroGetMemory().slice(0,5).map(note=>'<div class="row memory-note"><span>'+astroEscape(note.text)+'</span><button type="button" class="tiny" data-astro-delete-memory="'+astroEscape(note.id)+'" aria-label="Delete saved note">×</button></div>').join(""):'<div class="tiny muted">'+(astroMemoryLoaded?"No saved notes yet.":"Loading secure owner memory…")+'</div>'}
     </div>
     <div class="astro-chat-log" id="astroChatLog" aria-live="polite">
       ${astroMessages.length?astroMessages.map(m=>'<div class="astro-message '+(m.role==="you"?"you":"bot")+'"><b>'+(m.role==="you"?"YOU":"ASTRO")+'</b><span>'+astroEscape(m.text)+'</span></div>').join(""):'<div class="astro-empty">I’m online. Ask me about reservations, fleet availability, upcoming pickups, or items needing attention.</div>'}
@@ -1485,7 +1516,7 @@ function ownerOverview(){
       <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
       <button type="submit">ASK ASTRO ↗</button>
     </form>
-    <p class="manuel-ai-note">Gemini runs through your private Supabase Edge Function. Astro receives fleet and reservation summaries, estimated booking values, and your saved owner notes. Customer names and contact details are excluded. Estimates are not collected revenue. Chat access is read-only; booking changes, payments, and GPS are not connected.</p>
+    <p class="manuel-ai-note">Gemini runs through your private Supabase Edge Function. Fleet and reservation summaries, operational alerts, and account-synced owner notes are shared; customer contact details are excluded. Estimates are not collected revenue. Chat access is read-only; booking changes, payments, and GPS are not connected.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
@@ -1678,11 +1709,14 @@ async function updateBookingStatus(id,nextStatus){
 }
 
 function alerts(){
+  const items=astroGetOperationalAlerts();
   return `
-  <div class="eyebrow">Security center</div><h1>Alerts.</h1>
-  <p class="sub">This is where connected tracker alerts will appear.</p>
-  <div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Preview</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div>
-  <div class="card section"><h3>Planned alert types</h3><p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p></div>`;
+  <div class="eyebrow">Operations watch</div><h1>Alerts.</h1>
+  <p class="sub">Live checks from current fleet and reservation records. Pickup and return windows cover the next 48 hours.</p>
+  <div class="card"><div class="row"><h3>${items.length?items.length+" items need attention":"No operational alerts"}</h3><span class="status ${items.some(a=>a.level==="critical")?"danger":items.length?"warn":""}">${items.some(a=>a.level==="critical")?"Urgent":items.length?"Monitoring":"Clear"}</span></div>
+    ${items.length?items.map(a=>`<div class="divider"></div><div class="row"><div><b>${a.title}</b><div class="muted">${a.detail}</div></div><span class="status ${a.level==="critical"?"danger":a.level==="warning"?"warn":""}">${a.level.toUpperCase()}</span></div>`).join(""):'<p class="muted">No overdue returns, near-term pickups/returns, aged pending requests, or maintenance vehicles were found in the loaded records.</p>'}
+  </div>
+  <div class="card section"><h3>Not connected yet</h3><p class="muted">GPS position, geofencing, overspeed, unexpected movement, tracker offline, and tamper alerts require compatible hardware and a provider integration.</p></div>`;
 }
 
 function settings(){
@@ -2047,13 +2081,16 @@ function render(){
     };
   }
   const saveMemoryButton=document.getElementById("astroSaveMemory");
-  if(saveMemoryButton) saveMemoryButton.onclick=()=>{
-    const field=document.getElementById("astroMemoryInput");
-    if(!field || !field.value.trim()) return;
-    const saved=astroSaveMemory(field.value);
-    astroMessages.push({role:"astro",text:saved?"Saved to my local memory, boss. I’ll keep it available in this browser.":"I couldn’t save that note."});
+  if(saveMemoryButton) saveMemoryButton.onclick=async()=>{
+    const field=document.getElementById("astroMemoryInput");if(!field||!field.value.trim())return;
+    const note=field.value;saveMemoryButton.disabled=true;
+    const saved=await astroSaveMemory(note);
+    astroMessages.push({role:"astro",text:saved?"Saved to your secure account memory, boss. It'll be here when you sign in on another device.":"I couldn't save that note. Your other memories are untouched."});
     render();
   };
+  app.querySelectorAll("[data-astro-delete-memory]").forEach(button=>{
+    button.onclick=async()=>{const ok=await astroDeleteMemory(button.dataset.astroDeleteMemory);astroMessages.push({role:"astro",text:ok?"Memory note deleted, boss.":"I couldn't delete that note."});render();};
+  });
   const astroLog=document.getElementById("astroChatLog");
   if(astroLog) astroLog.scrollTop=astroLog.scrollHeight;
 
