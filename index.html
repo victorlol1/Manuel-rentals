@@ -1243,6 +1243,44 @@ function showVehicleFormMessage(message){
   if(output) output.textContent = message || "";
 }
 
+/* VEHICLE PHOTO SELECTION + PREVIEW */
+function handleVehiclePhotoSelection(event){
+  const input = event?.target || document.getElementById("vehiclePhoto");
+  const preview = document.getElementById("vehiclePhotoPreview");
+  if(!input || !preview) return;
+
+  if(vehiclePhotoPreviewUrl){
+    URL.revokeObjectURL(vehiclePhotoPreviewUrl);
+    vehiclePhotoPreviewUrl = null;
+  }
+
+  const file = input.files?.[0];
+  if(!file){
+    preview.innerHTML = "";
+    return;
+  }
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    input.value = "";
+    preview.textContent = "Please choose a JPG, PNG or WebP image.";
+    return;
+  }
+
+  if(file.size > 10*1024*1024){
+    input.value = "";
+    preview.textContent = "That image is larger than 10 MB. Choose a smaller photo.";
+    return;
+  }
+
+  vehiclePhotoPreviewUrl = URL.createObjectURL(file);
+  preview.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <img src="${vehiclePhotoPreviewUrl}" alt="Selected vehicle preview"
+        style="width:140px;height:100px;object-fit:cover;border-radius:12px;background:#20232a">
+      <span class="tiny">${file.name} · ${(file.size/1024/1024).toFixed(2)} MB · Ready to upload</span>
+    </div>`;
+}
+
 /* ADD OR UPDATE VEHICLE IN SUPABASE */
 async function addVehicle(event){
   event.preventDefault();
