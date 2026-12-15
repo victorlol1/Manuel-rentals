@@ -20,11 +20,13 @@ self.addEventListener("push", event => {
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(event.notification.data && event.notification.data.url || "./#owner-access", self.location.origin).href;
+  // Resolve the owner gate from this app's scope (works on GitHub Pages
+  // project paths as well as custom domains; never bounce to the domain root).
+  const target = new URL("./#owner-access", self.registration.scope).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+      if (client.url.startsWith(self.registration.scope) && "focus" in client) {
         await client.focus();
         if ("navigate" in client) await client.navigate(target);
         return;
