@@ -1436,9 +1436,9 @@ function tabs(){
       ["settings","⚙","Settings"]
     ]
     : [
-      ["browse","⌕","Browse"],
-      ["mybookings","▤","My trips"],
-      ["profile","◉","Profile"]
+      ["browse","⌕","Fleet"],
+      ["mybookings","▤","My requests"],
+      ["profile","◉","How it works"]
     ];
 
   const alertCount=mode==="owner"?astroGetOperationalAlerts().length:0;
@@ -2737,7 +2737,7 @@ function browse(){
       <div class="mr-fleet-count"><strong>${available.length.toString().padStart(2,"0")}</strong><span>LISTED VEHICLES</span></div>
     </div>
     <div class="mr-controls">
-      <label class="mr-search"><span>⌕</span><input id="mrVehicleSearch" type="search" placeholder="Search make, model or color" value="${customerEscape(customerSearchTerm)}" autocomplete="off"><kbd>⌘ K</kbd></label>
+      <label class="mr-search"><span>⌕</span><input id="mrVehicleSearch" type="search" placeholder="Search make, model or color" value="${customerEscape(customerSearchTerm)}" autocomplete="off"></label>
       <div class="mr-filter-row">
         <div class="mr-filters">
           <button type="button" data-customer-filter="all" class="${customerPriceFilter==="all"?"active":""}">All vehicles</button>
