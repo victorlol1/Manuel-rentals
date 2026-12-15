@@ -2182,9 +2182,10 @@ async function saveCustomerProfile(event){
 }
 
 
+const cpMoney=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 function contractForReservation(id){return rentalContracts.find(x=>String(x.reservation_id)===String(id));}
 function paymentsForReservation(id){return reservationPayments.filter(x=>String(x.reservation_id)===String(id)&&x.payment_status==="received");}
-function reservationNetPaid(id){return paymentsForReservation(id).reduce((sum,p)=>sum+(p.payment_kind==="refund"?-Number(p.amount):Number(p.amount)),0);}
+function reservationNetPaid(id){return paymentsForReservation(id).filter(p=>p.payment_kind==="rental").reduce((sum,p)=>sum+Number(p.amount),0);}
 function contractsPaymentsPage(){
  if(!isAuthorizedOwner())return '<section class="command-panel">Owner authorization required.</section>';
  const openBookings=bookings.filter(b=>["pending","confirmed","active","completed"].includes(b.status));
@@ -2192,7 +2193,7 @@ function contractsPaymentsPage(){
  const contractsMarkup=rentalContracts.map(ct=>{
   const b=bookings.find(x=>String(x.id)===String(ct.reservation_id));
   return `<article class="cp-record"><div class="cp-record-head"><div><strong>${astroEscape(ct.contract_number)}</strong><small>${astroEscape(ct.customer_name)} · ${astroEscape(b?.name||ct.vehicle_description||"Vehicle")}</small></div><span class="status ${ct.status==="signed"?"good":ct.status==="void"?"off":"warn"}">${astroEscape(ct.status)}</span></div>
-   <div class="cp-meta">Pickup: ${new Date(ct.pickup_at).toLocaleString()}<br>Return: ${new Date(ct.return_at).toLocaleString()}<br>Agreement total: ${money(ct.rental_total)} · Deposit: ${money(ct.deposit_required)}</div>
+   <div class="cp-meta">Pickup: ${new Date(ct.pickup_at).toLocaleString()}<br>Return: ${new Date(ct.return_at).toLocaleString()}<br>Agreement total: ${cpMoney(ct.rental_total)} · Deposit: ${cpMoney(ct.deposit_required)}</div>
    <details><summary>View agreement terms</summary><p class="cp-terms">${astroEscape(ct.agreement_text)}</p></details>
    ${ct.status==="signed"?`<p class="cp-signed">Recorded signature: ${astroEscape(ct.customer_signature_name)} · ${new Date(ct.signed_at).toLocaleString()}</p>`:""}
    ${ct.status==="draft"?`<form id="contractSignForm" class="cp-sign-form" data-contract-id="${ct.id}"><label>Customer signature name<input name="customer_signature_name" maxlength="120" required placeholder="Name as signed"></label><label class="cp-check"><input name="owner_confirmed_signature" type="checkbox" required> I confirm the customer signed the agreement outside this app and I have retained the signed copy.</label><button class="btn" type="submit">Record signed agreement</button></form>`:""}
@@ -2200,15 +2201,15 @@ function contractsPaymentsPage(){
  }).join("");
  const paymentRows=reservationPayments.map(p=>{
   const b=bookings.find(x=>String(x.id)===String(p.reservation_id));
-  return `<div class="cp-payment-row"><div><strong>${astroEscape(b?.customer||"Reservation")}</strong><small>${astroEscape(p.payment_kind)} · ${astroEscape(p.payment_method)} · ${new Date(p.received_at).toLocaleString()}</small>${p.payment_reference?`<small>Ref: ${astroEscape(p.payment_reference)}</small>`:""}${p.notes?`<small>${astroEscape(p.notes)}</small>`:""}</div><b class="${p.payment_kind==="refund"?"cp-refund":""}">${p.payment_kind==="refund"?"−":"+"}${money(p.amount)}</b></div>`;
+  return `<div class="cp-payment-row"><div><strong>${astroEscape(b?.customer||"Reservation")}</strong><small>${astroEscape(p.payment_kind)} · ${astroEscape(p.payment_method)} · ${new Date(p.received_at).toLocaleString()}</small>${p.payment_reference?`<small>Ref: ${astroEscape(p.payment_reference)}</small>`:""}${p.notes?`<small>${astroEscape(p.notes)}</small>`:""}</div><b class="${p.payment_kind==="refund"?"cp-refund":""}">${p.payment_kind==="refund"?"−":"+"}${cpMoney(p.amount)}</b></div>`;
  }).join("");
- const reservationOptions=openBookings.map(b=>`<option value="${b.id}">${astroEscape(b.customer)} — ${astroEscape(b.name)} — ${astroEscape(b.start)} (${money(b.totalPrice)})</option>`).join("");
+ const reservationOptions=openBookings.map(b=>`<option value="${b.id}">${astroEscape(b.customer)} — ${astroEscape(b.name)} — ${astroEscape(b.start)} (${cpMoney(b.totalPrice)})</option>`).join("");
  const balances=openBookings.map(b=>{
   const net=reservationNetPaid(b.id),balance=Number(b.totalPrice||0)-net,ct=contractForReservation(b.id);
-  return `<div class="cp-balance-row"><div><strong>${astroEscape(b.customer)} · ${astroEscape(b.name)}</strong><small>${astroEscape(b.start)} – ${astroEscape(b.end)} · ${astroEscape(b.status)} · Contract: ${ct?astroEscape(ct.status):"not created"}</small></div><div><b>${money(net)}</b><small>received · ${money(balance)} remaining</small></div></div>`;
+  return `<div class="cp-balance-row"><div><strong>${astroEscape(b.customer)} · ${astroEscape(b.name)}</strong><small>${astroEscape(b.start)} – ${astroEscape(b.end)} · ${astroEscape(b.status)} · Contract: ${ct?astroEscape(ct.status):"not created"}</small></div><div><b>${cpMoney(net)}</b><small>received · ${cpMoney(balance)} remaining</small></div></div>`;
  }).join("");
  return `<div class="command-head"><div><div class="eyebrow">Commercial operations</div><h1>Contracts & Payments<span>.</span></h1><p class="sub">Generate rental agreements, record signed copies and track money actually received.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
- <div class="cp-stats"><div class="command-stat"><div class="kicker">Contracts</div><div class="value">${rentalContracts.length}</div><div class="delta">${rentalContracts.filter(x=>x.status==="signed").length} signed</div></div><div class="command-stat"><div class="kicker">Recorded received</div><div class="value">${money(totalReceived)}</div><div class="delta">Net of recorded refunds</div></div><div class="command-stat"><div class="kicker">Payment entries</div><div class="value">${reservationPayments.filter(x=>x.payment_status==="received").length}</div><div class="delta">Owner-entered ledger records</div></div></div>
+ <div class="cp-stats"><div class="command-stat"><div class="kicker">Contracts</div><div class="value">${rentalContracts.length}</div><div class="delta">${rentalContracts.filter(x=>x.status==="signed").length} signed</div></div><div class="command-stat"><div class="kicker">Recorded received</div><div class="value">${cpMoney(totalReceived)}</div><div class="delta">Net of recorded refunds</div></div><div class="command-stat"><div class="kicker">Payment entries</div><div class="value">${reservationPayments.filter(x=>x.payment_status==="received").length}</div><div class="delta">Owner-entered ledger records</div></div></div>
  ${contractPaymentMessage?`<div class="cp-message">${astroEscape(contractPaymentMessage)}</div>`:""}
  <section class="command-panel section"><div class="panel-top"><h2>Create rental agreement</h2><span class="mini-tag">DRAFT GENERATOR</span></div>
  <form id="contractCreateForm" class="cp-form"><label>Reservation<select name="reservation_id" required><option value="">Choose a reservation</option>${reservationOptions}</select></label><label>Security deposit required ($)<input name="deposit_required" type="number" min="0" step="0.01" value="0"></label><label class="cp-full">Agreement terms<textarea name="agreement_text" rows="6" maxlength="12000" required>Rental agreement for the selected reservation.
@@ -2760,8 +2761,7 @@ function render(){
   if(cancelCustomer)cancelCustomer.onclick=()=>{customerProfileEditingId=null;render();};
   const contractCreateForm=document.getElementById("contractCreateForm");
   if(contractCreateForm)contractCreateForm.onsubmit=createRentalContract;
-  const contractSignForm=document.getElementById("contractSignForm");
-  if(contractSignForm)contractSignForm.onsubmit=signRentalContract;
+  app.querySelectorAll("#contractSignForm").forEach(form=>form.onsubmit=signRentalContract);
   const paymentForm=document.getElementById("reservationPaymentForm");
   if(paymentForm)paymentForm.onsubmit=recordReservationPayment;
   const expenseForm=document.getElementById("expenseForm");
