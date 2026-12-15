@@ -772,6 +772,24 @@ body>.site-snow span{position:absolute!important;display:block!important;top:-32
 @media(max-width:600px){.holiday-lights{height:52px;margin:-18px 0 0}.holiday-lights .bulb{width:9px;height:13px}}
 @media(prefers-reduced-motion:reduce){.holiday-lights .bulb{animation:none}}
 
+
+/* MANUEL AI — owner-only preview panel */
+body.owner-mode .manuel-ai{margin:18px 0 26px;padding:22px;border:1px solid #d9ddd4;background:linear-gradient(125deg,#17231d,#26352c 68%,#334238);color:#f5f3ed;box-shadow:0 16px 38px rgba(25,38,29,.12)}
+body.owner-mode .manuel-ai-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+body.owner-mode .manuel-ai-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #8fa18d66;background:#ffffff0d;color:#dfc69a;font-size:19px}
+body.owner-mode .manuel-ai-kicker{font-size:9px;letter-spacing:.2em;color:#d2b58b}
+body.owner-mode .manuel-ai-title{margin:4px 0 0;color:#fff;font-size:22px;font-weight:500;letter-spacing:-.04em}
+body.owner-mode .manuel-ai-status{margin-left:auto;padding:6px 8px;border:1px solid #ffffff35;color:#d7e2d7;font-size:8px;letter-spacing:.12em;white-space:nowrap}
+body.owner-mode .manuel-ai-copy{margin:0 0 15px;color:#c6d0c7;font-size:12px;line-height:1.6;max-width:620px}
+body.owner-mode .manuel-ai-prompts{display:flex;flex-wrap:wrap;gap:7px}
+body.owner-mode .manuel-ai-prompts span{padding:8px 10px;border:1px solid #ffffff30;background:#ffffff0b;color:#e7e9e2;font-size:10px}
+body.owner-mode .manuel-ai-compose{display:flex;gap:9px;margin-top:17px;padding:7px;background:#ffffff0d;border:1px solid #ffffff2b}
+body.owner-mode .manuel-ai-compose input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:12px}
+body.owner-mode .manuel-ai-compose input::placeholder{color:#aebbb0}
+body.owner-mode .manuel-ai-compose button{flex:none;padding:9px 13px;border:0;background:#c29a70;color:#17231d;font-size:10px;font-weight:800;letter-spacing:.08em}
+body.owner-mode .manuel-ai-note{margin:10px 0 0;color:#9eafa2;font-size:9px}
+@media(max-width:600px){body.owner-mode .manuel-ai{padding:17px}body.owner-mode .manuel-ai-status{font-size:7px}body.owner-mode .manuel-ai-title{font-size:20px}body.owner-mode .manuel-ai-compose button{padding:9px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1180,6 +1198,22 @@ function ownerOverview(){
   const declined=bookings.filter(b=>b.status==="declined").length;
   return `
   <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and customer relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-tree" aria-hidden="true"><svg viewBox="0 0 300 310" role="img" aria-label=""><defs><linearGradient id="treeGreen" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#477b58"/><stop offset=".55" stop-color="#1f563d"/><stop offset="1" stop-color="#123526"/></linearGradient><linearGradient id="treeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e7a7"/><stop offset="1" stop-color="#c99539"/></linearGradient></defs><path d="M150 10l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="url(#treeGold)" stroke="#fff0bd" stroke-width="2"/><path d="M150 37L85 118h37L64 177h49L45 240h210l-68-63h49l-58-59h37z" fill="url(#treeGreen)" stroke="#8bb08b" stroke-width="2"/><path d="M139 239h22v42h-22z" fill="#765036"/><path d="M91 118q58 34 118 0M72 177q78 43 156 0M54 239q96 49 192 0" fill="none" stroke="#d9c28a" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 102q49 27 100 1M83 163q67 34 134 0M65 224q85 40 170 0" fill="none" stroke="#f6d77a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#f8e6c2" stroke-width="1.5"><circle cx="121" cy="128" r="7" fill="#d94b50"/><circle cx="178" cy="142" r="7" fill="#e7bd58"/><circle cx="94" cy="184" r="7" fill="#e7bd58"/><circle cx="151" cy="190" r="8" fill="#d94b50"/><circle cx="207" cy="181" r="7" fill="#d94b50"/><circle cx="80" cy="226" r="7" fill="#d94b50"/><circle cx="126" cy="235" r="7" fill="#e7bd58"/><circle cx="184" cy="228" r="7" fill="#e7bd58"/><circle cx="222" cy="220" r="7" fill="#d94b50"/></g><g fill="#fff4d5"><circle cx="137" cy="92" r="3"/><circle cx="197" cy="166" r="3"/><circle cx="111" cy="211" r="3"/><circle cx="168" cy="211" r="3"/></g><path d="M43 280q20-15 42 0v20H43z" fill="#b83b45" stroke="#f2d7b0" stroke-width="2"/><path d="M43 286h42M63 280v20" stroke="#f2d7b0" stroke-width="3"/><path d="M214 278q20-15 42 0v22h-42z" fill="#1d6748" stroke="#f2d7b0" stroke-width="2"/><path d="M214 285h42M235 278v22" stroke="#f2d7b0" stroke-width="3"/></svg><span>SEASON'S GREETINGS • MANUEL RENTALS</span></div></section>
+  <section class="manuel-ai" aria-label="MANUEL AI assistant preview">
+    <div class="manuel-ai-head">
+      <div class="manuel-ai-mark" aria-hidden="true">✦</div>
+      <div><div class="manuel-ai-kicker">MANUEL RENTALS / INTELLIGENCE</div><h2 class="manuel-ai-title">Meet MANUEL AI.</h2></div>
+      <span class="manuel-ai-status">OWNER ASSISTANT · PREVIEW</span>
+    </div>
+    <p class="manuel-ai-copy">Your operations assistant is taking shape. Soon, you’ll be able to ask questions about reservations, fleet availability, revenue and customer activity using your live business data.</p>
+    <div class="manuel-ai-prompts" aria-label="Example questions">
+      <span>Pending reservations?</span><span>Which vehicles are available?</span><span>Summarize this week</span><span>What needs attention?</span>
+    </div>
+    <div class="manuel-ai-compose">
+      <input type="text" aria-label="Ask MANUEL AI" placeholder="Ask your business anything…" disabled>
+      <button type="button" disabled>COMING SOON</button>
+    </div>
+    <p class="manuel-ai-note">AI connection not enabled yet · No messages are sent or data processed in this preview.</p>
+  </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
   <div class="cc-heading"><div><span class="eyebrow">LIVE SNAPSHOT</span><h2>Business at a glance</h2></div><span class="cc-tag">LIVE DATABASE DATA</span></div>
