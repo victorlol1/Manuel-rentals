@@ -1517,6 +1517,17 @@ async function handleOwnerLogin(event){
     return;
   }
 
+  const {data:gateCheck,error:gateCheckError}=await supabaseClient.functions.invoke("astro-notifications",{
+    body:{action:"check_owner_gate_block"}
+  });
+  if(!gateCheckError && gateCheck?.blocked){
+    const until=gateCheck.blocked_until?new Date(gateCheck.blocked_until):null;
+    const remaining=until?Math.max(1,Math.ceil((until-Date.now())/60000)):30;
+    loginError=`Too many failed attempts. This network is temporarily locked out. Try again in about ${remaining} minute(s).`;
+    render();
+    return;
+  }
+
   loginLoading = true;
   loginError = "";
   render();
