@@ -27,8 +27,8 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const groqKey = Deno.env.get("GROQ_API_KEY");
-  if (!supabaseUrl || !anonKey || !groqKey) {
+  const geminiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!supabaseUrl || !anonKey || !geminiKey) {
     return json({ error: "Astro's secure backend is missing a required secret." }, 503);
   }
 
@@ -84,39 +84,48 @@ Privacy and authority rules:
 - If asked about a feature that is not connected, be transparent.
 Keep answers useful and conversational. Prefer a short direct answer, then practical next steps when helpful.`;
 
-  const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + groqKey,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: "openai/gpt-oss-120b",
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...history,
-        { role: "user", content: message }
-      ],
-      max_completion_tokens: 900,
-      reasoning_effort: "low",
-      temperature: 0.7
-    })
-  });
+  const geminiContents = [
+    ...history.map((item: any) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.content }]
+    })),
+    { role: "user", parts: [{ text: message }] }
+  ];
 
-  if (!groqResponse.ok) {
-    const detail = await groqResponse.text();
-    console.error("Groq request failed:", groqResponse.status, detail.slice(0, 500));
-    if (groqResponse.status === 429) {
-      return json({ error: "I've hit the free AI usage limit for the moment. Give me a little time and try again, boss." }, 429);
+  const geminiResponse = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+    {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": geminiKey,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: geminiContents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 900 }
+      })
+    }
+  );
+
+  if (!geminiResponse.ok) {
+    const detail = await geminiResponse.text();
+    console.error("Gemini request failed:", geminiResponse.status, detail.slice(0, 500));
+    if (geminiResponse.status === 429) {
+      return json({ error: "I have hit the AI usage limit for the moment. Give me a little time and try again, boss." }, 429);
+    }
+    if (geminiResponse.status === 400 || geminiResponse.status === 403) {
+      return json({ error: "Gemini rejected the API key or model request. Check the GEMINI_API_KEY secret and Gemini API access." }, 502);
     }
     return json({ error: "The AI service is temporarily unavailable. Try again shortly." }, 502);
   }
 
-  const result = await groqResponse.json();
-  const reply = result?.choices?.[0]?.message?.content;
+  const result = await geminiResponse.json();
+  const reply = result?.candidates?.[0]?.content?.parts
+    ?.map((part: any) => typeof part.text === "string" ? part.text : "")
+    .join("");
   if (!reply || typeof reply !== "string") {
     return json({ error: "Astro did not receive a usable answer. Try again." }, 502);
   }
 
-  return json({ reply: reply.trim(), model: "openai/gpt-oss-120b" });
-});
+  return json({ reply: reply.trim(), model: "gemini-3.8-flash" });
