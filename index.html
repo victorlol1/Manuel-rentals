@@ -2159,6 +2159,8 @@ async function logoutOwner(){
   clearTimeout(loginTimer);
   currentSession = null;
   bookings = [];
+  expenses = [];
+  expenseMessage = "";
   databaseLoaded = false;
   databaseError = "";
   accessGranted = false;
@@ -2350,6 +2352,8 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
   if(event === "SIGNED_OUT"){
     bookings = [];
+    expenses = [];
+    expenseMessage = "";
     databaseLoaded = false;
     databaseError = "";
     accessGranted = false;
