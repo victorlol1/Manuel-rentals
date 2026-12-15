@@ -972,7 +972,7 @@ body.owner-mode .manuel-ai-note{margin:10px 0 0;color:#9eafa2;font-size:9px}
 .ho-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.ho-metrics span{background:#15171d;padding:8px;border-radius:7px;font-size:9px;color:#969ba6}.ho-metrics b{display:block;color:#f5f5f7;margin-top:4px;text-transform:capitalize}
 .ho-damage{color:#f0bd75;font-size:11px;white-space:pre-wrap}.ho-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.ho-photos img{width:100%;height:100px;object-fit:cover;border-radius:7px;border:1px solid #30333d}
 @media(max-width:650px){.ho-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-form{grid-template-columns:1fr}.ho-full{grid-column:1}.ho-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+ .ho-compare{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;margin:8px 0;border:1px solid #30333d;border-radius:9px;background:#0b0d12}.ho-compare strong,.ho-compare small{display:block}.ho-compare small{font-size:9px;color:#9298a5;margin-top:4px}.ho-flag,.ho-clear{font-size:9px;font-weight:800;padding:6px 8px;border-radius:7px;background:#39251b;color:#f0bd75}.ho-clear{background:#172d25;color:#86d7a6}@media(max-width:650px){.ho-compare{align-items:flex-start;flex-direction:column}}</style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -2053,7 +2053,16 @@ function handoffPage(){
       ${r.damage_notes?`<p class="ho-damage">${astroEscape(r.damage_notes)}</p>`:""}${r.owner_notes?`<p class="muted">${astroEscape(r.owner_notes)}</p>`:""}
       ${(r.photoUrls||[]).length?`<div class="ho-photos">${r.photoUrls.map(url=>`<img src="${url}" alt="Vehicle handoff evidence" loading="lazy">`).join("")}</div>`:""}</article>`;
   }).join("");
-  return `<div class="command-head"><div><div class="eyebrow">Fleet operations / condition evidence</div><h1>Vehicle Handoffs<span>.</span></h1><p class="sub">Document every pickup and return with mileage, fuel, condition and photo evidence.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
+  const comparisons=bookings.map(b=>{
+    const pickup=rentalHandoffs.find(x=>x.reservation_id===b.id&&x.handoff_phase==="pickup");
+    const returned=rentalHandoffs.find(x=>x.reservation_id===b.id&&x.handoff_phase==="return");
+    if(!pickup||!returned)return "";
+    const flags=[];
+    if(returned.exterior_condition==="damage"&&pickup.exterior_condition!=="damage")flags.push("Exterior damage flagged on return");
+    if(returned.interior_condition==="damage"&&pickup.interior_condition!=="damage")flags.push("Interior damage flagged on return");
+    return \`<div class="ho-compare"><div><strong>\${astroEscape(b.customer)} · \${astroEscape(b.name)}</strong><small>Pickup: \${Number(pickup.odometer||0).toLocaleString()} mi · Return: \${Number(returned.odometer||0).toLocaleString()} mi</small></div><span class="\${flags.length?"ho-flag":"ho-clear"}">\${flags.length?astroEscape(flags.join(" · ")):"No new damage status flagged"}</span></div>\`;
+  }).filter(Boolean).join("");
+  return \`<div class="command-head"><div><div class="eyebrow">Fleet operations / condition evidence</div><h1>Vehicle Handoffs<span>.</span></h1><p class="sub">Document every pickup and return with mileage, fuel, condition and photo evidence.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
   ${handoffMessage?`<div class="notice">${astroEscape(handoffMessage)}</div>`:""}
   <div class="ho-stats"><div class="command-stat"><div class="kicker">TOTAL RECORDS</div><div class="value">${rentalHandoffs.length}</div><div class="delta">Saved handoffs</div></div><div class="command-stat"><div class="kicker">PICKUPS</div><div class="value">${rentalHandoffs.filter(x=>x.handoff_phase==="pickup").length}</div><div class="delta">Departure reports</div></div><div class="command-stat"><div class="kicker">RETURNS</div><div class="value">${rentalHandoffs.filter(x=>x.handoff_phase==="return").length}</div><div class="delta">Return reports</div></div><div class="command-stat"><div class="kicker">DAMAGE FLAGS</div><div class="value">${rentalHandoffs.filter(x=>x.exterior_condition==="damage"||x.interior_condition==="damage"||x.damage_notes).length}</div><div class="delta">Reports with damage notes</div></div></div>
   <section class="command-panel section"><div class="panel-top"><h2>New handoff report</h2><span class="mini-tag">PICKUP / RETURN</span></div>
@@ -2072,6 +2081,7 @@ function handoffPage(){
     <button class="btn ho-full" type="submit" ${handoffSaving?"disabled":""}>${handoffSaving?"Saving handoff…":"Save handoff report"}</button>
   </form>`:'<p class="muted">Handoffs are available after a reservation is confirmed.</p>'}
   <p class="ho-note">Acknowledgment is owner-recorded, not an electronic signature. Mileage and fuel are manually entered; GPS is not connected.</p></section>
+  <section class="command-panel section"><div class="panel-top"><h2>Pickup vs return comparison</h2><span class="mini-tag">MATCHED PAIRS</span></div>${comparisons||'<p class="muted">Comparison appears after both pickup and return reports are saved for the same reservation.</p>'}</section>
   <section class="command-panel section"><div class="panel-top"><h2>Handoff history</h2><span class="mini-tag">${rentalHandoffs.length} REPORTS</span></div>${records||'<p class="muted">No handoffs recorded yet.</p>'}</section>`;
 }
 async function saveHandoff(event){
