@@ -1391,6 +1391,7 @@ async function askAstro(question){
       },
       reservations:{
         total:bookings.length,
+        distinctCustomerRecords:new Set(bookings.map(b=>(b.phone||b.email||b.customer||"").trim().toLowerCase()).filter(Boolean)).size,
         pending:bookings.filter(b=>b.status==="pending").length,
         confirmed:bookings.filter(b=>b.status==="confirmed").length,
         declined:bookings.filter(b=>b.status==="declined").length,
@@ -1432,9 +1433,11 @@ async function askAstro(question){
       if(error) throw error;
       if(!data || !data.reply) throw new Error("Astro returned an empty response.");
       answer=String(data.reply);
+      if(status) status.textContent="ASTRO ONLINE · GEMINI CONNECTED";
     }catch(error){
       console.error("Astro Gemini request failed:",error);
-      answer="I’m still online, boss, but Gemini didn’t answer. I’ve checked the secure Supabase connection; we may need to verify the Edge Function deployment, its GEMINI_API_KEY secret, or the function logs. Your dashboard data is untouched.";
+      if(status) status.textContent="GEMINI CONNECTION ISSUE";
+      answer="I’m still online, boss, but Gemini didn’t answer. Your dashboard data is untouched. Check the connection and try again.";
     }
   }
   astroMessages.push({role:"astro",text:answer});
