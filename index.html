@@ -850,68 +850,153 @@ function profile(){
   <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
 }
 
-/* CUSTOMER RESERVATION REQUEST */
+/* CUSTOMER RESERVATION REQUEST — IN-APP FORM */
 async function createPreviewBooking(vehicleId){
   const c = customerFleet.find(x=>String(x.id)===String(vehicleId));
   if(!c) return;
 
-  const customer = prompt("Your name");
-  if(!customer?.trim()) return;
+  const overlay = document.createElement("div");
+  overlay.setAttribute("role","presentation");
+  overlay.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow-y:auto;";
 
-  const phone = prompt("Phone number");
-  if(!phone?.trim()) return;
+  const panel = document.createElement("div");
+  panel.setAttribute("role","dialog");
+  panel.setAttribute("aria-modal","true");
+  panel.setAttribute("aria-labelledby","bookingFormTitle");
+  panel.style.cssText = "width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:24px;border:1px solid #343943;border-radius:20px;background:#15171d;color:#f5f6f8;box-shadow:0 24px 80px rgba(0,0,0,.55);font-family:inherit;";
 
-  const email = prompt("Email address (optional)") || "";
+  const eyebrow = document.createElement("div");
+  eyebrow.textContent = "MANUEL RENTALS · BOOKING REQUEST";
+  eyebrow.style.cssText = "margin-bottom:9px;color:#aab1bd;font-size:10px;font-weight:800;letter-spacing:1.5px;";
 
-  const start = prompt("Pickup date (YYYY-MM-DD)");
-  if(!start) return;
+  const heading = document.createElement("h2");
+  heading.id = "bookingFormTitle";
+  heading.textContent = "Request this vehicle";
+  heading.style.cssText = "margin:0 0 6px;font-size:23px;font-weight:800;";
 
-  const end = prompt("Return date (YYYY-MM-DD)");
-  if(!end) return;
+  const vehicleLine = document.createElement("p");
+  vehicleLine.textContent = c.name + " · " + money(c.rate) + " / day";
+  vehicleLine.style.cssText = "margin:0 0 20px;color:#b9bec8;font-size:13px;";
 
-  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-  if(!datePattern.test(start)||!datePattern.test(end)){
-    alert("Please enter both dates in YYYY-MM-DD format.");
-    return;
+  const form = document.createElement("form");
+  form.style.cssText = "display:grid;gap:13px;";
+
+  const fieldStyle = "width:100%;box-sizing:border-box;margin-top:6px;padding:13px 14px;border:1px solid #343943;border-radius:11px;background:#0d0f13;color:#f5f6f8;font:inherit;font-size:15px;min-height:46px;";
+  function addField(labelText,name,type,required){
+    const wrap = document.createElement("label");
+    wrap.style.cssText = "display:block;color:#dce0e7;font-size:13px;font-weight:650;";
+    wrap.appendChild(document.createTextNode(labelText));
+    const input = document.createElement("input");
+    input.name = name;
+    input.type = type;
+    input.required = !!required;
+    input.style.cssText = fieldStyle;
+    if(type==="date") input.min = new Date().toISOString().slice(0,10);
+    if(name==="email") input.autocomplete = "email";
+    if(name==="name") input.autocomplete = "name";
+    if(name==="phone"){input.autocomplete="tel";input.inputMode="tel";}
+    wrap.appendChild(input);
+    form.appendChild(wrap);
+    return input;
   }
-  const pickup = new Date(start+"T00:00:00");
-  const dropoff = new Date(end+"T00:00:00");
-  if(Number.isNaN(pickup.getTime())||Number.isNaN(dropoff.getTime())||dropoff<=pickup){
-    alert("Return date must be later than pickup date.");
-    return;
-  }
 
-  const {error} = await supabaseClient
-    .from("reservations")
-    .insert({
-      vehicle_id:c.id,
-      customer_name:customer.trim(),
-      customer_phone:phone.trim(),
-      customer_email:email.trim()||null,
-      pickup_date:start,
-      return_date:end,
+  addField("Full name","name","text",true);
+  addField("Phone number","phone","tel",true);
+  addField("Email address (optional)","email","email",false);
+  const pickupInput = addField("Pickup date","pickup","date",true);
+  const returnInput = addField("Return date","return","date",true);
+
+  const message = document.createElement("div");
+  message.setAttribute("role","status");
+  message.style.cssText = "display:none;padding:11px 12px;border-radius:10px;background:#292027;color:#ffb8b8;font-size:13px;line-height:1.45;";
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;gap:10px;margin-top:5px;";
+
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = "Cancel";
+  cancel.style.cssText = "flex:1;min-height:48px;border:1px solid #414752;border-radius:12px;background:#20232a;color:#f5f6f8;font:inherit;font-weight:750;";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.textContent = "Send request";
+  submit.style.cssText = "flex:1.3;min-height:48px;border:0;border-radius:12px;background:#f5f6f8;color:#111318;font:inherit;font-weight:850;";
+
+  actions.append(cancel,submit);
+  form.append(message,actions);
+  panel.append(eyebrow,heading,vehicleLine,form);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+
+  cancel.onclick = ()=>overlay.remove();
+  overlay.addEventListener("click",event=>{
+    if(event.target===overlay) overlay.remove();
+  });
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const customer = form.elements.name.value.trim();
+    const phone = form.elements.phone.value.trim();
+    const email = form.elements.email.value.trim();
+    const start = pickupInput.value;
+    const end = returnInput.value;
+
+    if(!customer||!phone||!start||!end){
+      message.textContent = "Please complete your name, phone number, pickup date, and return date.";
+      message.style.display = "block";
+      return;
+    }
+    const pickup = new Date(start+"T00:00:00");
+    const dropoff = new Date(end+"T00:00:00");
+    if(Number.isNaN(pickup.getTime())||Number.isNaN(dropoff.getTime())||dropoff<=pickup){
+      message.textContent = "Return date must be later than pickup date.";
+      message.style.display = "block";
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Sending...";
+    cancel.disabled = true;
+    message.style.display = "none";
+
+    const {error} = await supabaseClient
+      .from("reservations")
+      .insert({
+        vehicle_id:c.id,
+        customer_name:customer,
+        customer_phone:phone,
+        customer_email:email||null,
+        pickup_date:start,
+        return_date:end,
+        status:"pending"
+      });
+
+    if(error){
+      message.textContent = "Your request could not be submitted: "+error.message;
+      message.style.display = "block";
+      submit.disabled = false;
+      submit.textContent = "Try again";
+      cancel.disabled = false;
+      return;
+    }
+
+    customerBookings.push({
+      name:c.name,
+      customer,
+      phone,
+      email,
+      start,
+      end,
       status:"pending"
     });
-
-  if(error){
-    alert("Your request could not be submitted: "+error.message);
-    return;
-  }
-
-  customerBookings.push({
-    name:c.name,
-    customer:customer.trim(),
-    start,
-    end,
-    status:"pending"
+    saveCustomerData();
+    overlay.remove();
+    go("mybookings");
   });
-  saveCustomerData();
-
-  alert("Your booking request was submitted! MANUEL RENTALS will review it. This is not a confirmed reservation.");
-  go("mybookings");
 }
 
 /* LOGOUT */
+
 async function logoutOwner(){
   const {error} = await supabaseClient.auth.signOut();
 
