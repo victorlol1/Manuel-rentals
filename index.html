@@ -772,6 +772,38 @@ body>.site-snow span{position:absolute!important;display:block!important;top:-32
 @media(max-width:600px){.holiday-lights{height:52px;margin:-18px 0 0}.holiday-lights .bulb{width:9px;height:13px}}
 @media(prefers-reduced-motion:reduce){.holiday-lights .bulb{animation:none}}
 
+
+/* COMMAND CENTER HOLIDAY EXPERIENCE — OWNER VIEW ONLY */
+body.owner-mode .top:before{content:"";position:absolute;left:-5px;top:2px;width:27px;height:27px;border:2px solid #b68d4d;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(182,141,77,.12),0 0 16px rgba(182,141,77,.16);pointer-events:none;background:radial-gradient(circle at 50% 50%,#a83c45 0 3px,transparent 4px),radial-gradient(circle at 25% 30%,#d5b66e 0 2px,transparent 3px),radial-gradient(circle at 72% 68%,#d5b66e 0 2px,transparent 3px)}
+body.owner-mode .top{padding-left:34px}
+body.owner-mode .cc-welcome{box-shadow:0 18px 55px rgba(19,58,40,.2),0 0 70px rgba(186,145,75,.11)}
+body.owner-mode .cc-panel,body.owner-mode .cc-kpi,body.owner-mode .cc-holiday-card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(28,48,36,.07)}
+body.owner-mode .cc-holiday-suite{margin-top:26px;padding:clamp(16px,3vw,28px);border:1px solid rgba(160,139,99,.25);border-radius:20px;background:radial-gradient(ellipse at 100% 0,rgba(190,155,91,.16),transparent 36%),linear-gradient(135deg,rgba(255,255,255,.75),rgba(235,241,232,.8));box-shadow:0 18px 50px rgba(40,60,45,.08);position:relative;overflow:hidden}
+body.owner-mode .cc-season-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+body.owner-mode .cc-season-head h2{margin:5px 0;font-size:clamp(21px,3vw,29px);color:#173d30}
+body.owner-mode .cc-season-head p,body.owner-mode .cc-holiday-card p{color:#647267;margin:6px 0 14px}
+body.owner-mode .cc-stockings{display:flex;align-items:flex-start;gap:4px;font-size:31px;filter:drop-shadow(0 5px 7px rgba(60,40,20,.12))}
+body.owner-mode .cc-stockings span:nth-child(2){transform:rotate(-9deg);margin-top:13px}body.owner-mode .cc-stockings span:nth-child(3){transform:rotate(8deg);margin-top:5px}
+body.owner-mode .cc-season-picker{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+body.owner-mode .cc-season-choice{border:1px solid #d8dfd4;background:rgba(255,255,255,.7);color:#425449;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800}
+body.owner-mode .cc-season-choice.active{background:#173d30;color:#fff;border-color:#173d30;box-shadow:0 5px 15px rgba(23,61,48,.18)}
+body.owner-mode .cc-holiday-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+body.owner-mode .cc-holiday-card{position:relative;min-width:0;padding:19px;border:1px solid rgba(190,197,183,.7);border-radius:15px;background:rgba(255,255,255,.72);overflow:hidden}
+body.owner-mode .cc-holiday-card h3{margin:7px 0;font-size:19px;color:#193c2e}body.owner-mode .cc-holiday-card .eyebrow{color:#98784a}body.owner-mode .cc-holiday-card .btn{margin-top:12px}
+body.owner-mode .cc-spotlight{background:radial-gradient(circle at 90% 15%,rgba(194,160,96,.22),transparent 36%),rgba(255,255,255,.78)}
+body.owner-mode .cc-spotlight-art{position:absolute;right:24px;top:23px;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;color:#f2dba5;font-size:30px;background:linear-gradient(145deg,#24523d,#102b21);box-shadow:0 8px 24px rgba(20,57,40,.2)}
+body.owner-mode .cc-track{display:flex;align-items:center;gap:7px;margin:23px 0 8px}body.owner-mode .cc-track>i{height:2px;flex:1;background:linear-gradient(90deg,#b38b4d,#d9dfd5)}
+body.owner-mode .cc-track-step{display:flex;flex-direction:column;gap:4px;min-width:0}body.owner-mode .cc-track-step b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#173d30;color:#fff;font-size:13px}body.owner-mode .cc-track-step span{font-size:10px;color:#69766d;max-width:78px}
+body.owner-mode .cc-promo-chip{display:inline-flex;margin:5px 5px 0 0;padding:7px 10px;border-radius:999px;background:#f2eee3;color:#765d36;font-size:11px;font-weight:800}
+body.owner-mode .cc-promos small{display:block;margin-top:13px;color:#78847a;line-height:1.5}body.owner-mode .cc-gift{background:linear-gradient(135deg,#fffaf0,#f5e9e3)}
+body.owner-mode .cc-gift-count{display:flex;align-items:center;gap:9px;margin-top:12px;color:#9b4246}body.owner-mode .cc-gift-count strong{font-size:27px;color:#173d30}body.owner-mode .cc-gift-count span{font-size:11px;color:#6f796e}
+body.owner-mode[data-season="spring"]{background:radial-gradient(ellipse at 90% 8%,rgba(221,154,174,.19),transparent 28%),linear-gradient(145deg,#f1f2e9,#e7efe7)!important}
+body.owner-mode[data-season="summer"]{background:radial-gradient(ellipse at 90% 8%,rgba(233,185,91,.23),transparent 30%),linear-gradient(145deg,#f4f0df,#e9eee2)!important}
+body.owner-mode[data-season="autumn"]{background:radial-gradient(ellipse at 90% 8%,rgba(186,104,55,.2),transparent 30%),linear-gradient(145deg,#eee8dc,#e8e5d9)!important}
+body.owner-mode[data-season="winter"]{background:radial-gradient(ellipse at 90% 8%,rgba(151,188,220,.22),transparent 30%),linear-gradient(145deg,#e9eff3,#e5e9ef)!important}
+body.owner-mode[data-season="spring"] .cc-holiday-suite{background:linear-gradient(135deg,#fff9fb,#e9f2e8)}body.owner-mode[data-season="summer"] .cc-holiday-suite{background:linear-gradient(135deg,#fffbed,#e9f0df)}body.owner-mode[data-season="autumn"] .cc-holiday-suite{background:linear-gradient(135deg,#fbf0e5,#eee5d7)}body.owner-mode[data-season="winter"] .cc-holiday-suite{background:linear-gradient(135deg,#f7fbff,#e6edf4)}
+@media(max-width:700px){body.owner-mode .cc-season-head{align-items:flex-start}body.owner-mode .cc-stockings{font-size:23px}body.owner-mode .cc-holiday-grid{grid-template-columns:1fr}body.owner-mode .cc-track{gap:4px}body.owner-mode .cc-track-step span{font-size:9px}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1189,7 +1221,20 @@ function ownerOverview(){
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">FLEET OPERATIONS</span><h2>Vehicle status</h2></div><button class="btn ghost" data-go="fleet">Manage ↗</button></div>${cars.slice(0,5).map(c=>`<div class="cc-vehicle"><span class="cc-car">▰</span><div><strong>${c.name}</strong><small>${c.plate} · ${Number(c.miles||0).toLocaleString()} mi</small></div><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>`).join("")||'<p class="muted">No vehicles registered yet.</p>'}</section>
     <section class="cc-panel cc-pricing"><div class="cc-panel-head"><div><span class="eyebrow">REVENUE & PRICING</span><h2>Rental rate workspace</h2></div><span class="cc-tag">PLANNED</span></div><p>Quotes will support three rental periods with clear totals before customers submit requests.</p><div class="cc-rate-grid"><div><b>01</b><strong>Daily</strong><small>Per rental day</small></div><div><b>02</b><strong>Weekly</strong><small>7-day pricing</small></div><div><b>03</b><strong>Monthly</strong><small>Long-term pricing</small></div></div><div class="cc-footnote">Daily rates are stored per vehicle today. Weekly and monthly rates will be added to fleet setup before quotes go live.</div></section>
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">INTEGRATIONS</span><h2>System status</h2></div></div><div class="cc-service"><span>Fleet & reservations database</span><b class="${databaseLoaded?"on":""}">${databaseLoaded?"CONNECTED":"CHECKING"}</b></div><div class="cc-service"><span>Quote negotiation</span><b>NOT BUILT</b></div><div class="cc-service"><span>Online payments</span><b>NOT CONNECTED</b></div><div class="cc-service"><span>Driver screening</span><b>NOT CONNECTED</b></div><div class="cc-service"><span>GPS & alerts</span><b>NOT CONNECTED</b></div><p class="cc-footnote">Only fleet and reservation data are connected today. Other items are planned integrations.</p></section>
-  </div><div class="cc-bottom">MANUEL RENTALS · PRIVATE RENTALS · PHILADELPHIA, PA</div>`;
+  </div>
+  <section class="cc-holiday-suite">
+    <div class="cc-season-head"><div><span class="eyebrow">THE MANUEL EXPERIENCE</span><h2>Seasonal atmosphere</h2><p>Choose the look of your Command Center. This only changes the owner workspace.</p></div><div class="cc-stockings" aria-hidden="true"><span>🎄</span><span>🧦</span><span>🧦</span><span>✨</span></div></div>
+    <div class="cc-season-picker" role="group" aria-label="Command Center seasonal theme">
+      <button type="button" class="cc-season-choice active" data-season="christmas">🎄 Christmas</button><button type="button" class="cc-season-choice" data-season="spring">🌷 Spring</button><button type="button" class="cc-season-choice" data-season="summer">☀️ Summer</button><button type="button" class="cc-season-choice" data-season="autumn">🍂 Autumn</button><button type="button" class="cc-season-choice" data-season="winter">❄️ Winter</button>
+    </div>
+    <div class="cc-holiday-grid">
+      <article class="cc-holiday-card cc-spotlight"><span class="eyebrow">FLEET SPOTLIGHT</span><div class="cc-spotlight-art">✦</div><h3>\${cars.find(c=>c.status==="Available")?.name||cars[0]?.name||"Your next featured vehicle"}</h3><p>\${cars.find(c=>c.status==="Available")?"Available now · Ready for its next booking":cars.length?"Keep your fleet details current to feature this vehicle.":"Add a vehicle to your fleet to feature it here."}</p><button class="btn ghost" data-go="fleet">View featured vehicle ↗</button></article>
+      <article class="cc-holiday-card cc-tracker"><span class="eyebrow">LIVE RESERVATION TRACKER</span><h3>Booking journey</h3><div class="cc-track"><div class="cc-track-step"><b>\${bookings.length}</b><span>Requests received</span></div><i></i><div class="cc-track-step"><b>\${pending}</b><span>Awaiting review</span></div><i></i><div class="cc-track-step"><b>\${confirmed}</b><span>Confirmed</span></div></div><button class="btn ghost" data-go="bookings">Open reservation desk ↗</button></article>
+      <article class="cc-holiday-card cc-promos"><span class="eyebrow">HOLIDAY CAMPAIGN STUDIO</span><h3>Seasonal promotions</h3><p>Ideas ready for owner review. No discounts are applied to customer quotes automatically.</p><div class="cc-promo-chip">🎁 Holiday getaway</div><div class="cc-promo-chip">✨ Extended-stay special</div><div class="cc-promo-chip">🚘 Weekend fleet feature</div><small>Promotion controls can be connected when pricing rules are built.</small></article>
+      <article class="cc-holiday-card cc-gift"><span class="eyebrow">CUSTOMER MOMENT</span><h3>Confirmed with care.</h3><p>Your confirmed reservations are highlighted here. A festive confirmation experience can be enabled for customers in a future customer-side update.</p><div class="cc-gift-count">🎁 <strong>\${confirmed}</strong><span>confirmed reservations</span></div><button class="btn ghost" data-go="bookings">Review confirmations ↗</button></article>
+    </div>
+  </section>
+  <div class="cc-bottom">MANUEL RENTALS · PRIVATE RENTALS · PHILADELPHIA, PA</div>\`;
 }
 
 /* CUSTOMER AND OWNER PAGES */
@@ -1654,6 +1699,17 @@ function render(){
   app.querySelectorAll("[data-go]").forEach(b =>
     b.onclick = () => go(b.dataset.go)
   );
+
+  app.querySelectorAll("[data-season]").forEach(button => {
+    button.onclick = () => {
+      if(!isAuthorizedOwner()) return;
+      const season = button.dataset.season;
+      document.body.dataset.season = season;
+      app.querySelectorAll("[data-season]").forEach(choice =>
+        choice.classList.toggle("active",choice === button)
+      );
+    };
+  });
 
   /* SINGLE OWNER FLEET ACTION HANDLERS */
   const add = document.getElementById("addCar");
