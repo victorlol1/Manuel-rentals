@@ -260,6 +260,7 @@ let loginTimer = null;
 let databaseLoading = false;
 let databaseLoaded = false;
 let databaseError = "";
+let bookingUpdatingId = null;
 let vehicleSaving = false;
 let vehicleMessage = "";
 
@@ -792,8 +793,62 @@ function bookingList(){
         <div class="muted">${b.start} → ${b.end}</div>
         <div class="muted">${b.customer} · ${b.phone}</div>
         ${b.email?`<div class="muted">${b.email}</div>`:""}
+        ${b.status==="pending"?`
+          <div class="actions">
+            <button class="btn" data-booking-status="confirmed" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>
+              ${bookingUpdatingId===b.id?"Saving...":"Approve"}
+            </button>
+            <button class="btn secondary" data-booking-status="declined" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>
+              Decline
+            </button>
+          </div>`:""}
       </div>`).join("")
     : (!databaseLoading?'<div class="card muted">No reservations in the database yet.</div>':"")}`;
+}
+
+async function updateBookingStatus(id,nextStatus){
+  if(!isAuthorizedOwner()){
+    databaseError = "Owner authorization required.";
+    render();
+    return;
+  }
+
+  if(!["confirmed","declined"].includes(nextStatus)){
+    databaseError = "Invalid reservation status.";
+    render();
+    return;
+  }
+
+  if(bookingUpdatingId!==null) return;
+
+  const booking = bookings.find(b=>String(b.id)===String(id));
+  if(!booking || booking.status!=="pending") return;
+
+  bookingUpdatingId = id;
+  databaseError = "";
+  render();
+
+  try{
+    const {data,error} = await supabaseClient
+      .from("reservations")
+      .update({status:nextStatus})
+      .eq("id",id)
+      .eq("status","pending")
+      .select("id,status")
+      .maybeSingle();
+
+    if(error) throw error;
+    if(!data) throw new Error("No booking was updated. It may have already been reviewed; refresh your bookings.");
+
+    bookings = bookings.map(b =>
+      String(b.id)===String(id) ? {...b,status:data.status} : b
+    );
+  }catch(error){
+    databaseError = "Booking was not updated: " + (error?.message || "Unknown database error.");
+  }finally{
+    bookingUpdatingId = null;
+    render();
+  }
 }
 
 function alerts(){
@@ -1124,6 +1179,13 @@ function render(){
   app.querySelectorAll("[data-book]").forEach(b =>
     b.onclick = () => createPreviewBooking(b.dataset.book)
   );
+
+  app.querySelectorAll("[data-booking-status]").forEach(button => {
+    button.onclick = () => updateBookingStatus(
+      button.dataset.bookingId,
+      button.dataset.bookingStatus
+    );
+  });
 
   const reset = document.getElementById("resetDemo");
   if(reset){
