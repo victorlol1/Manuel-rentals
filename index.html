@@ -131,6 +131,7 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-vehicle .status{font-size:9px}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
 
+.cc-security-link{margin-top:10px;border:1px solid #58303a;background:#211117;color:#ffabb5;border-radius:7px;padding:9px 11px;font-size:9px;font-weight:800}
 /* COMMAND CENTER PRIORITY QUEUE */
 .cc-priority-panel{margin:14px 0;padding:17px;border:1px solid #3b3038;border-radius:14px;background:linear-gradient(145deg,#17171d,#0c0e13)}
 .cc-priority-sub{margin:5px 0 0;color:#9297a2;font-size:10px;line-height:1.5}
@@ -2183,7 +2184,19 @@ function ownerOverview(){
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">CUSTOMER PIPELINE</span><h2>Reservation desk</h2></div><button class="btn ghost" data-go="bookings">Open bookings ↗</button></div><div class="cc-booking-stats"><div><strong>${pending}</strong><small>Awaiting review</small></div><div><strong>${confirmed}</strong><small>Confirmed</small></div><div><strong>${declined}</strong><small>Declined</small></div></div><div class="cc-feature"><span>↔</span><div><strong>Customer offers & quote negotiation</strong><p>Review counteroffers, send a revised price, and confirm only after both sides agree.</p><em>NEGOTIATION WORKSPACE · NEXT BUILD</em></div></div></section>
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">FLEET OPERATIONS</span><h2>Vehicle status</h2></div><button class="btn ghost" data-go="fleet">Manage ↗</button></div>${cars.slice(0,5).map(c=>`<div class="cc-vehicle"><span class="cc-car">▰</span><div><strong>${c.name}</strong><small>${c.plate} · ${Number(c.miles||0).toLocaleString()} mi</small></div><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>`).join("")||'<p class="muted">No vehicles registered yet.</p>'}</section>
     <section class="cc-panel cc-pricing"><div class="cc-panel-head"><div><span class="eyebrow">REVENUE & PRICING</span><h2>Rental rate workspace</h2></div><span class="cc-tag">PLANNED</span></div><p>Quotes will support three rental periods with clear totals before customers submit requests.</p><div class="cc-rate-grid"><div><b>01</b><strong>Daily</strong><small>Per rental day</small></div><div><b>02</b><strong>Weekly</strong><small>7-day pricing</small></div><div><b>03</b><strong>Monthly</strong><small>Long-term pricing</small></div></div><div class="cc-footnote">Daily rates are stored per vehicle today. Weekly and monthly rates will be added to fleet setup before quotes go live.</div></section>
-    <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">INTEGRATIONS</span><h2>System status</h2></div></div><div class="cc-service"><span>Fleet & reservations database</span><b class="${databaseLoaded?"on":""}">${databaseLoaded?"CONNECTED":"CHECKING"}</b></div><div class="cc-service"><span>Quote negotiation</span><b>NOT BUILT</b></div><div class="cc-service"><span>Online payments</span><b>NOT CONNECTED</b></div><div class="cc-service"><span>Driver screening</span><b>NOT CONNECTED</b></div><div class="cc-service"><span>GPS & alerts</span><b>NOT CONNECTED</b></div><p class="cc-footnote">Only fleet and reservation data are connected today. Other items are planned integrations.</p></section>
+    <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">SYSTEM TELEMETRY</span><h2>System status</h2></div><button class="btn ghost" data-go="settings">Configure ↗</button></div>
+    <div class="cc-service"><span>Owner authentication</span><b class="on">VERIFIED</b></div>
+    <div class="cc-service"><span>Fleet & reservations database</span><b class="${databaseLoaded?"on":""}">${databaseLoaded?"CONNECTED":"CHECKING"}</b></div>
+    <div class="cc-service"><span>Astro AI assistant</span><b class="on">AVAILABLE</b></div>
+    <div class="cc-service"><span>Push alerts</span><b class="${astroNotificationPrefs.push_enabled&&astroPushEnabledThisDevice?"on":""}">${astroNotificationPrefs.push_enabled?(astroPushEnabledThisDevice?"ACTIVE ON DEVICE":"ENABLED · DEVICE CHECK"):"OFF"}</b></div>
+    <div class="cc-service"><span>SMS alerts</span><b class="${astroNotificationPrefs.sms_enabled&&astroNotificationPrefs.sms_verified_at?"on":""}">${astroNotificationPrefs.sms_enabled&&astroNotificationPrefs.sms_verified_at?"ENABLED":"OFF"}</b></div>
+    <div class="cc-service"><span>Owner-gate protection</span><b class="on">3-FAILURE BAN</b></div>
+    <div class="cc-service"><span>Online payments</span><b>NOT CONNECTED</b></div>
+    <div class="cc-service"><span>Driver screening</span><b>NOT CONNECTED</b></div>
+    <div class="cc-service"><span>GPS / telematics</span><b>AWAITING HARDWARE</b></div>
+    <p class="cc-footnote">Owner-gate protection blocks access to the owner login after three failed attempts in the configured window. This is an application-level block, not a network-wide firewall rule. Push and SMS delivery depend on device permissions and provider configuration.</p>
+    <button type="button" class="cc-security-link" data-go="security">Open Security & Audit HQ ↗</button>
+  </section>
   </div><div class="cc-bottom">MANUEL RENTALS · PRIVATE RENTALS · PHILADELPHIA, PA</div>`;
 }
 
