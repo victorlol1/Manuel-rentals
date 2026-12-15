@@ -1022,6 +1022,23 @@ body.customer-mode .navinner{justify-content:flex-start;overflow-x:auto;overscro
 body.customer-mode .navinner::-webkit-scrollbar{display:none}
 body.customer-mode .nav button{flex:0 0 auto;min-width:72px;padding:8px 10px;white-space:nowrap}
 @media(min-width:700px){body.customer-mode .navinner{justify-content:space-around;overflow:visible}body.customer-mode .nav button{flex:1 1 auto}}
+/* CUSTOMER CONTACT + OWNER INBOX */
+.mr-contact-card{padding:20px;border:1px solid #44372f;border-radius:12px;background:linear-gradient(135deg,#191615,#121317)}
+.mr-contact-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mr-contact-form label{display:grid;gap:7px;font-size:10px;color:#d4c9c1;min-width:0}
+.mr-contact-form label>span{font-size:9px;color:#928a8d}
+.mr-contact-form input,.mr-contact-form select,.mr-contact-form textarea{width:100%;min-width:0;padding:12px;background:#0d0f12;border:1px solid #39363a;border-radius:6px;color:#f5f0eb;font-size:11px}
+.mr-contact-form textarea{resize:vertical;line-height:1.6}
+.mr-contact-wide{grid-column:1/-1}
+.mr-inquiry-success{padding:24px;border:1px solid #5b4938;border-radius:11px;background:#211a17}
+.mr-inquiry-success h2{font-size:25px;margin:10px 0}
+.mr-inquiry-success>strong{display:block;overflow-wrap:anywhere;color:#e8c39a;font-size:14px;letter-spacing:.06em}
+.mr-inquiry-success small{display:block;margin-top:12px;color:#a99d96;font-size:10px;line-height:1.7}
+.mr-inbox-item{padding:18px}
+.mr-inbox-contact{display:flex;gap:12px;flex-wrap:wrap;color:#a8a0a0;font-size:10px}
+.mr-inbox-contact b{color:#e5d9cf}
+.mr-inbox-message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7;color:#d1c8c2;margin:15px 0}
+@media(max-width:700px){.mr-contact-form{grid-template-columns:1fr}.mr-contact-wide{grid-column:auto}.mr-inbox-item .row{align-items:flex-start;flex-direction:column}}
 /* CUSTOMER POLICIES & SITE NAV */
 .mr-policy-section{padding:22px;margin:12px 0;border:1px solid #353137;border-radius:9px;background:#141519}
 .mr-policy-section h2{font-size:20px;margin:12px 0}
@@ -1435,6 +1452,9 @@ async function loadOwnerDatabase(){
   const {data:customerRows,error:customerError}=await supabaseClient.from("customer_profiles").select("*").order("updated_at",{ascending:false});
   customerProfiles=customerError?[]:(customerRows||[]);
   customerProfileMessage=customerError?"Customer profiles could not load: "+customerError.message:"";
+  const {data:inquiryRows,error:inquiryError}=await supabaseClient.from("customer_inquiries").select("*").order("created_at",{ascending:false}).limit(100);
+  customerInquiries=inquiryError?[]:(inquiryRows||[]);
+  customerInquiryError=inquiryError?"Customer inbox could not load: "+inquiryError.message:"";
   const [contractsResult,paymentsResult]=await Promise.all([
     supabaseClient.from("rental_contracts").select("*").order("created_at",{ascending:false}).limit(200),
     supabaseClient.from("reservation_payments").select("*").order("received_at",{ascending:false}).limit(300)
@@ -1507,6 +1527,7 @@ function tabs(){
       ["bookings","▤","Bookings"],
       ["handoffs","📸","Handoffs"],
       ["customers","◉","Clients"],
+       ["inbox","✉","Inbox"],
       ["contracts","▣","Contracts & Payments"],
       ["alerts","⚑","Alerts"],
       ["settings","⚙","Settings"]
@@ -1517,13 +1538,15 @@ function tabs(){
       ["profile","◉","How it works"],
        ["faq","?","FAQs"],
        ["rentalinfo","▣","Rental info"],
-       ["policies","§","Policies"]
+       ["policies","§","Policies"],
+       ["contact","✉","Contact"]
     ];
 
   const alertCount=mode==="owner"?astroGetOperationalAlerts().length:0;
+  const inboxCount=mode==="owner"?customerInquiries.filter(x=>x.status==="new").length:0;
   nav.innerHTML = list.map(([id,ic,t]) =>
     `<button class="${page===id?"active":""}" data-page="${id}">
-      <b>${ic}</b>${t}${id==="alerts"&&alertCount?` <span class="nav-count">${alertCount}</span>`:""}
+      <b>${ic}</b>${t}${id==="alerts"&&alertCount?` <span class="nav-count">${alertCount}</span>`:id==="inbox"&&inboxCount?` <span class="nav-count">${inboxCount}</span>`:""}
     </button>`
   ).join("");
 
@@ -2766,6 +2789,12 @@ let customerSort="recommended";
 let customerLookupResult=null;
 let customerLookupMessage="";
 let customerLookupBusy=false;
+let customerInquiryBusy=false;
+let customerInquiryMessage="";
+let customerInquiryReference="";
+let customerInquiries=[];
+let customerInquiryError="";
+let customerInquiryUpdatingId=null;
 
 function browse(){
   const available=customerFleet.filter(c=>c.status==="Available");
@@ -2836,7 +2865,7 @@ function browse(){
     ${!customerFleetLoading&&!customerFleetError&&!vehicleCards?`<div class="mr-empty"><div class="mr-empty-mark">✦</div><h3>${available.length?"No matches just yet.":"The next ride is on its way."}</h3><p>${available.length?"Try a different search or price range.":"There are no vehicles listed as available right now. Check back soon."}</p>${available.length?`<button type="button" class="mr-text-btn" data-reset-filters>Clear filters ↗</button>`:""}</div>`:""}
   </section>
   <section class="mr-bottom-promo"><div><div class="mr-overline">A BETTER WAY TO GET THERE</div><h2>Ready when<br><em>you are.</em></h2><p>Find a vehicle that fits the trip. Send a request and our team will review the dates.</p></div><div class="mr-promo-mark">MR<span>.</span></div></section>
-  <footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><small>All booking requests are subject to availability and owner confirmation. Rates shown are daily base rates; additional terms or charges may apply.</small><div class="mr-footer-nav"><button data-go="faq">FAQs</button><button data-go="rentalinfo">Rental info</button><button data-go="policies">Terms & privacy</button><button data-go="mybookings">My requests</button></div></footer>`;
+  <footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><small>All booking requests are subject to availability and owner confirmation. Rates shown are daily base rates; additional terms or charges may apply.</small><div class="mr-footer-nav"><button data-go="faq">FAQs</button><button data-go="rentalinfo">Rental info</button><button data-go="policies">Terms & privacy</button><button data-go="mybookings">My requests</button><button data-go="contact">Contact</button></div></footer>`;
 }
 
 function myBookings(){
@@ -2889,6 +2918,7 @@ function faq(){
     <details><summary>Can I change or cancel a request?</summary><p>A pending request is not a confirmed rental. If your plans change, contact the team using the details provided in your request correspondence and include your request reference.</p></details>
     <details><summary>How do I check my request?</summary><p>Open My requests and enter the full request reference plus the same phone number used when you submitted it. The lookup checks the live reservation status.</p></details>
     <details><summary>Are all vehicles always available?</summary><p>No. Listings show vehicles currently marked available. Dates remain subject to review and may no longer be available when the owner checks your request.</p></details>
+    <details><summary>How do I contact the team?</summary><p>Use the Contact page to send a message about availability, an existing request, or rental requirements. The team will follow up using the contact details you provide.</p></details>
   </div>
   <div class="mr-note-card"><strong>Still deciding?</strong><p>Browse the fleet first, then send a request only when your dates and contact details are ready.</p><button class="mr-text-btn" type="button" data-go="browse">Explore vehicles ↗</button></div>
   <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
@@ -2935,6 +2965,99 @@ function policiesPage(){
   </section>
   <div class="mr-note-card"><strong>Important notice</strong><p>This page is an operational summary, not a substitute for legal advice or the rental agreement. Final company contact details, insurance disclosures, eligibility rules, and complete legal policies must be supplied and approved by the business before public launch.</p></div>
   <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><div class="mr-footer-nav"><button data-go="browse">Fleet</button><button data-go="faq">FAQs</button><button data-go="rentalinfo">Rental info</button><button data-go="mybookings">My requests</button></div></div>`;
+}
+
+function contactPage(){
+  return `
+  <section class="mr-subpage-head"><div class="mr-overline">WE'RE HERE TO HELP</div><h1>Get in <em>touch.</em></h1><p>Send the MANUEL RENTALS team a question about a vehicle, a request, or the rental process.</p></section>
+  ${customerInquiryReference?`<div class="mr-inquiry-success"><div class="mr-overline">MESSAGE RECEIVED</div><h2>We've got it.</h2><p>Your message reference is:</p><strong>${customerEscape(customerInquiryReference)}</strong><small>Keep this reference for your records. The team will use the contact details you provided to follow up.</small><button class="mr-text-btn" type="button" data-clear-inquiry>Send another message ↗</button></div>`: `
+  <section class="mr-contact-card">
+    <form id="mrCustomerInquiryForm" class="mr-contact-form">
+      <label>Your name<input name="name" required maxlength="120" autocomplete="name" placeholder="Full name"></label>
+      <label>Phone number<input name="phone" required type="tel" maxlength="24" autocomplete="tel" placeholder="Best number to reach you"></label>
+      <label class="mr-contact-wide">Email address <span>Optional</span><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="mr-contact-wide">What can we help with?
+        <select name="subject" required>
+          <option value="general">General question</option>
+          <option value="availability">Vehicle availability</option>
+          <option value="existing_request">Existing request</option>
+          <option value="rental_requirements">Rental requirements</option>
+          <option value="other">Something else</option>
+        </select>
+      </label>
+      <label class="mr-contact-wide">Your message<textarea name="message" required minlength="10" maxlength="2000" rows="5" placeholder="Tell us how we can help (10–2,000 characters)."></textarea></label>
+      <div class="mr-form-note mr-contact-wide">Do not include payment card details, passwords, Social Security numbers, or identity documents.</div>
+      <div id="mrInquiryMessage" class="mr-form-message mr-contact-wide" role="status" aria-live="polite">${customerEscape(customerInquiryMessage)}</div>
+      <button class="mr-submit-btn mr-contact-wide" type="submit" ${customerInquiryBusy?"disabled":""}>Send message ↗</button>
+    </form>
+  </section>`}
+  <div class="mr-note-card"><strong>Already sent a vehicle request?</strong><p>Use My requests to check its current status with your request reference and the same phone number you provided.</p><button class="mr-text-btn" type="button" data-go="mybookings">Check a request ↗</button></div>
+  <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
+}
+
+async function submitCustomerInquiry(event){
+  event.preventDefault();
+  if(customerInquiryBusy)return;
+  const form=event.currentTarget;
+  const message=form.querySelector("#mrInquiryMessage");
+  const submit=form.querySelector('button[type="submit"]');
+  const payload={
+    p_customer_name:String(form.elements.name.value||"").trim(),
+    p_customer_phone:String(form.elements.phone.value||"").trim(),
+    p_customer_email:String(form.elements.email.value||"").trim()||null,
+    p_subject:String(form.elements.subject.value||""),
+    p_message:String(form.elements.message.value||"").trim()
+  };
+  if(payload.p_message.length<10||payload.p_message.length>2000){
+    message.textContent="Your message must be between 10 and 2,000 characters.";
+    message.classList.add("visible");return;
+  }
+  customerInquiryBusy=true;submit.disabled=true;submit.textContent="Sending…";
+  try{
+    const {data,error}=await supabaseClient.rpc("submit_customer_inquiry",payload);
+    if(error)throw error;
+    customerInquiryReference=String(data||"").toUpperCase();
+    customerInquiryMessage="";
+    customerInquiryBusy=false;
+    render();
+  }catch(error){
+    customerInquiryBusy=false;
+    message.textContent=error?.message||"Your message could not be sent. Please try again.";
+    message.classList.add("visible");
+    submit.disabled=false;submit.textContent="Send message ↗";
+  }
+}
+
+function customerInquiryInbox(){
+  const newCount=customerInquiries.filter(x=>x.status==="new").length;
+  return `
+  <div class="eyebrow">Customer support</div><h1>Inbox.</h1>
+  <p class="sub">Messages sent through the public MANUEL RENTALS contact page.</p>
+  ${customerInquiryError?`<div class="notice">${customerEscape(customerInquiryError)}</div>`: ""}
+  <div class="ho-stats"><div class="card"><div class="stat">${customerInquiries.length}</div><div class="label">Recent messages</div></div><div class="card"><div class="stat">${newCount}</div><div class="label">New</div></div><div class="card"><div class="stat">${customerInquiries.filter(x=>x.status==="reviewing").length}</div><div class="label">Reviewing</div></div><div class="card"><div class="stat">${customerInquiries.filter(x=>x.status==="resolved").length}</div><div class="label">Resolved</div></div></div>
+  ${customerInquiries.length?customerInquiries.map(item=>`
+    <article class="card section mr-inbox-item">
+      <div class="row"><span class="status ${item.status==="new"?"warn":item.status==="resolved"?"":"off"}">${customerEscape(item.status)}</span><small class="muted">${customerEscape(new Date(item.created_at).toLocaleString())}</small></div>
+      <h3>${customerEscape(item.subject.replace(/_/g," "))}</h3>
+      <div class="mr-inbox-contact"><b>${customerEscape(item.customer_name)}</b><span>${customerEscape(item.customer_phone)}</span>${item.customer_email?`<span>${customerEscape(item.customer_email)}</span>`:""}</div>
+      <p class="mr-inbox-message">${customerEscape(item.message)}</p>
+      <div class="tiny muted">Reference: ${customerEscape(String(item.id).toUpperCase())}</div>
+      <div class="actions">
+        ${item.status!=="reviewing"?`<button class="btn secondary" type="button" data-inquiry-status="reviewing" data-inquiry-id="${customerEscape(item.id)}" ${customerInquiryUpdatingId===item.id?"disabled":""}>Mark reviewing</button>`:""}
+        ${item.status!=="resolved"?`<button class="btn" type="button" data-inquiry-status="resolved" data-inquiry-id="${customerEscape(item.id)}" ${customerInquiryUpdatingId===item.id?"disabled":""}>Resolve</button>`:""}
+        ${item.status==="resolved"?`<button class="btn secondary" type="button" data-inquiry-status="new" data-inquiry-id="${customerEscape(item.id)}">Reopen</button>`:""}
+      </div>
+    </article>`).join(""):`<div class="card section muted">No customer messages yet. Messages sent from the public contact page will appear here.</div>`}`;
+}
+
+async function updateCustomerInquiryStatus(id,status){
+  if(!isAuthorizedOwner()||customerInquiryUpdatingId)return;
+  if(!["new","reviewing","resolved","spam"].includes(status))return;
+  customerInquiryUpdatingId=id;render();
+  const {data,error}=await supabaseClient.from("customer_inquiries").update({status,updated_at:new Date().toISOString()}).eq("id",id).select("*").maybeSingle();
+  if(error)customerInquiryError="Message status could not be updated: "+error.message;
+  else if(data){customerInquiries=customerInquiries.map(item=>String(item.id)===String(id)?data:item);customerInquiryError="";}
+  customerInquiryUpdatingId=null;render();
 }
 
 function createVehicleDetails(vehicleId){
@@ -3132,7 +3255,9 @@ function render(){
     profile,
     faq,
     rentalinfo:rentalInfo,
-    policies:policiesPage
+    policies:policiesPage,
+    contact:contactPage,
+    inbox:customerInquiryInbox
   };
 
   app.innerHTML = (views[page] || browse)();
@@ -3213,6 +3338,11 @@ function render(){
   app.querySelectorAll("[data-book]").forEach(b =>
     b.onclick = () => createPreviewBooking(b.dataset.book)
   );
+  const inquiryForm=document.getElementById("mrCustomerInquiryForm");
+  if(inquiryForm)inquiryForm.onsubmit=submitCustomerInquiry;
+  const clearInquiry=document.querySelector("[data-clear-inquiry]");
+  if(clearInquiry)clearInquiry.onclick=()=>{customerInquiryReference="";customerInquiryMessage="";render();};
+  app.querySelectorAll("[data-inquiry-status]").forEach(button=>button.onclick=()=>updateCustomerInquiryStatus(button.dataset.inquiryId,button.dataset.inquiryStatus));
   app.querySelectorAll("[data-details]").forEach(b=>b.onclick=()=>createVehicleDetails(b.dataset.details));
   const lookupForm=document.getElementById("mrLookupForm");
   if(lookupForm)lookupForm.onsubmit=async event=>{
