@@ -210,6 +210,32 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 @media(max-width:760px){.ci-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.ci-form{grid-template-columns:1fr}.ci-full,.ci-form-actions{grid-column:auto}}
 
+
+/* CONTRACTS & PAYMENTS HQ */
+.cp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.cp-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cp-form label,.cp-sign-form label{display:grid;gap:5px;color:#aeb1ba;font-size:10px}
+.cp-form input,.cp-form select,.cp-form textarea,.cp-sign-form input{width:100%;min-width:0;min-height:41px;padding:9px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f6f8;font:inherit;font-size:11px}
+.cp-full{grid-column:1/-1}
+.cp-record{background:#0b0d12;border:1px solid #30323b;border-radius:11px;padding:13px;margin:9px 0}
+.cp-record-head,.cp-balance-row,.cp-payment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cp-record-head strong,.cp-record-head small,.cp-balance-row strong,.cp-balance-row small,.cp-payment-row strong,.cp-payment-row small{display:block;overflow-wrap:anywhere}
+.cp-record-head strong,.cp-balance-row strong,.cp-payment-row strong{font-size:11px}
+.cp-record-head small,.cp-balance-row small,.cp-payment-row small{font-size:9px;color:#969ba6;margin-top:4px}
+.cp-meta,.cp-terms,.cp-disclaimer{font-size:10px;color:#aeb1ba;line-height:1.6;margin:10px 0}
+.cp-record details{border-top:1px solid #292b33;padding-top:9px;font-size:10px}
+.cp-record summary{cursor:pointer;color:#eee}.cp-terms{white-space:pre-wrap}
+.cp-signed{font-size:10px;color:#61c99a}
+.cp-sign-form{display:grid;gap:9px;border-top:1px solid #292b33;padding-top:10px;margin-top:10px}
+.cp-check{display:flex!important;align-items:flex-start;gap:8px!important}.cp-check input{width:auto;min-height:auto;margin-top:2px}
+.cp-balance-row,.cp-payment-row{padding:11px 0;border-top:1px solid #292b33}
+.cp-balance-row>div:last-child{text-align:right;white-space:nowrap}
+.cp-balance-row b,.cp-payment-row b{font-size:12px}.cp-refund{color:#e8b75a}
+.cp-message{margin:12px 0;padding:10px;border:1px solid #63303b;border-radius:8px;color:#ffb1ba;font-size:10px}
+.cp-disclaimer{color:#9297a2;font-size:9px}
+@media(max-width:700px){.cp-stats{grid-template-columns:1fr}.cp-form{grid-template-columns:1fr}.cp-full{grid-column:auto}}
+@media(max-width:390px){.cp-balance-row,.cp-payment-row{gap:7px}.cp-balance-row>div:last-child{white-space:normal}}
+
 /* RESERVATION MANAGEMENT HQ */
 .rm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .rm-calendar-panel{margin-top:14px}
@@ -992,6 +1018,10 @@ let customerProfiles = [];
 let customerProfileMessage = "";
 let customerProfileEditingId = null;
 let customerProfileSaving = false;
+let rentalContracts = [];
+let reservationPayments = [];
+let contractPaymentMessage = "";
+let contractPaymentSaving = false;
 let expenses = [];
 let expenseMessage = "";
 let maintenanceRecords = [];
@@ -1272,6 +1302,13 @@ async function loadOwnerDatabase(){
   const {data:customerRows,error:customerError}=await supabaseClient.from("customer_profiles").select("*").order("updated_at",{ascending:false});
   customerProfiles=customerError?[]:(customerRows||[]);
   customerProfileMessage=customerError?"Customer profiles could not load: "+customerError.message:"";
+  const [contractsResult,paymentsResult]=await Promise.all([
+    supabaseClient.from("rental_contracts").select("*").order("created_at",{ascending:false}).limit(200),
+    supabaseClient.from("reservation_payments").select("*").order("received_at",{ascending:false}).limit(300)
+  ]);
+  rentalContracts=contractsResult.error?[]:(contractsResult.data||[]);
+  reservationPayments=paymentsResult.error?[]:(paymentsResult.data||[]);
+  contractPaymentMessage=[contractsResult.error,paymentsResult.error].filter(Boolean).map(e=>e.message).join(" · ");
   const [maintenanceResult,inspectionResult,documentResult] = await Promise.all([
     supabaseClient.from("maintenance_records").select("*").order("service_date",{ascending:false}).limit(100),
     supabaseClient.from("vehicle_inspections").select("*").order("inspection_date",{ascending:false}).limit(100),
@@ -1332,6 +1369,7 @@ function tabs(){
       ["maintenance","🔧","Vehicle Health"],
       ["bookings","▤","Bookings"],
       ["customers","◉","Customers"],
+      ["contracts","▣","Contracts & Payments"],
       ["alerts","⚑","Alerts"],
       ["settings","⚙","Settings"]
     ]
@@ -2143,6 +2181,84 @@ async function saveCustomerProfile(event){
  customerProfileEditingId=result.data.id;customerProfileMessage="Customer file saved securely.";render();
 }
 
+
+function contractForReservation(id){return rentalContracts.find(x=>String(x.reservation_id)===String(id));}
+function paymentsForReservation(id){return reservationPayments.filter(x=>String(x.reservation_id)===String(id)&&x.payment_status==="received");}
+function reservationNetPaid(id){return paymentsForReservation(id).reduce((sum,p)=>sum+(p.payment_kind==="refund"?-Number(p.amount):Number(p.amount)),0);}
+function contractsPaymentsPage(){
+ if(!isAuthorizedOwner())return '<section class="command-panel">Owner authorization required.</section>';
+ const openBookings=bookings.filter(b=>["pending","confirmed","active","completed"].includes(b.status));
+ const totalReceived=reservationPayments.filter(p=>p.payment_status==="received").reduce((s,p)=>s+(p.payment_kind==="refund"?-Number(p.amount):Number(p.amount)),0);
+ const contractsMarkup=rentalContracts.map(ct=>{
+  const b=bookings.find(x=>String(x.id)===String(ct.reservation_id));
+  return `<article class="cp-record"><div class="cp-record-head"><div><strong>${astroEscape(ct.contract_number)}</strong><small>${astroEscape(ct.customer_name)} · ${astroEscape(b?.name||ct.vehicle_description||"Vehicle")}</small></div><span class="status ${ct.status==="signed"?"good":ct.status==="void"?"off":"warn"}">${astroEscape(ct.status)}</span></div>
+   <div class="cp-meta">Pickup: ${new Date(ct.pickup_at).toLocaleString()}<br>Return: ${new Date(ct.return_at).toLocaleString()}<br>Agreement total: ${money(ct.rental_total)} · Deposit: ${money(ct.deposit_required)}</div>
+   <details><summary>View agreement terms</summary><p class="cp-terms">${astroEscape(ct.agreement_text)}</p></details>
+   ${ct.status==="signed"?`<p class="cp-signed">Recorded signature: ${astroEscape(ct.customer_signature_name)} · ${new Date(ct.signed_at).toLocaleString()}</p>`:""}
+   ${ct.status==="draft"?`<form id="contractSignForm" class="cp-sign-form" data-contract-id="${ct.id}"><label>Customer signature name<input name="customer_signature_name" maxlength="120" required placeholder="Name as signed"></label><label class="cp-check"><input name="owner_confirmed_signature" type="checkbox" required> I confirm the customer signed the agreement outside this app and I have retained the signed copy.</label><button class="btn" type="submit">Record signed agreement</button></form>`:""}
+  </article>`;
+ }).join("");
+ const paymentRows=reservationPayments.map(p=>{
+  const b=bookings.find(x=>String(x.id)===String(p.reservation_id));
+  return `<div class="cp-payment-row"><div><strong>${astroEscape(b?.customer||"Reservation")}</strong><small>${astroEscape(p.payment_kind)} · ${astroEscape(p.payment_method)} · ${new Date(p.received_at).toLocaleString()}</small>${p.payment_reference?`<small>Ref: ${astroEscape(p.payment_reference)}</small>`:""}${p.notes?`<small>${astroEscape(p.notes)}</small>`:""}</div><b class="${p.payment_kind==="refund"?"cp-refund":""}">${p.payment_kind==="refund"?"−":"+"}${money(p.amount)}</b></div>`;
+ }).join("");
+ const reservationOptions=openBookings.map(b=>`<option value="${b.id}">${astroEscape(b.customer)} — ${astroEscape(b.name)} — ${astroEscape(b.start)} (${money(b.totalPrice)})</option>`).join("");
+ const balances=openBookings.map(b=>{
+  const net=reservationNetPaid(b.id),balance=Number(b.totalPrice||0)-net,ct=contractForReservation(b.id);
+  return `<div class="cp-balance-row"><div><strong>${astroEscape(b.customer)} · ${astroEscape(b.name)}</strong><small>${astroEscape(b.start)} – ${astroEscape(b.end)} · ${astroEscape(b.status)} · Contract: ${ct?astroEscape(ct.status):"not created"}</small></div><div><b>${money(net)}</b><small>received · ${money(balance)} remaining</small></div></div>`;
+ }).join("");
+ return `<div class="command-head"><div><div class="eyebrow">Commercial operations</div><h1>Contracts & Payments<span>.</span></h1><p class="sub">Generate rental agreements, record signed copies and track money actually received.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
+ <div class="cp-stats"><div class="command-stat"><div class="kicker">Contracts</div><div class="value">${rentalContracts.length}</div><div class="delta">${rentalContracts.filter(x=>x.status==="signed").length} signed</div></div><div class="command-stat"><div class="kicker">Recorded received</div><div class="value">${money(totalReceived)}</div><div class="delta">Net of recorded refunds</div></div><div class="command-stat"><div class="kicker">Payment entries</div><div class="value">${reservationPayments.filter(x=>x.payment_status==="received").length}</div><div class="delta">Owner-entered ledger records</div></div></div>
+ ${contractPaymentMessage?`<div class="cp-message">${astroEscape(contractPaymentMessage)}</div>`:""}
+ <section class="command-panel section"><div class="panel-top"><h2>Create rental agreement</h2><span class="mini-tag">DRAFT GENERATOR</span></div>
+ <form id="contractCreateForm" class="cp-form"><label>Reservation<select name="reservation_id" required><option value="">Choose a reservation</option>${reservationOptions}</select></label><label>Security deposit required ($)<input name="deposit_required" type="number" min="0" step="0.01" value="0"></label><label class="cp-full">Agreement terms<textarea name="agreement_text" rows="6" maxlength="12000" required>Rental agreement for the selected reservation.
+
+The customer agrees to return the vehicle at the agreed return date and time, in the condition documented at pickup, subject to normal wear and tear. The customer is responsible for complying with applicable laws and the agreed rental terms.
+
+Any deposit, fees, damage claims, insurance requirements, mileage limits, fuel requirements, cancellation terms and late-return charges must be explicitly reviewed and completed by the owner in the final signed agreement.</textarea></label><button class="btn" type="submit" ${contractPaymentSaving?"disabled":""}>Create draft agreement</button></form>
+ <p class="cp-disclaimer">This creates an internal agreement record, not a legal e-signature or a substitute for a lawyer-reviewed rental contract. Print/export and actual customer signing are not integrated yet.</p></section>
+ <section class="command-panel section"><div class="panel-top"><h2>Agreement register</h2><span class="mini-tag">${rentalContracts.length} RECORDS</span></div>${contractsMarkup||'<p class="muted">No agreements created yet. Select a reservation above to generate a draft.</p>'}</section>
+ <section class="command-panel section"><div class="panel-top"><h2>Record payment received</h2><span class="mini-tag">MANUAL LEDGER</span></div>
+ <form id="reservationPaymentForm" class="cp-form"><label>Reservation<select name="reservation_id" required><option value="">Choose a reservation</option>${reservationOptions}</select></label><label>Amount ($)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Entry type<select name="payment_kind"><option value="rental">Rental payment</option><option value="deposit">Security deposit</option><option value="fee">Additional fee</option><option value="refund">Refund issued</option></select></label><label>Method<select name="payment_method"><option value="cash">Cash</option><option value="card">Card (processed elsewhere)</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option></select></label><label>Reference (optional)<input name="payment_reference" maxlength="120" placeholder="Receipt / transaction reference"></label><label class="cp-full">Private note<input name="notes" maxlength="500" placeholder="Optional context"></label><button class="btn" type="submit" ${contractPaymentSaving?"disabled":""}>Save ledger entry</button></form>
+ <p class="cp-disclaimer">Only record a payment after funds have actually been received or a refund has actually been issued. This does not charge cards or move money.</p></section>
+ <section class="command-panel section"><div class="panel-top"><h2>Reservation balances</h2><span class="mini-tag">LIVE LEDGER VIEW</span></div>${balances||'<p class="muted">No reservations to show.</p>'}</section>
+ <section class="command-panel section"><div class="panel-top"><h2>Payment history</h2><span class="mini-tag">${reservationPayments.length} ENTRIES</span></div>${paymentRows||'<p class="muted">No payment entries recorded.</p>'}</section>`;
+}
+async function createRentalContract(event){
+ event.preventDefault();if(!isAuthorizedOwner()||contractPaymentSaving)return;
+ const d=new FormData(event.currentTarget),id=String(d.get("reservation_id")||""),b=bookings.find(x=>String(x.id)===id);
+ if(!b){contractPaymentMessage="Choose a valid reservation.";render();return;}
+ if(contractForReservation(id)){contractPaymentMessage="An agreement already exists for this reservation.";render();return;}
+ const deposit=Number(d.get("deposit_required")||0),terms=String(d.get("agreement_text")||"").trim();
+ if(!Number.isFinite(deposit)||deposit<0||!terms||terms.length>12000){contractPaymentMessage="Check the deposit amount and agreement terms.";render();return;}
+ const payload={reservation_id:id,customer_name:b.customer,vehicle_description:b.name,pickup_at:b.pickupISO,return_at:b.returnISO,rental_total:Number(b.totalPrice||0),deposit_required:deposit,agreement_text:terms};
+ contractPaymentSaving=true;render();
+ const {data,error}=await supabaseClient.from("rental_contracts").insert(payload).select().single();
+ contractPaymentSaving=false;if(error){contractPaymentMessage="Draft could not be created: "+error.message;render();return;}
+ rentalContracts.unshift(data);contractPaymentMessage="Draft agreement created. Review it and record the signed copy when available.";render();
+}
+async function signRentalContract(event){
+ event.preventDefault();if(!isAuthorizedOwner()||contractPaymentSaving)return;
+ const form=event.currentTarget,d=new FormData(form),id=form.dataset.contractId,name=String(d.get("customer_signature_name")||"").trim();
+ if(!name||d.get("owner_confirmed_signature")!=="on"){contractPaymentMessage="Enter the customer's name and confirm you hold the signed copy.";render();return;}
+ contractPaymentSaving=true;render();
+ const {data,error}=await supabaseClient.from("rental_contracts").update({status:"signed",customer_signature_name:name,signed_at:new Date().toISOString(),owner_confirmed_signature:true,updated_at:new Date().toISOString()}).eq("id",id).eq("status","draft").select().maybeSingle();
+ contractPaymentSaving=false;
+ if(error||!data){contractPaymentMessage="Could not record signature: "+(error?.message||"Agreement may have changed.");render();return;}
+ rentalContracts=rentalContracts.map(x=>x.id===id?data:x);contractPaymentMessage="Signed-copy record saved.";render();
+}
+async function recordReservationPayment(event){
+ event.preventDefault();if(!isAuthorizedOwner()||contractPaymentSaving)return;
+ const d=new FormData(event.currentTarget),id=String(d.get("reservation_id")||""),amount=Number(d.get("amount")),kind=String(d.get("payment_kind")||"rental"),method=String(d.get("payment_method")||"other");
+ if(!bookings.some(b=>String(b.id)===id)||!Number.isFinite(amount)||amount<=0||!["rental","deposit","fee","refund"].includes(kind)){contractPaymentMessage="Check the reservation, amount and payment type.";render();return;}
+ const payload={reservation_id:id,amount,payment_kind:kind,payment_method:method,payment_reference:String(d.get("payment_reference")||"").trim()||null,notes:String(d.get("notes")||"").trim(),payment_status:"received",received_at:new Date().toISOString()};
+ contractPaymentSaving=true;render();
+ const {data,error}=await supabaseClient.from("reservation_payments").insert(payload).select().single();
+ contractPaymentSaving=false;
+ if(error){contractPaymentMessage="Payment ledger entry failed: "+error.message;render();return;}
+ reservationPayments.unshift(data);contractPaymentMessage="Ledger entry recorded.";render();
+}
+
 function bookingList(){
   const month=new Date(reservationCalendarMonth.getFullYear(),reservationCalendarMonth.getMonth(),1);
   const monthLabel=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
@@ -2588,6 +2704,7 @@ function render(){
     maintenance:maintenancePage,
     bookings:bookingList,
     customers:customerIntelligencePage,
+    contracts:contractsPaymentsPage,
     alerts,
     settings,
     browse,
@@ -2641,6 +2758,12 @@ function render(){
   app.querySelectorAll("[data-customer-edit]").forEach(b=>b.onclick=()=>{customerProfileEditingId=b.dataset.customerEdit;render();});
   const cancelCustomer=document.getElementById("cancelCustomerEdit");
   if(cancelCustomer)cancelCustomer.onclick=()=>{customerProfileEditingId=null;render();};
+  const contractCreateForm=document.getElementById("contractCreateForm");
+  if(contractCreateForm)contractCreateForm.onsubmit=createRentalContract;
+  const contractSignForm=document.getElementById("contractSignForm");
+  if(contractSignForm)contractSignForm.onsubmit=signRentalContract;
+  const paymentForm=document.getElementById("reservationPaymentForm");
+  if(paymentForm)paymentForm.onsubmit=recordReservationPayment;
   const expenseForm=document.getElementById("expenseForm");
   if(expenseForm) expenseForm.onsubmit=addExpense;
   const serviceForm=document.getElementById("maintenanceRecordForm");
@@ -2742,6 +2865,9 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     customerProfiles = [];
     customerProfileEditingId = null;
     customerProfileMessage = "";
+    rentalContracts = [];
+    reservationPayments = [];
+    contractPaymentMessage = "";
     expenses = [];
     expenseMessage = "";
     maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
