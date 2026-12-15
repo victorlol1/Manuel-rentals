@@ -1520,10 +1520,13 @@ async function handleOwnerLogin(event){
   const {data:gateCheck,error:gateCheckError}=await supabaseClient.functions.invoke("astro-notifications",{
     body:{action:"check_owner_gate_block"}
   });
-  if(!gateCheckError && gateCheck?.blocked){
-    const until=gateCheck.blocked_until?new Date(gateCheck.blocked_until):null;
-    const remaining=until?Math.max(1,Math.ceil((until-Date.now())/60000)):30;
-    loginError=`Too many failed attempts. This network is temporarily locked out. Try again in about ${remaining} minute(s).`;
+  if(gateCheckError){
+    loginError="Security verification is unavailable. Owner login is disabled until the security check succeeds.";
+    render();
+    return;
+  }
+  if(gateCheck?.blocked){
+    loginError="ACCESS DENIED — this IP address has been permanently banned from the owner portal after three failed login attempts.";
     render();
     return;
   }
