@@ -1996,8 +1996,7 @@ async function saveVehicleHealthRecord(event,table,payloadBuilder,successText){
   }
   maintenanceSaving=false;render();
 }
-function submitMaintenanceRecord(event){
-  const d=new FormData(event.currentTarget);
+function submitMaintenanceRecord(d){
   const date=String(d.get("service_date")||"");
   const desc=String(d.get("description")||"").trim();
   const cost=Number(d.get("cost"));
