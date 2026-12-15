@@ -758,25 +758,27 @@ body.owner-mode .cc-feature{
 }
 
 
-/* CHRISTMAS LIGHTS ACROSS THE TOP EDGE */
-.holiday-lights{position:fixed;top:0;left:0;width:100%;height:54px;z-index:9999;pointer-events:none;overflow:hidden;filter:drop-shadow(0 2px 5px #0009)}
-.holiday-lights svg{position:absolute;inset:0;width:100%;height:42px;overflow:visible}
-.holiday-lights .wire{fill:none;stroke:#53604d;stroke-width:2.2;stroke-linecap:round}
-.holiday-lights .bulb{position:absolute;width:9px;height:15px;border-radius:45% 45% 50% 50%;top:20px;transform:rotate(var(--tilt,0deg));background:var(--bulb);box-shadow:0 0 7px 2px var(--glow),0 0 17px 4px var(--glow);animation:holidayTwinkle var(--speed,2.4s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
-.holiday-lights .bulb:before{content:"";position:absolute;width:5px;height:4px;left:2px;top:-3px;border-radius:2px 2px 0 0;background:#7b806f}
-.holiday-lights .bulb:nth-of-type(2){left:5%;top:24px;--bulb:#ff334b;--glow:#ff334b99;--tilt:-9deg;--delay:.1s}
-.holiday-lights .bulb:nth-of-type(3){left:14%;top:32px;--bulb:#f6c84a;--glow:#f6c84a99;--tilt:7deg;--delay:.6s}
-.holiday-lights .bulb:nth-of-type(4){left:23%;top:36px;--bulb:#35d58a;--glow:#35d58a99;--tilt:-5deg;--delay:1s}
-.holiday-lights .bulb:nth-of-type(5){left:32%;top:38px;--bulb:#ff334b;--glow:#ff334b99;--tilt:8deg;--delay:.3s}
-.holiday-lights .bulb:nth-of-type(6){left:41%;top:39px;--bulb:#f6c84a;--glow:#f6c84a99;--tilt:-7deg;--delay:1.3s}
-.holiday-lights .bulb:nth-of-type(7){left:50%;top:40px;--bulb:#35d58a;--glow:#35d58a99;--tilt:5deg;--delay:.8s}
-.holiday-lights .bulb:nth-of-type(8){left:59%;top:39px;--bulb:#ff334b;--glow:#ff334b99;--tilt:-8deg;--delay:1.5s}
-.holiday-lights .bulb:nth-of-type(9){left:68%;top:37px;--bulb:#f6c84a;--glow:#f6c84a99;--tilt:7deg;--delay:.4s}
-.holiday-lights .bulb:nth-of-type(10){left:77%;top:33px;--bulb:#35d58a;--glow:#35d58a99;--tilt:-6deg;--delay:1.1s}
-.holiday-lights .bulb:nth-of-type(11){left:86%;top:27px;--bulb:#ff334b;--glow:#ff334b99;--tilt:8deg;--delay:.2s}
-.holiday-lights .bulb:nth-of-type(12){left:95%;top:22px;--bulb:#f6c84a;--glow:#f6c84a99;--tilt:-7deg;--delay:1.4s}
-@keyframes holidayTwinkle{from{opacity:.72;filter:brightness(.85)}to{opacity:1;filter:brightness(1.5)}}
-@media(max-width:600px){.holiday-lights{height:46px}.holiday-lights .bulb{width:7px;height:12px}.holiday-lights svg{height:34px}}
+
+/* TOP-OF-PAGE CHRISTMAS LIGHT GARLAND */
+.holiday-lights{position:relative;width:100%;height:60px;margin:-18px 0 0;z-index:8;pointer-events:none;overflow:visible}
+.holiday-lights svg{position:absolute;left:0;top:0;width:100%;height:58px;overflow:visible}
+.holiday-lights .wire{fill:none;stroke:#66715d;stroke-width:2.6;stroke-linecap:round}
+.holiday-lights .bulb{position:absolute;top:var(--y);left:var(--x);width:11px;height:16px;border-radius:45% 45% 50% 50%;background:var(--bulb);box-shadow:0 0 8px 2px var(--glow),0 0 18px 5px var(--glow);transform:rotate(var(--tilt));animation:holidayTwinkle 1.8s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.holiday-lights .bulb:before{content:"";position:absolute;left:3px;top:-4px;width:5px;height:5px;border-radius:2px 2px 0 0;background:#858675}
+.holiday-lights .bulb:after{content:"";position:absolute;left:4px;top:-14px;width:2px;height:12px;background:#69745f}
+.holiday-lights .bulb-1{--x:5%;--y:17px;--bulb:#ff354b;--glow:#ff354b;--tilt:-8deg;--delay:0s}
+.holiday-lights .bulb-2{--x:14%;--y:29px;--bulb:#ffd15a;--glow:#ffd15a;--tilt:7deg;--delay:.4s}
+.holiday-lights .bulb-3{--x:23%;--y:35px;--bulb:#39e59a;--glow:#39e59a;--tilt:-6deg;--delay:.8s}
+.holiday-lights .bulb-4{--x:32%;--y:38px;--bulb:#ff354b;--glow:#ff354b;--tilt:8deg;--delay:1.2s}
+.holiday-lights .bulb-5{--x:41%;--y:40px;--bulb:#ffd15a;--glow:#ffd15a;--tilt:-7deg;--delay:.2s}
+.holiday-lights .bulb-6{--x:50%;--y:41px;--bulb:#39e59a;--glow:#39e59a;--tilt:5deg;--delay:.6s}
+.holiday-lights .bulb-7{--x:59%;--y:40px;--bulb:#ff354b;--glow:#ff354b;--tilt:-8deg;--delay:1s}
+.holiday-lights .bulb-8{--x:68%;--y:37px;--bulb:#ffd15a;--glow:#ffd15a;--tilt:7deg;--delay:1.4s}
+.holiday-lights .bulb-9{--x:77%;--y:33px;--bulb:#39e59a;--glow:#39e59a;--tilt:-6deg;--delay:.3s}
+.holiday-lights .bulb-10{--x:86%;--y:25px;--bulb:#ff354b;--glow:#ff354b;--tilt:8deg;--delay:.7s}
+.holiday-lights .bulb-11{--x:95%;--y:14px;--bulb:#ffd15a;--glow:#ffd15a;--tilt:-7deg;--delay:1.1s}
+@keyframes holidayTwinkle{from{filter:brightness(.8);opacity:.75}to{filter:brightness(1.55);opacity:1}}
+@media(max-width:600px){.holiday-lights{height:52px;margin:-18px 0 0}.holiday-lights .bulb{width:9px;height:13px}}
 @media(prefers-reduced-motion:reduce){.holiday-lights .bulb{animation:none}}
 
 </style>
@@ -785,11 +787,12 @@ body.owner-mode .cc-feature{
 </head>
 
 <body>
-<div class="holiday-lights" aria-hidden="true">
-<svg viewBox="0 0 1440 54" preserveAspectRatio="none"><path class="wire" d="M-10 8 C150 8 180 38 360 38 S570 52 720 43 S1030 20 1080 30 S1300 52 1450 8"/></svg>
-<span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-</div>
+
 <div class="shell">
+<div class="holiday-lights" aria-hidden="true">
+<svg viewBox="0 0 1440 58" preserveAspectRatio="none"><path class="wire" d="M-10 4 C160 4 175 38 360 38 S560 53 720 43 S1010 18 1080 30 S1300 52 1450 4"/></svg>
+<span class="bulb bulb-1"></span><span class="bulb bulb-2"></span><span class="bulb bulb-3"></span><span class="bulb bulb-4"></span><span class="bulb bulb-5"></span><span class="bulb bulb-6"></span><span class="bulb bulb-7"></span><span class="bulb bulb-8"></span><span class="bulb bulb-9"></span><span class="bulb bulb-10"></span><span class="bulb bulb-11"></span>
+</div>
 <header class="top">
   <div class="brand">MANUEL <span>RENTALS</span></div>
   <div class="row">
