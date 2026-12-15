@@ -961,6 +961,17 @@ body.owner-mode .manuel-ai-note{margin:10px 0 0;color:#9eafa2;font-size:9px}
 .astro-empty{line-height:1.55}
 @media(max-width:520px){.astro-memory-form{flex-direction:column}.astro-memory-form button{width:100%}}
 
+ .ho-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.ho-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ho-form label{display:grid;gap:5px;color:#aeb1ba;font-size:10px;min-width:0}
+.ho-form input,.ho-form select,.ho-form textarea{width:100%;min-width:0;min-height:41px;padding:9px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f5f7;font:inherit}
+.ho-form input[type=file]{padding:8px}.ho-form small,.ho-note{font-size:9px;color:#9298a5;line-height:1.5}
+.ho-full{grid-column:1/-1}.ho-ack{display:flex!important;align-items:center;gap:9px!important}.ho-ack input{width:18px;height:18px;min-height:18px}
+.ho-record{padding:13px;margin:10px 0;border:1px solid #30333d;border-radius:11px;background:#0b0d12}
+.ho-record-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ho-record-top strong,.ho-record-top small{display:block}.ho-record-top small{font-size:9px;color:#9298a5;margin-top:4px}
+.ho-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.ho-metrics span{background:#15171d;padding:8px;border-radius:7px;font-size:9px;color:#969ba6}.ho-metrics b{display:block;color:#f5f5f7;margin-top:4px;text-transform:capitalize}
+.ho-damage{color:#f0bd75;font-size:11px;white-space:pre-wrap}.ho-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.ho-photos img{width:100%;height:100px;object-fit:cover;border-radius:7px;border:1px solid #30333d}
+@media(max-width:650px){.ho-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-form{grid-template-columns:1fr}.ho-full{grid-column:1}.ho-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1026,6 +1037,9 @@ let expenses = [];
 let expenseMessage = "";
 let maintenanceRecords = [];
 let vehicleInspections = [];
+let rentalHandoffs = [];
+let handoffMessage = "";
+let handoffSaving = false;
 let vehicleDocuments = [];
 let maintenanceMessage = "";
 let maintenanceSaving = false;
@@ -1309,14 +1323,18 @@ async function loadOwnerDatabase(){
   rentalContracts=contractsResult.error?[]:(contractsResult.data||[]);
   reservationPayments=paymentsResult.error?[]:(paymentsResult.data||[]);
   contractPaymentMessage=[contractsResult.error,paymentsResult.error].filter(Boolean).map(e=>e.message).join(" · ");
-  const [maintenanceResult,inspectionResult,documentResult] = await Promise.all([
+  const [maintenanceResult,inspectionResult,documentResult,handoffResult] = await Promise.all([
     supabaseClient.from("maintenance_records").select("*").order("service_date",{ascending:false}).limit(100),
     supabaseClient.from("vehicle_inspections").select("*").order("inspection_date",{ascending:false}).limit(100),
-    supabaseClient.from("vehicle_documents").select("*").order("expires_on",{ascending:true}).limit(100)
+    supabaseClient.from("vehicle_documents").select("*").order("expires_on",{ascending:true}).limit(100),
+    supabaseClient.from("rental_handoffs").select("*").order("completed_at",{ascending:false}).limit(200)
   ]);
   maintenanceRecords=maintenanceResult.error?[]:(maintenanceResult.data||[]);
   vehicleInspections=inspectionResult.error?[]:(inspectionResult.data||[]);
   vehicleDocuments=documentResult.error?[]:(documentResult.data||[]);
+  rentalHandoffs=handoffResult.error?[]:(handoffResult.data||[]);
+  handoffMessage=handoffResult.error?"Handoff records could not load: "+handoffResult.error.message:"";
+  await refreshHandoffPhotoUrls();
   const maintenanceErrors=[maintenanceResult.error,inspectionResult.error,documentResult.error].filter(Boolean);
   maintenanceMessage=maintenanceErrors.length?"Vehicle health data could not fully load: "+maintenanceErrors.map(e=>e.message).join(" · "):"";
   const {data:expenseRows,error:expenseError}=await supabaseClient.from("expenses").select("*").order("expense_date",{ascending:false}).limit(100);
@@ -1368,6 +1386,7 @@ function tabs(){
       ["fleet","🚘","Fleet"],
       ["maintenance","🔧","Vehicle Health"],
       ["bookings","▤","Bookings"],
+      ["handoffs","📸","Handoffs"],
       ["customers","◉","Clients"],
       ["contracts","▣","Contracts & Payments"],
       ["alerts","⚑","Alerts"],
@@ -2014,6 +2033,82 @@ function fleet(){
 function maintenanceVehicleOptions(selectedId){
   return cars.map(car=>`<option value="${car.id}" ${String(selectedId||"")===String(car.id)?"selected":""}>${astroEscape(car.name)}</option>`).join("");
 }
+async function refreshHandoffPhotoUrls(){
+  for(const record of rentalHandoffs){
+    record.photoUrls=[];
+    for(const path of (record.photo_paths||[])){
+      const {data,error}=await supabaseClient.storage.from("rental-handoff-photos").createSignedUrl(path,3600);
+      if(!error&&data?.signedUrl)record.photoUrls.push(data.signedUrl);
+    }
+  }
+}
+function handoffPage(){
+  if(!isAuthorizedOwner())return '<section class="command-panel">Owner authorization required.</section>';
+  const eligible=bookings.filter(b=>["confirmed","active","completed"].includes(b.status));
+  const options=eligible.map(b=>\`<option value="\${b.id}">\${astroEscape(b.customer)} · \${astroEscape(b.name)} · \${astroEscape(b.start)} (\${astroEscape(b.status)})</option>\`).join("");
+  const records=rentalHandoffs.map(r=>{
+    const b=bookings.find(x=>String(x.id)===String(r.reservation_id));
+    return \`<article class="ho-record"><div class="ho-record-top"><div><strong>\${astroEscape(b?.customer||"Client")} · \${astroEscape(b?.name||"Vehicle")}</strong><small>\${r.handoff_phase.toUpperCase()} · \${new Date(r.completed_at).toLocaleString()}</small></div><span class="mini-tag">\${r.odometer==null?"NO MILEAGE":Number(r.odometer).toLocaleString()+" MI"}</span></div>
+      <div class="ho-metrics"><span>Fuel <b>\${r.fuel_level==null?"—":r.fuel_level+"%"}</b></span><span>Exterior <b>\${astroEscape(r.exterior_condition.replaceAll("_"," "))}</b></span><span>Interior <b>\${astroEscape(r.interior_condition.replaceAll("_"," "))}</b></span><span>Client ack <b>\${r.client_acknowledged?"Recorded":"Not recorded"}</b></span></div>
+      \${r.damage_notes?\`<p class="ho-damage">\${astroEscape(r.damage_notes)}</p>\`:""}\${r.owner_notes?\`<p class="muted">\${astroEscape(r.owner_notes)}</p>\`:""}
+      \${(r.photoUrls||[]).length?\`<div class="ho-photos">\${r.photoUrls.map(url=>\`<img src="\${url}" alt="Vehicle handoff evidence" loading="lazy">\`).join("")}</div>\`:""}</article>\`;
+  }).join("");
+  return \`<div class="command-head"><div><div class="eyebrow">Fleet operations / condition evidence</div><h1>Vehicle Handoffs<span>.</span></h1><p class="sub">Document every pickup and return with mileage, fuel, condition and photo evidence.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
+  \${handoffMessage?\`<div class="notice">\${astroEscape(handoffMessage)}</div>\`:""}
+  <div class="ho-stats"><div class="command-stat"><div class="kicker">TOTAL RECORDS</div><div class="value">\${rentalHandoffs.length}</div><div class="delta">Saved handoffs</div></div><div class="command-stat"><div class="kicker">PICKUPS</div><div class="value">\${rentalHandoffs.filter(x=>x.handoff_phase==="pickup").length}</div><div class="delta">Departure reports</div></div><div class="command-stat"><div class="kicker">RETURNS</div><div class="value">\${rentalHandoffs.filter(x=>x.handoff_phase==="return").length}</div><div class="delta">Return reports</div></div><div class="command-stat"><div class="kicker">DAMAGE FLAGS</div><div class="value">\${rentalHandoffs.filter(x=>x.exterior_condition==="damage"||x.interior_condition==="damage"||x.damage_notes).length}</div><div class="delta">Reports with damage notes</div></div></div>
+  <section class="command-panel section"><div class="panel-top"><h2>New handoff report</h2><span class="mini-tag">PICKUP / RETURN</span></div>
+  \${eligible.length?\`<form id="handoffForm" class="ho-form">
+    <label>Reservation<select name="reservation_id" required><option value="">Select reservation</option>\${options}</select></label>
+    <label>Handoff type<select name="handoff_phase" required><option value="pickup">Pickup</option><option value="return">Return</option></select></label>
+    <label>Odometer (miles)<input name="odometer" type="number" min="0" step="1" placeholder="Dashboard reading"></label>
+    <label>Fuel level (%)<input name="fuel_level" type="number" min="0" max="100" step="1" placeholder="0–100"></label>
+    <label>Exterior condition<select name="exterior_condition"><option value="good">Good</option><option value="minor_issues">Minor issues</option><option value="damage">Damage</option></select></label>
+    <label>Interior condition<select name="interior_condition"><option value="good">Good</option><option value="needs_cleaning">Needs cleaning</option><option value="damage">Damage</option></select></label>
+    <label class="ho-full">Damage / condition notes<textarea name="damage_notes" maxlength="2000" rows="3" placeholder="Describe damage, location and details"></textarea></label>
+    <label class="ho-full">Private owner notes<textarea name="owner_notes" maxlength="2000" rows="2"></textarea></label>
+    <label class="ho-full">Vehicle photos<input name="handoff_photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Up to 6 photos · JPEG, PNG or WebP · 10 MB each.</small></label>
+    <label class="ho-ack ho-full"><input name="client_acknowledged" type="checkbox"> Client has reviewed and acknowledged this report.</label>
+    <label class="ho-full">Client acknowledgment name<input name="acknowledged_name" maxlength="120" placeholder="Only if acknowledgment was actually given"></label>
+    <button class="btn ho-full" type="submit" \${handoffSaving?"disabled":""}>\${handoffSaving?"Saving handoff…":"Save handoff report"}</button>
+  </form>\`:'<p class="muted">Handoffs are available after a reservation is confirmed.</p>'}
+  <p class="ho-note">Acknowledgment is owner-recorded, not an electronic signature. Mileage and fuel are manually entered; GPS is not connected.</p></section>
+  <section class="command-panel section"><div class="panel-top"><h2>Handoff history</h2><span class="mini-tag">\${rentalHandoffs.length} REPORTS</span></div>\${records||'<p class="muted">No handoffs recorded yet.</p>'}</section>\`;
+}
+async function saveHandoff(event){
+  event.preventDefault();
+  if(!isAuthorizedOwner()||!currentSession?.user?.id||handoffSaving)return;
+  const form=event.currentTarget,d=new FormData(form),reservation=bookings.find(b=>String(b.id)===String(d.get("reservation_id")));
+  const phase=String(d.get("handoff_phase")||""),ack=d.get("client_acknowledged")==="on",ackName=String(d.get("acknowledged_name")||"").trim(),files=Array.from(form.elements.handoff_photos.files||[]);
+  if(!reservation||!["confirmed","active","completed"].includes(reservation.status)){handoffMessage="Choose a confirmed, active or completed reservation.";render();return;}
+  if(ack&&!ackName){handoffMessage="Enter the client's name when recording acknowledgment.";render();return;}
+  if(!ack&&ackName){handoffMessage="Only enter an acknowledgment name when the client has acknowledged the report.";render();return;}
+  if(files.length>6||files.some(f=>f.size>10485760||!["image/jpeg","image/png","image/webp"].includes(f.type))){handoffMessage="Choose up to 6 JPEG, PNG or WebP photos, each under 10 MB.";render();return;}
+  handoffSaving=true;handoffMessage="";render();
+  const existing=rentalHandoffs.find(x=>x.reservation_id===reservation.id&&x.handoff_phase===phase),paths=[...(existing?.photo_paths||[])],uploaded=[];
+  try{
+    for(const file of files){
+      const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentSession.user.id+"/"+reservation.id+"/"+phase+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+      const {error}=await supabaseClient.storage.from("rental-handoff-photos").upload(path,file,{contentType:file.type,upsert:false});
+      if(error)throw error;paths.push(path);uploaded.push(path);
+    }
+    const rawOdometer=String(d.get("odometer")||"").trim(),rawFuel=String(d.get("fuel_level")||"").trim();
+    const payload={owner_id:currentSession.user.id,reservation_id:reservation.id,vehicle_id:reservation.vehicleId,handoff_phase:phase,
+      odometer:rawOdometer===""?null:Number(rawOdometer),fuel_level:rawFuel===""?null:Number(rawFuel),
+      exterior_condition:String(d.get("exterior_condition")||"good"),interior_condition:String(d.get("interior_condition")||"good"),
+      damage_notes:String(d.get("damage_notes")||"").trim(),owner_notes:String(d.get("owner_notes")||"").trim(),
+      client_acknowledged:ack,acknowledged_name:ack?ackName:null,acknowledged_at:ack?new Date().toISOString():null,photo_paths:paths,completed_at:new Date().toISOString()};
+    const {data,error}=await supabaseClient.from("rental_handoffs").upsert(payload,{onConflict:"reservation_id,handoff_phase"}).select().single();
+    if(error)throw error;
+    const ix=rentalHandoffs.findIndex(x=>x.id===data.id);if(ix>=0)rentalHandoffs[ix]=data;else rentalHandoffs.unshift(data);
+    const mileage=Number(data.odometer||0),vehicle=cars.find(v=>String(v.id)===String(data.vehicle_id));
+    if(vehicle&&mileage>vehicle.miles){const {error:mileageError}=await supabaseClient.from("vehicles").update({mileage}).eq("id",data.vehicle_id);if(!mileageError)vehicle.miles=mileage;}
+    await refreshHandoffPhotoUrls();handoffMessage="Handoff report saved securely.";render();
+  }catch(error){
+    if(uploaded.length)await supabaseClient.storage.from("rental-handoff-photos").remove(uploaded);
+    handoffMessage="Handoff could not be saved: "+(error.message||"Unknown error");render();
+  }finally{handoffSaving=false;}
+}
+
 function maintenancePage(){
   const serviceRows=maintenanceRecords.slice(0,8).map(r=>{
     const v=cars.find(x=>String(x.id)===String(r.vehicle_id));
@@ -2643,7 +2738,7 @@ async function logoutOwner(){
   bookings = [];
   expenses = [];
   expenseMessage = "";
-  maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
+  maintenanceRecords=[];vehicleInspections=[];rentalHandoffs=[];handoffMessage="";vehicleDocuments=[];maintenanceMessage="";
   databaseLoaded = false;
   databaseError = "";
   accessGranted = false;
@@ -2703,6 +2798,7 @@ function render(){
     overview:ownerOverview,
     fleet,
     maintenance:maintenancePage,
+    handoffs:handoffPage,
     bookings:bookingList,
     customers:customerIntelligencePage,
     contracts:contractsPaymentsPage,
@@ -2770,6 +2866,8 @@ function render(){
   if(serviceForm)serviceForm.onsubmit=event=>saveVehicleHealthRecord(event,"maintenance_records",submitMaintenanceRecord,"Service record saved.");
   const inspectionForm=document.getElementById("vehicleInspectionForm");
   if(inspectionForm)inspectionForm.onsubmit=event=>saveVehicleHealthRecord(event,"vehicle_inspections",data=>({vehicle_id:String(data.get("vehicle_id")),inspection_type:String(data.get("inspection_type")),condition:String(data.get("condition")),notes:String(data.get("notes")||"").trim(),damage_report:String(data.get("damage_report")||"").trim()}),"Inspection saved.");
+  const handoffForm=document.getElementById("handoffForm");
+  if(handoffForm)handoffForm.onsubmit=saveHandoff;
   const documentForm=document.getElementById("vehicleDocumentForm");
   if(documentForm)documentForm.onsubmit=event=>saveVehicleHealthRecord(event,"vehicle_documents",data=>{const expiry=String(data.get("expires_on")||"");if(!expiry)throw new Error("Choose a document expiration date.");return {vehicle_id:String(data.get("vehicle_id")),document_type:String(data.get("document_type")),expires_on:expiry,reference_number:String(data.get("reference_number")||"").trim()||null,notes:String(data.get("notes")||"").trim()};},"Document expiration saved.");
 
@@ -2870,7 +2968,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     contractPaymentMessage = "";
     expenses = [];
     expenseMessage = "";
-    maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
+    maintenanceRecords=[];vehicleInspections=[];rentalHandoffs=[];handoffMessage="";vehicleDocuments=[];maintenanceMessage="";
     databaseLoaded = false;
     databaseError = "";
     accessGranted = false;
