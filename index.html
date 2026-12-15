@@ -254,6 +254,8 @@ let loginTimer = null;
 let databaseLoading = false;
 let databaseLoaded = false;
 let databaseError = "";
+let vehicleSaving = false;
+let vehicleMessage = "";
 
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
@@ -293,6 +295,7 @@ function vehicleFromDatabase(v){
     id:v.id,
     name:name || v.model || v.make || "Vehicle",
     plate:v.license_plate || "—",
+    color:v.color || "",
     rate:Number(v.daily_rate || 0),
     status:statusMap[v.status] || "Inactive",
     miles:Number(v.mileage || 0),
@@ -646,20 +649,91 @@ function carCard(c){
       <div style="flex:1;min-width:0">
         <div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>
         <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
+        ${c.color?`<div class="muted">Color: ${c.color}</div>`:""}
         <div class="muted">${c.location} · ${money(c.rate)}/day</div>
       </div>
     </div>
   </div>`;
 }
 
+/* UPDATED FLEET PAGE WITH REAL VEHICLE FORM */
 function fleet(){
   return `
   <div class="eyebrow">Asset management</div>
   <h1>Your fleet.</h1>
   <p class="sub">Manage your registered vehicles.</p>
+
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
-  <div class="actions"><button class="btn" id="addCar" ${databaseLoading?"disabled":""}>＋ Add vehicle</button></div>
-  <div id="carList">${cars.map(carCard).join("") || '<div class="card muted section">No vehicles registered yet. Add your first vehicle.</div>'}</div>`;
+  ${vehicleMessage?`<div class="notice">${vehicleMessage}</div>`:""}
+
+  <div class="actions">
+    <button class="btn" id="addCar" type="button" ${databaseLoading||vehicleSaving?"disabled":""}>＋ Add vehicle</button>
+  </div>
+
+  <form id="vehicleForm" class="card section hidden">
+    <div class="eyebrow">New asset registration</div>
+    <h2 style="margin-top:7px">Vehicle details</h2>
+    <p class="muted">Enter the vehicle information below. It will be saved to your secured database.</p>
+
+    <div class="field">
+      <label for="vehicleMake">Make *</label>
+      <input id="vehicleMake" name="make" type="text" placeholder="Example: Honda" required maxlength="60">
+    </div>
+
+    <div class="field">
+      <label for="vehicleModel">Model *</label>
+      <input id="vehicleModel" name="model" type="text" placeholder="Example: Accord Sport" required maxlength="80">
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="vehicleYear">Year</label>
+        <input id="vehicleYear" name="year" type="number" inputmode="numeric" placeholder="2022" min="1886" max="2100">
+      </div>
+
+      <div class="field">
+        <label for="vehicleColor">Color</label>
+        <input id="vehicleColor" name="color" type="text" placeholder="Black" maxlength="40">
+      </div>
+
+      <div class="field">
+        <label for="vehiclePlate">License plate</label>
+        <input id="vehiclePlate" name="license_plate" type="text" placeholder="ABC-1234" maxlength="20" autocapitalize="characters">
+      </div>
+
+      <div class="field">
+        <label for="vehicleRate">Daily rate ($) *</label>
+        <input id="vehicleRate" name="daily_rate" type="number" inputmode="decimal" placeholder="75" min="1" step="0.01" required>
+      </div>
+
+      <div class="field">
+        <label for="vehicleMileage">Mileage</label>
+        <input id="vehicleMileage" name="mileage" type="number" inputmode="numeric" placeholder="0" min="0" step="1" value="0">
+      </div>
+
+      <div class="field">
+        <label for="vehicleStatus">Vehicle status</label>
+        <select id="vehicleStatus" name="status">
+          <option value="available">Available</option>
+          <option value="rented">Rented</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="saveVehicleButton" type="submit" ${vehicleSaving?"disabled":""}>
+        ${vehicleSaving?"Saving vehicle...":"Save vehicle"}
+      </button>
+      <button class="btn secondary" id="cancelVehicle" type="button">Cancel</button>
+    </div>
+    <p class="tiny">* Required fields. Your vehicle record is saved to Supabase.</p>
+  </form>
+
+  <div id="carList">
+    ${cars.map(carCard).join("") || '<div class="card muted section">No vehicles registered yet. Add your first vehicle.</div>'}
+  </div>`;
 }
 
 function bookingList(){
@@ -731,33 +805,85 @@ function profile(){
   <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
 }
 
-/* ADD VEHICLE TO SUPABASE */
-async function addVehicle(){
+/* ADD VEHICLE TO SUPABASE - NO PROMPTS */
+async function addVehicle(event){
+  event.preventDefault();
+
+  if(vehicleSaving) return;
+
   if(!isAuthorizedOwner()){
-    alert("Owner authorization required.");
+    vehicleMessage = "Owner authorization required.";
+    render();
     return;
   }
 
-  const name = prompt("Vehicle name (example: 2022 Honda Accord Sport)");
-  if(!name || !name.trim()) return;
+  const form = document.getElementById("vehicleForm");
+  if(!form) return;
 
-  const rate = Number(prompt("Daily rate in dollars","75"));
+  const formData = new FormData(form);
+
+  const make = String(formData.get("make") || "").trim();
+  const model = String(formData.get("model") || "").trim();
+  const yearValue = String(formData.get("year") || "").trim();
+  const color = String(formData.get("color") || "").trim();
+  const plate = String(formData.get("license_plate") || "").trim().toUpperCase();
+  const rate = Number(formData.get("daily_rate"));
+  const mileageValue = String(formData.get("mileage") || "0").trim();
+  const mileage = Number(mileageValue);
+  const status = String(formData.get("status") || "available");
+
+  if(!make || !model){
+    vehicleMessage = "Enter both the vehicle make and model.";
+    render();
+    return;
+  }
+
   if(!Number.isFinite(rate) || rate <= 0){
-    alert("Enter a valid daily rate.");
+    vehicleMessage = "Enter a valid daily rental rate.";
+    render();
     return;
   }
 
-  const cleanName = name.trim();
-  const match = cleanName.match(/^(\d{4})\s+(\S+)\s+(.+)$/);
+  if(!Number.isFinite(mileage) || mileage < 0 || !Number.isInteger(mileage)){
+    vehicleMessage = "Mileage must be a valid whole number.";
+    render();
+    return;
+  }
+
+  let year = null;
+
+  if(yearValue){
+    year = Number(yearValue);
+
+    if(!Number.isInteger(year) || year < 1886 || year > 2100){
+      vehicleMessage = "Enter a valid vehicle year.";
+      render();
+      return;
+    }
+  }
+
+  const allowedStatuses = ["available","rented","maintenance","inactive"];
+
+  if(!allowedStatuses.includes(status)){
+    vehicleMessage = "Choose a valid vehicle status.";
+    render();
+    return;
+  }
 
   const vehicle = {
-    year:match?Number(match[1]):null,
-    make:match?match[2]:"Other",
-    model:match?match[3]:cleanName,
+    make,
+    model,
+    year,
+    color:color || null,
+    license_plate:plate || null,
     daily_rate:rate,
-    mileage:0,
-    status:"available"
+    mileage,
+    status
   };
+
+  vehicleSaving = true;
+  vehicleMessage = "";
+  render();
 
   const {data,error} = await supabaseClient
     .from("vehicles")
@@ -765,16 +891,19 @@ async function addVehicle(){
     .select()
     .single();
 
+  vehicleSaving = false;
+
   if(error){
-    alert("Vehicle was not saved. Database error: " + error.message);
+    vehicleMessage = "Vehicle was not saved: " + error.message;
+    render();
     return;
   }
 
   cars.unshift(vehicleFromDatabase(data));
   databaseLoaded = true;
   databaseError = "";
+  vehicleMessage = "✓ Vehicle successfully saved to your database.";
   render();
-  alert("Vehicle successfully saved to your database.");
 }
 
 /* CUSTOMER PREVIEW BOOKING */
@@ -816,6 +945,7 @@ async function logoutOwner(){
   databaseLoaded = false;
   databaseError = "";
   accessGranted = false;
+  vehicleMessage = "";
   mode = "customer";
   page = "browse";
   loginError = "";
@@ -882,8 +1012,33 @@ function render(){
     b.onclick = () => go(b.dataset.go)
   );
 
+  /* OPEN AND CLOSE THE VEHICLE FORM */
   const add = document.getElementById("addCar");
-  if(add) add.onclick = addVehicle;
+  const vehicleForm = document.getElementById("vehicleForm");
+  const cancelVehicle = document.getElementById("cancelVehicle");
+
+  if(add && vehicleForm){
+    add.onclick = () => {
+      vehicleMessage = "";
+      vehicleForm.classList.toggle("hidden");
+
+      if(!vehicleForm.classList.contains("hidden")){
+        document.getElementById("vehicleMake")?.focus();
+      }
+    };
+  }
+
+  if(vehicleForm){
+    vehicleForm.onsubmit = addVehicle;
+  }
+
+  if(cancelVehicle){
+    cancelVehicle.onclick = () => {
+      vehicleForm.reset();
+      vehicleForm.classList.add("hidden");
+      vehicleMessage = "";
+    };
+  }
 
   app.querySelectorAll("[data-book]").forEach(b =>
     b.onclick = () => createPreviewBooking(b.dataset.book)
