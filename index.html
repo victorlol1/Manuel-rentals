@@ -187,6 +187,47 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .vh-saving{padding:10px;border:1px solid #63303b;border-radius:8px;color:#ffb1ba;font-size:11px;margin:12px 0}
 @media(max-width:760px){.vh-grid{grid-template-columns:1fr}.vh-doc-panel{grid-column:auto}.vh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* RESERVATION MANAGEMENT HQ */
+.rm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.rm-calendar-panel{margin-top:14px}
+.rm-month-nav{display:flex;align-items:center;gap:9px}
+.rm-month-nav b{font-size:11px;min-width:110px;text-align:center}
+.rm-month-nav .btn{min-height:31px;padding:4px 11px;font-size:17px}
+.rm-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.rm-weekday{text-align:center;font-size:9px;color:#a1a4ae;padding:6px 0}
+.rm-day{min-width:0;min-height:58px;border:1px solid #30323b;border-radius:8px;background:#0b0d12;color:#f5f6f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px}
+.rm-day b{font-size:12px}
+.rm-day small{font-size:8px;color:#a6a9b2}
+.rm-day.today{border-color:#9e3544}
+.rm-day.selected{background:#3a121b;border-color:#ff5368;box-shadow:inset 0 0 0 1px #ff536855}
+.rm-day.empty{visibility:hidden}
+.rm-calendar-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#9297a2;font-size:9px}
+.rm-calendar-foot .btn{min-height:30px;padding:5px 9px;font-size:9px}
+.rm-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 9px}
+.rm-filter{border:1px solid #353640;border-radius:999px;background:#101218;color:#aeb1ba;padding:7px 11px;font-size:10px;white-space:nowrap}
+.rm-filter.active{border-color:#a83b4b;background:#30131b;color:#fff}
+.rm-filter small{color:#ff9aa7}
+.rm-booking{background:linear-gradient(145deg,#17191f,#0d0f14);border:1px solid #343039;border-radius:13px;padding:14px;margin:10px 0}
+.rm-booking-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rm-vehicle-name{font-size:13px;font-weight:850}
+.rm-customer{font-size:10px;color:#9ba0aa;margin-top:4px}
+.rm-dates{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.rm-dates>div{min-width:0;background:#0b0d12;border:1px solid #292c34;border-radius:8px;padding:9px}
+.rm-dates small,.rm-dates b{display:block}
+.rm-dates small{font-size:8px;letter-spacing:.12em;color:#ff9ba7}
+.rm-dates b{font-size:10px;margin-top:4px;overflow-wrap:anywhere}
+.rm-booking-meta{display:flex;justify-content:space-between;gap:8px;margin-top:9px;color:#a2a5af;font-size:9px}
+.rm-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.rm-actions .btn{min-height:36px;padding:8px 11px;font-size:9px}
+.rm-note{font-size:10px;color:#e6c4c8}
+.rm-notes-form{display:flex;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid #292b33}
+.rm-notes-form input{flex:1;min-width:0;background:#090b10;border:1px solid #363944;border-radius:8px;padding:9px;color:#fff;font-size:10px}
+.rm-notes-form .btn{min-height:34px;padding:6px 9px;font-size:9px}
+.rm-message{border:1px solid #3d604d;background:#101f18;color:#a3e4bc;padding:10px;border-radius:8px;font-size:10px;margin:12px 0}
+@media(max-width:760px){.rm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rm-day{min-height:49px}.rm-booking{padding:11px}}
+@media(max-width:370px){.rm-calendar{gap:3px}.rm-day{min-height:43px}.rm-day small{font-size:7px}.rm-dates{grid-template-columns:1fr}}
+
 /* RED HACKER-STYLE OWNER LOGIN */
 .login-wrap{max-width:470px;margin:48px auto 35px;position:relative;isolation:isolate}
 .login-wrap:before{content:"";position:absolute;inset:-35px -25px;background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);z-index:-1;pointer-events:none}
@@ -954,6 +995,10 @@ let astroPushEnabledThisDevice = false;
 let astroSmsCodeSent = false;
 let astroNotificationMessage = "";
 let bookingUpdatingId = null;
+let reservationCalendarMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let reservationSelectedDate = "";
+let reservationFilter = "all";
+let reservationActionMessage = "";
 let vehicleSaving = false;
 let vehicleMessage = "";
 
@@ -1126,6 +1171,10 @@ function bookingFromDatabase(b){
     estimatedValue:validDates && dailyRate > 0 ? rentalDays*dailyRate : null,
     totalPrice:Number(b.total_price||0),
     status:b.status || "pending",
+    ownerNotes:b.owner_notes || "",
+    pickupConfirmedAt:b.pickup_confirmed_at || null,
+    returnConfirmedAt:b.return_confirmed_at || null,
+    actualReturnDate:b.actual_return_date || null,
     createdAt:b.created_at || null
   };
 }
@@ -2006,76 +2055,155 @@ function submitMaintenanceRecord(d){
   return {vehicle_id:String(d.get("vehicle_id")),service_type:String(d.get("service_type")),service_date:date,odometer:odometer===""?null:Number(odometer),cost,description:desc,next_service_date:String(d.get("next_service_date")||"")||null,next_service_mileage:nextMiles===""?null:Number(nextMiles)};
 }
 
+function reservationDateKey(value){
+  const d=value instanceof Date?value:new Date(value);
+  if(!Number.isFinite(d.getTime()))return "";
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function reservationDateTimeLocal(value){
+  const d=new Date(value);
+  if(!Number.isFinite(d.getTime()))return "";
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
 function bookingList(){
+  const month=new Date(reservationCalendarMonth.getFullYear(),reservationCalendarMonth.getMonth(),1);
+  const monthLabel=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const daysInMonth=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+  const offset=month.getDay();
+  const todayKey=reservationDateKey(new Date());
+  const activeStatuses=["pending","confirmed","active"];
+  const calendarCells=[];
+  for(let i=0;i<offset;i++)calendarCells.push('<div class="rm-day empty"></div>');
+  for(let day=1;day<=daysInMonth;day++){
+    const date=new Date(month.getFullYear(),month.getMonth(),day);
+    const key=reservationDateKey(date);
+    const count=bookings.filter(b=>activeStatuses.includes(b.status)&&b.pickupISO&&b.returnISO&&reservationDateKey(b.pickupISO)<=key&&reservationDateKey(b.returnISO)>=key).length;
+    calendarCells.push(`<button class="rm-day ${key===todayKey?"today":""} ${key===reservationSelectedDate?"selected":""}" data-reservation-day="${key}"><b>${day}</b>${count?`<small>${count} rental${count===1?"":"s"}</small>`:"<small>—</small>"}</button>`);
+  }
+  const filtered=bookings.filter(b=>{
+    if(reservationFilter!=="all"&&b.status!==reservationFilter)return false;
+    if(reservationSelectedDate){
+      if(!b.pickupISO||!b.returnISO)return false;
+      const key=reservationSelectedDate;
+      return reservationDateKey(b.pickupISO)<=key&&reservationDateKey(b.returnISO)>=key;
+    }
+    return true;
+  }).sort((a,b)=>new Date(a.pickupISO||0)-new Date(b.pickupISO||0));
+  const statusButtons=[["all","All"],["pending","Pending"],["confirmed","Confirmed"],["active","Active"],["completed","Completed"]];
+  const cards=filtered.map(b=>{
+    const canApprove=b.status==="pending";
+    const canPickup=b.status==="confirmed";
+    const canReturn=b.status==="active";
+    const canExtend=["confirmed","active"].includes(b.status);
+    const statusClass=b.status==="active"||b.status==="completed"?"good":b.status==="declined"?"off":"warn";
+    return `<article class="rm-booking">
+      <div class="rm-booking-top"><div><div class="rm-vehicle-name">${astroEscape(b.name)}</div><div class="rm-customer">${astroEscape(b.customer)} · ${astroEscape(b.phone||b.email||"No contact")}</div></div><span class="status ${statusClass}">${astroEscape(b.status)}</span></div>
+      <div class="rm-dates"><div><small>PICKUP</small><b>${b.pickupISO?new Date(b.pickupISO).toLocaleString():"Not set"}</b></div><div><small>RETURN</small><b>${b.returnISO?new Date(b.returnISO).toLocaleString():"Not set"}</b></div></div>
+      <div class="rm-booking-meta"><span>${money(b.totalPrice)} quoted total</span><span>${b.rentalDays||"—"} day(s)</span></div>
+      ${b.ownerNotes?`<p class="rm-note">Owner note: ${astroEscape(b.ownerNotes)}</p>`:""}
+      <div class="rm-actions">
+        ${canApprove?`<button class="btn" data-booking-status="confirmed" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Approve</button><button class="btn secondary" data-booking-status="declined" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Decline</button>`:""}
+        ${canPickup?`<button class="btn" data-booking-status="active" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Confirm pickup</button>`:""}
+        ${canReturn?`<button class="btn" data-booking-status="completed" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Complete return</button>`:""}
+        ${canExtend?`<button class="btn secondary" data-booking-extend="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>Extend rental</button>`:""}
+        <button class="btn ghost" data-booking-inspect="${b.id}">Inspection log</button>
+      </div>
+      <form class="rm-notes-form" data-booking-notes-form="${b.id}"><input name="owner_notes" maxlength="1000" value="${astroEscape(b.ownerNotes)}" placeholder="Private owner notes"><button class="btn ghost" type="submit" ${bookingUpdatingId===b.id?"disabled":""}>Save note</button></form>
+    </article>`;
+  }).join("");
+  const counts=Object.fromEntries(["pending","confirmed","active","completed"].map(s=>[s,bookings.filter(b=>b.status===s).length]));
   return `
-  <div class="eyebrow">Reservations</div>
-  <h1>Bookings.</h1>
-  <p class="sub">Reservations stored in your database.</p>
-  ${databaseError?`<div class="notice">${databaseError}</div>`:""}
-  ${databaseLoading?'<div class="card muted">Loading reservations...</div>':""}
-  ${bookings.length
-    ? bookings.map(b=>`
-      <div class="card section">
-        <div class="row"><h3>${b.name}</h3><span class="status warn">${b.status}</span></div>
-        <div class="muted">${b.start} → ${b.end}</div>
-        <div class="muted">${b.customer} · ${b.phone}</div>
-        ${b.email?`<div class="muted">${b.email}</div>`:""}
-        ${b.status==="pending"?`
-          <div class="actions">
-            <button class="btn" data-booking-status="confirmed" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>
-              ${bookingUpdatingId===b.id?"Saving...":"Approve"}
-            </button>
-            <button class="btn secondary" data-booking-status="declined" data-booking-id="${b.id}" ${bookingUpdatingId===b.id?"disabled":""}>
-              Decline
-            </button>
-          </div>`:""}
-      </div>`).join("")
-    : (!databaseLoading?'<div class="card muted">No reservations in the database yet.</div>':"")}`;
+  <div class="eyebrow">Reservation operations / live schedule</div>
+  <h1>Reservation HQ<span>.</span></h1>
+  <p class="sub">Calendar, approvals, pickups, returns and extensions — connected to your reservation records.</p>
+  ${databaseError?`<div class="notice">${astroEscape(databaseError)}</div>`:""}
+  ${reservationActionMessage?`<div class="rm-message">${astroEscape(reservationActionMessage)}</div>`:""}
+  <div class="rm-stats">
+    <div class="command-stat"><div class="kicker">PENDING</div><div class="value">${counts.pending}</div><div class="delta">Awaiting your review</div></div>
+    <div class="command-stat"><div class="kicker">CONFIRMED</div><div class="value">${counts.confirmed}</div><div class="delta">Awaiting pickup</div></div>
+    <div class="command-stat"><div class="kicker">ACTIVE RENTALS</div><div class="value">${counts.active}</div><div class="delta">Currently checked out</div></div>
+    <div class="command-stat"><div class="kicker">COMPLETED</div><div class="value">${counts.completed}</div><div class="delta">Returned rentals</div></div>
+  </div>
+  <section class="command-panel rm-calendar-panel">
+    <div class="panel-top"><h2>Reservation calendar</h2><div class="rm-month-nav"><button class="btn ghost" data-calendar-shift="-1" aria-label="Previous month">‹</button><b>${monthLabel}</b><button class="btn ghost" data-calendar-shift="1" aria-label="Next month">›</button></div></div>
+    <div class="rm-calendar">
+      ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="rm-weekday">${d}</div>`).join("")}
+      ${calendarCells.join("")}
+    </div>
+    <div class="rm-calendar-foot"><span>Tap a day to show rentals occupying that date.</span><button class="btn ghost" data-calendar-clear>Clear date</button></div>
+  </section>
+  <section class="section">
+    <div class="panel-top"><h2>Reservation pipeline</h2><span class="mini-tag">${filtered.length} SHOWN</span></div>
+    <div class="rm-filters">${statusButtons.map(([value,label])=>`<button class="rm-filter ${reservationFilter===value?"active":""}" data-reservation-filter="${value}">${label}${value!=="all"?` <small>${counts[value]||0}</small>`:""}</button>`).join("")}</div>
+    ${reservationSelectedDate?`<p class="muted">Showing rentals active on ${new Date(reservationSelectedDate+"T12:00:00").toLocaleDateString()}.</p>`:""}
+    ${databaseLoading?'<div class="card muted">Loading reservations…</div>':cards||'<div class="card muted">No reservations match this view.</div>'}
+  </section>
+  <p class="tiny">Booking conflicts are enforced in the database for pending, confirmed and active reservations. Completed and declined reservations no longer block future dates.</p>`;
 }
 
 async function updateBookingStatus(id,nextStatus){
-  if(!isAuthorizedOwner()){
-    databaseError = "Owner authorization required.";
-    render();
-    return;
+  if(!isAuthorizedOwner()){databaseError="Owner authorization required.";render();return;}
+  if(bookingUpdatingId!==null)return;
+  const booking=bookings.find(b=>String(b.id)===String(id));
+  const allowed={
+    pending:["confirmed","declined"],
+    confirmed:["active"],
+    active:["completed"]
+  };
+  if(!booking||!(allowed[booking.status]||[]).includes(nextStatus)){databaseError="That reservation transition is not allowed.";render();return;}
+  bookingUpdatingId=id;databaseError="";reservationActionMessage="";render();
+  const update={status:nextStatus};
+  if(nextStatus==="active")update.pickup_confirmed_at=new Date().toISOString();
+  if(nextStatus==="completed"){
+    update.return_confirmed_at=new Date().toISOString();
+    update.actual_return_date=new Date().toISOString();
   }
-
-  if(!["confirmed","declined"].includes(nextStatus)){
-    databaseError = "Invalid reservation status.";
-    render();
-    return;
-  }
-
-  if(bookingUpdatingId!==null) return;
-
-  const booking = bookings.find(b=>String(b.id)===String(id));
-  if(!booking || booking.status!=="pending") return;
-
-  bookingUpdatingId = id;
-  databaseError = "";
-  render();
-
   try{
-    const {data,error} = await supabaseClient
-      .from("reservations")
-      .update({status:nextStatus})
-      .eq("id",id)
-      .eq("status","pending")
-      .select("id,status")
-      .maybeSingle();
-
-    if(error) throw error;
-    if(!data) throw new Error("No booking was updated. It may have already been reviewed; refresh your bookings.");
-
-    bookings = bookings.map(b =>
-      String(b.id)===String(id) ? {...b,status:data.status} : b
-    );
+    const {data,error}=await supabaseClient.from("reservations").update(update).eq("id",id).eq("status",booking.status).select("*").maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("Reservation changed elsewhere. Refresh and try again.");
+    bookings=bookings.map(b=>String(b.id)===String(id)?bookingFromDatabase(data):b);
+    if(nextStatus==="active"||nextStatus==="completed"){
+      const vehicleStatus=nextStatus==="active"?"rented":"available";
+      const {error:vehicleError}=await supabaseClient.from("vehicles").update({status:vehicleStatus}).eq("id",booking.vehicleId);
+      if(vehicleError)reservationActionMessage="Reservation updated, but fleet status needs a manual refresh: "+vehicleError.message;
+      else cars=cars.map(v=>String(v.id)===String(booking.vehicleId)?{...v,status:vehicleStatus==="rented"?"Rented":"Available"}:v);
+    }
+    if(!reservationActionMessage)reservationActionMessage=nextStatus==="confirmed"?"Reservation approved.":nextStatus==="declined"?"Reservation declined.":nextStatus==="active"?"Pickup confirmed. Rental is now active.":"Return recorded. Vehicle marked available.";
   }catch(error){
-    databaseError = "Booking was not updated: " + (error?.message || "Unknown database error.");
-  }finally{
-    bookingUpdatingId = null;
-    render();
-  }
+    databaseError="Reservation was not updated: "+(error?.message||"Unknown database error.");
+  }finally{bookingUpdatingId=null;render();}
+}
+
+async function extendReservation(id){
+  if(!isAuthorizedOwner()||bookingUpdatingId!==null)return;
+  const booking=bookings.find(b=>String(b.id)===String(id));
+  if(!booking||!["confirmed","active"].includes(booking.status)||!booking.returnISO)return;
+  const entered=prompt("Enter the new return date and time (YYYY-MM-DDTHH:MM):",reservationDateTimeLocal(booking.returnISO));
+  if(entered===null)return;
+  const nextDate=new Date(entered);
+  if(!Number.isFinite(nextDate.getTime())||nextDate<=new Date(booking.pickupISO)){reservationActionMessage="Enter a valid return time after pickup.";render();return;}
+  bookingUpdatingId=id;reservationActionMessage="";databaseError="";render();
+  try{
+    const {data,error}=await supabaseClient.from("reservations").update({return_date:nextDate.toISOString()}).eq("id",id).eq("status",booking.status).select("*").maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error("Reservation changed elsewhere. Refresh and retry.");
+    bookings=bookings.map(b=>String(b.id)===String(id)?bookingFromDatabase(data):b);
+    reservationActionMessage="Rental return time extended. Availability was checked against all other reservations.";
+  }catch(error){
+    databaseError=error?.code==="23P01"?"Extension blocked: this vehicle already has another reservation during that time.": "Extension was not saved: "+(error?.message||"Unknown database error.");
+  }finally{bookingUpdatingId=null;render();}
+}
+async function saveReservationNotes(event,id){
+  event.preventDefault();
+  if(!isAuthorizedOwner()||bookingUpdatingId!==null)return;
+  const form=event.currentTarget;
+  const notes=String(new FormData(form).get("owner_notes")||"").trim();
+  bookingUpdatingId=id;render();
+  const {data,error}=await supabaseClient.from("reservations").update({owner_notes:notes}).eq("id",id).select("*").maybeSingle();
+  if(error)databaseError="Owner note was not saved: "+error.message;
+  else if(data){bookings=bookings.map(b=>String(b.id)===String(id)?bookingFromDatabase(data):b);reservationActionMessage="Private owner note saved.";}
+  bookingUpdatingId=null;render();
 }
 
 function alerts(){
@@ -2450,6 +2578,14 @@ function render(){
     b.onclick = () => createPreviewBooking(b.dataset.book)
   );
 
+  app.querySelectorAll("[data-reservation-day]").forEach(button=>button.onclick=()=>{reservationSelectedDate=button.dataset.reservationDay;render();});
+  app.querySelectorAll("[data-reservation-filter]").forEach(button=>button.onclick=()=>{reservationFilter=button.dataset.reservationFilter;render();});
+  app.querySelectorAll("[data-calendar-shift]").forEach(button=>button.onclick=()=>{reservationCalendarMonth=new Date(reservationCalendarMonth.getFullYear(),reservationCalendarMonth.getMonth()+Number(button.dataset.calendarShift),1);render();});
+  const clearCalendar=document.querySelector("[data-calendar-clear]");
+  if(clearCalendar)clearCalendar.onclick=()=>{reservationSelectedDate="";render();};
+  app.querySelectorAll("[data-booking-extend]").forEach(button=>button.onclick=()=>extendReservation(button.dataset.bookingExtend));
+  app.querySelectorAll("[data-booking-inspect]").forEach(button=>button.onclick=()=>go("maintenance"));
+  app.querySelectorAll("[data-booking-notes-form]").forEach(form=>form.onsubmit=event=>saveReservationNotes(event,form.dataset.bookingNotesForm));
   app.querySelectorAll("[data-booking-status]").forEach(button => {
     button.onclick = () => updateBookingStatus(
       button.dataset.bookingId,
