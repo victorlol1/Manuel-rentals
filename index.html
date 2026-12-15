@@ -1756,6 +1756,15 @@ async function askAstro(question){
           estimatedValueUSD:b.estimatedValue
         }))
       },
+      financials:{
+        rentalReceiptsUSD:reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="rental").reduce((n,p)=>n+Number(p.amount||0),0),
+        feeReceiptsUSD:reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="fee").reduce((n,p)=>n+Number(p.amount||0),0),
+        depositsReceivedUSD:reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="deposit").reduce((n,p)=>n+Number(p.amount||0),0),
+        refundsRecordedUSD:reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="refund").reduce((n,p)=>n+Number(p.amount||0),0),
+        recordedExpensesUSD:expenses.reduce((n,e)=>n+Number(e.amount||0),0),
+        paymentEntries:reservationPayments.length,
+        expenseEntries:expenses.length
+      },
       savedOwnerNotes:astroGetMemory().slice(0,20).map(note=>note.text),
       operationalAlerts:astroGetOperationalAlerts().map(({level,title,detail})=>({level,title,detail})),
       limitations:[
