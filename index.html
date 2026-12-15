@@ -708,55 +708,47 @@ body.owner-mode .login-card .btn{background:#174332!important;border-color:#1743
 }
 
 
-/* HOLIDAY GARAGE — festive vehicle illustration and seasonal controls */
+/* HOLIDAY TREE — replace the car with a decorated Christmas tree */
 body.owner-mode .cc-welcome{padding-right:clamp(28px,4.5vw,54px)!important}
-body.owner-mode .cc-holiday-car{
-  position:absolute;right:2.5%;bottom:9px;width:min(43%,530px);
+body.owner-mode .cc-holiday-tree{
+  position:absolute;right:3%;bottom:2px;width:min(29%,310px);
   z-index:1;pointer-events:none;text-align:center;
-  filter:drop-shadow(0 16px 24px rgba(0,0,0,.22));
+  filter:drop-shadow(0 12px 22px rgba(0,0,0,.25));
 }
-body.owner-mode .cc-holiday-car svg{display:block;width:100%;height:auto;overflow:visible}
-body.owner-mode .cc-holiday-car>span{
-  display:block;margin-top:-2px;color:rgba(238,224,190,.78);
-  font-size:8px;font-weight:800;letter-spacing:.23em;
+body.owner-mode .cc-holiday-tree svg{display:block;width:100%;height:auto;overflow:visible}
+body.owner-mode .cc-holiday-tree>span{
+  display:block;margin-top:-2px;color:rgba(238,224,190,.82);
+  font-size:7px;font-weight:800;letter-spacing:.16em;
 }
-body.owner-mode .cc-holiday-car:before{
-  content:"";position:absolute;left:8%;right:8%;bottom:15%;height:22%;
-  background:radial-gradient(ellipse,rgba(214,198,154,.24),transparent 70%);
+body.owner-mode .cc-holiday-tree:before{
+  content:"";position:absolute;left:10%;right:10%;bottom:12%;height:18%;
+  background:radial-gradient(ellipse,rgba(214,198,154,.23),transparent 70%);
   filter:blur(10px);z-index:-1;
 }
 body.owner-mode .cc-actions .btn{
   position:relative;overflow:hidden;letter-spacing:.01em;
   box-shadow:0 5px 14px rgba(5,20,13,.16)!important;
 }
-body.owner-mode .cc-actions .btn:before{
-  content:"✦";margin-right:8px;color:#f4dfb2;font-size:11px;
-}
+body.owner-mode .cc-actions .btn:before{content:"✦";margin-right:8px;color:#f4dfb2;font-size:11px}
 body.owner-mode .cc-actions .btn.secondary:before{content:"❄";color:#d9e8df}
-body.owner-mode .nav button.active{
-  background:#edf2e9!important;border-radius:7px!important;
-}
-body.owner-mode .cc-panel-head .btn.ghost{
-  border:1px solid #d8dfd5!important;border-radius:6px!important;
-  background:#f5f7f1!important;color:#315b45!important;
-}
+body.owner-mode .nav button.active{background:#edf2e9!important;border-radius:7px!important}
+body.owner-mode .cc-panel-head .btn.ghost{border:1px solid #d8dfd5!important;border-radius:6px!important;background:#f5f7f1!important;color:#315b45!important}
 body.owner-mode .cc-tag:before{content:"✧ ";color:#a63b43}
-body.owner-mode .cc-booking-stats>div{
-  border-radius:6px;
-}
-body.owner-mode .cc-feature{
-  background:linear-gradient(110deg,#f0f4ed,#f7f2e8)!important;
-}
+body.owner-mode .cc-booking-stats>div{border-radius:6px}
+body.owner-mode .cc-feature{background:linear-gradient(110deg,#f0f4ed,#f7f2e8)!important}
 @media(max-width:760px){
-  body.owner-mode .cc-holiday-car{right:-4%;bottom:12px;width:58%;opacity:.9}
-  body.owner-mode .cc-holiday-car>span{font-size:6px;letter-spacing:.12em}
-  body.owner-mode .cc-welcome{padding-bottom:185px!important}
+  body.owner-mode .cc-holiday-tree{right:0;bottom:4px;width:35%;opacity:.95}
+  body.owner-mode .cc-holiday-tree>span{font-size:5px;letter-spacing:.08em}
+  body.owner-mode .cc-welcome{padding-bottom:158px!important}
   body.owner-mode .cc-welcome:after{display:none!important}
 }
-@media(min-width:761px) and (max-width:1050px){
-  body.owner-mode .cc-holiday-car{width:39%;right:1%}
-}
+@media(min-width:761px) and (max-width:1050px){body.owner-mode .cc-holiday-tree{width:28%;right:1%}}
 
+/* SITE-WIDE FALLING SNOW */
+.site-snow{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.site-snow span{position:absolute;top:-12px;left:var(--left);font-size:var(--size);line-height:1;color:#fff;opacity:var(--opacity);text-shadow:0 0 7px #d9efff;animation:snowFall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes snowFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--drift)*-.55),110vh,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.site-snow span{animation:none;top:var(--still-top)}}
 
 
 /* TOP-OF-PAGE CHRISTMAS LIGHT GARLAND */
@@ -787,6 +779,7 @@ body.owner-mode .cc-feature{
 </head>
 
 <body>
+<div class="site-snow" aria-hidden="true"><span style="--left:0%;--size:13px;--duration:9.0s;--delay:0.0s;--drift:12px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:37%;--size:7px;--duration:10.7s;--delay:-1.4s;--drift:-20px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:74%;--size:7px;--duration:12.4s;--delay:-2.7s;--drift:28px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:10%;--size:10px;--duration:14.1s;--delay:-4.1s;--drift:-36px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:47%;--size:7px;--duration:15.8s;--delay:-5.5s;--drift:44px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:84%;--size:13px;--duration:17.5s;--delay:-6.9s;--drift:-52px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:20%;--size:10px;--duration:19.2s;--delay:-8.2s;--drift:12px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:57%;--size:7px;--duration:20.9s;--delay:-9.6s;--drift:-20px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:94%;--size:7px;--duration:22.6s;--delay:-11.0s;--drift:28px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:30%;--size:10px;--duration:9.0s;--delay:-12.3s;--drift:-36px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:67%;--size:13px;--duration:10.7s;--delay:-13.7s;--drift:44px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:3%;--size:7px;--duration:12.4s;--delay:-15.1s;--drift:-52px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:40%;--size:10px;--duration:14.1s;--delay:-16.4s;--drift:12px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:77%;--size:7px;--duration:15.8s;--delay:-17.8s;--drift:-20px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:13%;--size:7px;--duration:17.5s;--delay:-19.2s;--drift:28px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:50%;--size:13px;--duration:19.2s;--delay:-20.6s;--drift:-36px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:87%;--size:7px;--duration:20.9s;--delay:-21.9s;--drift:44px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:23%;--size:7px;--duration:22.6s;--delay:-23.3s;--drift:-52px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:60%;--size:10px;--duration:9.0s;--delay:-0.7s;--drift:12px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:97%;--size:7px;--duration:10.7s;--delay:-2.0s;--drift:-20px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:33%;--size:13px;--duration:12.4s;--delay:-3.4s;--drift:28px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:70%;--size:10px;--duration:14.1s;--delay:-4.8s;--drift:-36px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:6%;--size:7px;--duration:15.8s;--delay:-6.1s;--drift:44px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:43%;--size:7px;--duration:17.5s;--delay:-7.5s;--drift:-52px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:80%;--size:10px;--duration:19.2s;--delay:-8.9s;--drift:12px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:16%;--size:13px;--duration:20.9s;--delay:-10.3s;--drift:-20px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:53%;--size:7px;--duration:22.6s;--delay:-11.6s;--drift:28px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:90%;--size:10px;--duration:9.0s;--delay:-13.0s;--drift:-36px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:26%;--size:7px;--duration:10.7s;--delay:-14.4s;--drift:44px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:63%;--size:7px;--duration:12.4s;--delay:-15.7s;--drift:-52px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:100%;--size:13px;--duration:14.1s;--delay:-17.1s;--drift:12px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:36%;--size:7px;--duration:15.8s;--delay:-18.5s;--drift:-20px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:73%;--size:7px;--duration:17.5s;--delay:-19.8s;--drift:28px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:9%;--size:10px;--duration:19.2s;--delay:-21.2s;--drift:-36px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:46%;--size:7px;--duration:20.9s;--delay:-22.6s;--drift:44px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:83%;--size:13px;--duration:22.6s;--delay:-24.0s;--drift:-52px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:19%;--size:10px;--duration:9.0s;--delay:-1.3s;--drift:12px;--opacity:0.50;--still-top:19vh">❄</span><span style="--left:56%;--size:7px;--duration:10.7s;--delay:-2.7s;--drift:-20px;--opacity:0.62;--still-top:38vh">❄</span><span style="--left:93%;--size:7px;--duration:12.4s;--delay:-4.1s;--drift:28px;--opacity:0.74;--still-top:57vh">❄</span><span style="--left:29%;--size:10px;--duration:14.1s;--delay:-5.4s;--drift:-36px;--opacity:0.86;--still-top:76vh">❄</span><span style="--left:66%;--size:13px;--duration:15.8s;--delay:-6.8s;--drift:44px;--opacity:0.38;--still-top:0vh">❄</span><span style="--left:2%;--size:7px;--duration:17.5s;--delay:-8.2s;--drift:-52px;--opacity:0.50;--still-top:19vh">❄</span></div>
 
 <div class="shell">
 <div class="holiday-lights" aria-hidden="true">
@@ -1187,7 +1180,7 @@ function ownerOverview(){
   const confirmed=bookings.filter(b=>b.status==="confirmed").length;
   const declined=bookings.filter(b=>b.status==="declined").length;
   return `
-  <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and customer relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-car" aria-hidden="true"><div class="cc-car-lights"></div><svg viewBox="0 0 560 220" role="img" aria-label=""><path d="M83 143 L111 105 Q123 88 153 83 L215 70 Q244 44 287 44 L374 48 Q405 51 426 83 L461 111 L487 121 Q504 128 505 146 L503 163 Q501 176 483 178 L75 178 Q54 176 56 156 L58 143 Q61 132 83 143Z" fill="#dce8df" stroke="#f4e7c8" stroke-width="3"/><path d="M157 101 L224 81 Q248 57 286 57 L365 60 Q388 62 404 91 L416 110 L143 110Z" fill="#263f36" stroke="#9eb5a5" stroke-width="2"/><path d="M282 59 L282 109 M365 61 L385 109" stroke="#9eb5a5" stroke-width="2"/><path d="M74 139 Q155 128 244 137 T493 137" fill="none" stroke="#b8c9bd" stroke-width="2"/><path d="M97 137 L121 137 M449 137 L477 137" stroke="#f0c878" stroke-width="7" stroke-linecap="round"/><circle cx="146" cy="177" r="29" fill="#17251f" stroke="#d9dfd8" stroke-width="7"/><circle cx="146" cy="177" r="10" fill="#a8b9ae"/><circle cx="420" cy="177" r="29" fill="#17251f" stroke="#d9dfd8" stroke-width="7"/><circle cx="420" cy="177" r="10" fill="#a8b9ae"/><path d="M105 70 Q160 16 238 34 Q320 1 407 47" fill="none" stroke="#d6c59b" stroke-width="3" stroke-linecap="round"/><g stroke="#f8e6bd" stroke-width="2"><path d="M135 47v9 M197 28v9 M266 22v9 M335 25v9 M394 42v9"/></g><g fill="#c94f50" stroke="#f5dfbd" stroke-width="1.5"><circle cx="135" cy="47" r="6"/><circle cx="197" cy="28" r="6"/><circle cx="266" cy="22" r="6"/><circle cx="335" cy="25" r="6"/><circle cx="394" cy="42" r="6"/></g><g fill="#e5c875"><circle cx="166" cy="36" r="4"/><circle cx="231" cy="24" r="4"/><circle cx="301" cy="20" r="4"/><circle cx="365" cy="31" r="4"/></g></svg><span>HOLIDAY FLEET • WINTER EDITION</span></div></section>
+  <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and customer relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-tree" aria-hidden="true"><svg viewBox="0 0 300 310" role="img" aria-label=""><defs><linearGradient id="treeGreen" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#477b58"/><stop offset=".55" stop-color="#1f563d"/><stop offset="1" stop-color="#123526"/></linearGradient><linearGradient id="treeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e7a7"/><stop offset="1" stop-color="#c99539"/></linearGradient></defs><path d="M150 10l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="url(#treeGold)" stroke="#fff0bd" stroke-width="2"/><path d="M150 37L85 118h37L64 177h49L45 240h210l-68-63h49l-58-59h37z" fill="url(#treeGreen)" stroke="#8bb08b" stroke-width="2"/><path d="M139 239h22v42h-22z" fill="#765036"/><path d="M91 118q58 34 118 0M72 177q78 43 156 0M54 239q96 49 192 0" fill="none" stroke="#d9c28a" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 102q49 27 100 1M83 163q67 34 134 0M65 224q85 40 170 0" fill="none" stroke="#f6d77a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#f8e6c2" stroke-width="1.5"><circle cx="121" cy="128" r="7" fill="#d94b50"/><circle cx="178" cy="142" r="7" fill="#e7bd58"/><circle cx="94" cy="184" r="7" fill="#e7bd58"/><circle cx="151" cy="190" r="8" fill="#d94b50"/><circle cx="207" cy="181" r="7" fill="#d94b50"/><circle cx="80" cy="226" r="7" fill="#d94b50"/><circle cx="126" cy="235" r="7" fill="#e7bd58"/><circle cx="184" cy="228" r="7" fill="#e7bd58"/><circle cx="222" cy="220" r="7" fill="#d94b50"/></g><g fill="#fff4d5"><circle cx="137" cy="92" r="3"/><circle cx="197" cy="166" r="3"/><circle cx="111" cy="211" r="3"/><circle cx="168" cy="211" r="3"/></g><path d="M43 280q20-15 42 0v20H43z" fill="#b83b45" stroke="#f2d7b0" stroke-width="2"/><path d="M43 286h42M63 280v20" stroke="#f2d7b0" stroke-width="3"/><path d="M214 278q20-15 42 0v22h-42z" fill="#1d6748" stroke="#f2d7b0" stroke-width="2"/><path d="M214 285h42M235 278v22" stroke="#f2d7b0" stroke-width="3"/></svg><span>SEASON'S GREETINGS • MANUEL RENTALS</span></div></section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
   <div class="cc-heading"><div><span class="eyebrow">LIVE SNAPSHOT</span><h2>Business at a glance</h2></div><span class="cc-tag">LIVE DATABASE DATA</span></div>
