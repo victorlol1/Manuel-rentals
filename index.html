@@ -936,7 +936,10 @@ async function astroEnablePush(){
     const permission=await Notification.requestPermission();
     if(permission!=="granted"){astroNotificationMessage="Notifications were not allowed. You can enable them in your browser settings.";render();return;}
     const reg=await navigator.serviceWorker.ready;
-    const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(ASTRO_VAPID_PUBLIC_KEY)});
+    // Reuse an existing browser subscription so retrying setup after a
+    // partial database failure does not attempt to create a duplicate.
+    const subscription=await reg.pushManager.getSubscription() ||
+      await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(ASTRO_VAPID_PUBLIC_KEY)});
     const sub=subscription.toJSON();
     const {error:prefError}=await supabaseClient.from("astro_notification_preferences")
       .upsert({user_id:currentSession.user.id,push_enabled:true},{onConflict:"user_id"});
