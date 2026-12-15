@@ -8,7 +8,11 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#101114">
-<title>MANUEL RENTALS</title>
+<title>MANUEL RENTALS | Private Vehicle Rentals</title>
+<meta name="description" content="Explore the MANUEL RENTALS private vehicle fleet in Philadelphia. Compare daily base rates, submit a rental request, and check your request status online.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MANUEL RENTALS | Private Vehicle Rentals">
+<meta property="og:description" content="Thoughtfully selected vehicles. A straightforward private rental request experience.">
 <link rel="manifest" href="manifest.webmanifest">
 
 <style>
@@ -1013,6 +1017,14 @@ body.customer-mode .nav button.active b{color:#e8c39a}
 .mr-subpage-head{padding:35px 0 24px}.mr-subpage-head h1{font-size:clamp(42px,7vw,68px);letter-spacing:-.06em;margin:12px 0}.mr-request-list{display:grid;gap:12px}.mr-request-card{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #302e32;border-radius:10px;background:#141519}.mr-request-icon{width:42px;height:42px;display:grid;place-items:center;background:#2a201a;color:#d6ac82;border-radius:8px;font-size:20px}.mr-request-main{flex:1;min-width:0}.mr-request-main h3{font-size:15px;margin:6px 0}.mr-request-main p{font-size:10px;color:#aaa1a0;margin:0 0 8px}.mr-request-status{font-size:9px;color:#e0bd94;border:1px solid #594431;border-radius:4px;padding:5px 7px}.mr-request-price{font-size:11px;color:#d9b58e}.mr-note-card{margin-top:18px;padding:17px;border:1px solid #393238;border-radius:9px;background:#151317;color:#aaa1a2;font-size:11px;line-height:1.8}.mr-note-card strong{color:#e0bd94}.mr-note-card p{margin:6px 0 0}.mr-how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mr-how-grid article{padding:23px;border:1px solid #302e32;border-radius:9px;background:#141519}.mr-how-grid article>span{font:italic 22px Georgia;color:#d1a57c}.mr-how-grid h3{font-size:16px;margin:18px 0 7px}.mr-how-grid p{font-size:11px;color:#9b959c;line-height:1.8}
 .mr-modal-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#050607d9;backdrop-filter:blur(12px);overflow-y:auto}.mr-booking-modal{width:100%;max-width:560px;max-height:94vh;overflow-y:auto;position:relative;padding:clamp(22px,5vw,34px);background:#151519;border:1px solid #574334;border-radius:15px;box-shadow:0 25px 90px #000b}.mr-modal-close{position:absolute;right:18px;top:14px;border:1px solid #403a3a;background:#201d1e;color:#d8cfc6;width:34px;height:34px;border-radius:50%;font-size:21px}.mr-booking-modal h2{font-size:34px;letter-spacing:-.05em;margin:12px 0}.mr-modal-vehicle{font-size:11px;color:#a49a99;margin-bottom:24px}.mr-modal-vehicle strong{color:#dfbd99}.mr-booking-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mr-booking-form label{display:grid;gap:7px;color:#d4c9c1;font-size:10px}.mr-booking-form label>span{color:#8d8589;font-size:9px;display:inline}.mr-booking-form input{width:100%;min-width:0;background:#0d0f12;border:1px solid #39363a;border-radius:6px;padding:13px;color:#f5f0eb;min-height:46px;font-size:12px}.mr-form-wide{grid-column:1/-1}.mr-form-note{font-size:9px;color:#928a8d;line-height:1.7;border-left:2px solid #b58c68;padding-left:10px}.mr-form-message{display:none;padding:11px;border-radius:6px;background:#321d1e;color:#f2b7ae;font-size:11px}.mr-form-message.visible{display:block}.mr-form-actions{display:flex;gap:9px}.mr-cancel-btn,.mr-submit-btn{flex:1;min-height:48px;border-radius:6px;font-size:11px;font-weight:800}.mr-cancel-btn{border:1px solid #494248;background:#211e22;color:#d5c9c6}.mr-submit-btn{border:0;background:#d8b18b;color:#17110e}.mr-submit-btn:disabled{opacity:.6}.mr-submit-btn span{margin-left:10px}.mr-toast{position:fixed;z-index:100000;left:50%;bottom:90px;transform:translateX(-50%);width:min(92vw,390px);padding:15px 18px;border:1px solid #66503b;border-radius:9px;background:#171513;box-shadow:0 14px 40px #0009;color:#f4e9df;display:grid;gap:4px}.mr-toast strong{font-size:12px}.mr-toast span{font-size:10px;color:#c0b4aa}
 
+/* CUSTOMER POLICIES & SITE NAV */
+.mr-policy-section{padding:22px;margin:12px 0;border:1px solid #353137;border-radius:9px;background:#141519}
+.mr-policy-section h2{font-size:20px;margin:12px 0}
+.mr-policy-section p,.mr-policy-section li{font-size:10px;line-height:1.9;color:#aaa1a0}
+.mr-policy-section ul{padding-left:19px;margin:10px 0}
+.mr-policy-section li{padding:3px 0}
+.mr-footer-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mr-footer-nav button{border:0;background:transparent;color:#c9a27d;font-size:9px;padding:7px}
 /* COMPLETE CUSTOMER SITE — DETAIL, SUPPORT & REQUEST LOOKUP */
 .mr-car-actions{display:flex;align-items:center;gap:8px}
 .mr-details-btn{min-height:40px;padding:0 13px;border:1px solid #55483e;border-radius:5px;background:#1a191a;color:#e2c5a7;font-size:10px;font-weight:750}
@@ -1499,7 +1511,8 @@ function tabs(){
       ["mybookings","▤","My requests"],
       ["profile","◉","How it works"],
        ["faq","?","FAQs"],
-       ["rentalinfo","▣","Rental info"]
+       ["rentalinfo","▣","Rental info"],
+       ["policies","§","Policies"]
     ];
 
   const alertCount=mode==="owner"?astroGetOperationalAlerts().length:0;
@@ -2818,7 +2831,7 @@ function browse(){
     ${!customerFleetLoading&&!customerFleetError&&!vehicleCards?`<div class="mr-empty"><div class="mr-empty-mark">✦</div><h3>${available.length?"No matches just yet.":"The next ride is on its way."}</h3><p>${available.length?"Try a different search or price range.":"There are no vehicles listed as available right now. Check back soon."}</p>${available.length?`<button type="button" class="mr-text-btn" data-reset-filters>Clear filters ↗</button>`:""}</div>`:""}
   </section>
   <section class="mr-bottom-promo"><div><div class="mr-overline">A BETTER WAY TO GET THERE</div><h2>Ready when<br><em>you are.</em></h2><p>Find a vehicle that fits the trip. Send a request and our team will review the dates.</p></div><div class="mr-promo-mark">MR<span>.</span></div></section>
-  <footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><small>All booking requests are subject to availability and owner confirmation. Rates shown are daily base rates; additional terms or charges may apply.</small></footer>`;
+  <footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><small>All booking requests are subject to availability and owner confirmation. Rates shown are daily base rates; additional terms or charges may apply.</small><div class="mr-footer-nav"><button data-go="faq">FAQs</button><button data-go="rentalinfo">Rental info</button><button data-go="policies">Terms & privacy</button><button data-go="mybookings">My requests</button></div></footer>`;
 }
 
 function myBookings(){
@@ -2888,6 +2901,35 @@ function rentalInfo(){
   <section class="mr-info-panel"><div class="mr-overline">IMPORTANT</div><h2>No surprises.</h2><p>Vehicle-specific eligibility, required documents, deposits, payment methods, cancellation terms, mileage rules, and pickup arrangements are not published as fixed policies here. The owner must provide the actual terms for your selected rental before you accept.</p></section>
   <div class="mr-note-card">Never send card numbers, passwords, Social Security numbers, or photos of identity documents through this public request form.</div>
   <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
+}
+
+function policiesPage(){
+  return `
+  <section class="mr-subpage-head"><div class="mr-overline">TRANSPARENCY FIRST</div><h1>Terms & <em>privacy.</em></h1><p>A plain-language overview of how this request website works. Your signed rental agreement and any written terms provided for your specific rental control the actual transaction.</p></section>
+  <section class="mr-policy-section">
+    <div class="mr-overline">01 / REQUEST TERMS</div><h2>A request is not a reservation.</h2>
+    <ul>
+      <li>Submitting a request does not guarantee a vehicle or reserve dates.</li>
+      <li>The owner reviews vehicle availability, dates, and rental eligibility before approval.</li>
+      <li>Displayed prices are daily base rates, not a final quote.</li>
+      <li>Any deposit, taxes, fees, mileage limits, insurance requirements, or other conditions must be disclosed before you agree.</li>
+      <li>The final rental agreement governs payment, pickup, return, changes, cancellations, and responsibility for the vehicle.</li>
+      <li>Online requests are limited to 60 days. Longer rentals must be discussed directly with the team.</li>
+    </ul>
+  </section>
+  <section class="mr-policy-section">
+    <div class="mr-overline">02 / INFORMATION WE COLLECT</div><h2>Only what the request needs.</h2>
+    <p>The public request form asks for your name, phone number, an optional email address, selected vehicle, and requested pickup and return dates. These details are sent to the MANUEL RENTALS reservation system so the owner can review and respond.</p>
+    <p>The site keeps a small request reference and trip summary in this browser to make recent activity easier to find. It does not save your card number, driver's license number, or identity documents in the customer page.</p>
+    <p>To look up a request from another device, enter the full request reference and the phone number used when submitting it. The lookup returns limited reservation details and current status.</p>
+  </section>
+  <section class="mr-policy-section">
+    <div class="mr-overline">03 / YOUR RESPONSIBILITY</div><h2>Keep your reference private.</h2>
+    <p>Anyone with both the full request reference and matching phone number may be able to view the limited request details returned by the lookup tool. Do not share your reference publicly. If you believe someone has accessed your request, contact the team through the correspondence you received.</p>
+    <p>Do not enter passwords, payment card details, Social Security numbers, or photos of identity documents into this website.</p>
+  </section>
+  <div class="mr-note-card"><strong>Important notice</strong><p>This page is an operational summary, not a substitute for legal advice or the rental agreement. Final company contact details, insurance disclosures, eligibility rules, and complete legal policies must be supplied and approved by the business before public launch.</p></div>
+  <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><div class="mr-footer-nav"><button data-go="browse">Fleet</button><button data-go="faq">FAQs</button><button data-go="rentalinfo">Rental info</button><button data-go="mybookings">My requests</button></div></div>`;
 }
 
 function createVehicleDetails(vehicleId){
@@ -3084,7 +3126,8 @@ function render(){
     mybookings:myBookings,
     profile,
     faq,
-    rentalinfo:rentalInfo
+    rentalinfo:rentalInfo,
+    policies:policiesPage
   };
 
   app.innerHTML = (views[page] || browse)();
