@@ -1351,7 +1351,7 @@ async function askAstro(question){
     answer=astroReply(value);
   }else{
     const status=document.getElementById("astroStatus");
-    if(status) status.textContent="ASTRO AI THINKING…";
+    if(status) status.textContent="GEMINI AI THINKING…";
     const snapshot={
       totalVehicles:cars.length,
       available:cars.filter(c=>c.status==="Available").length,
@@ -1359,17 +1359,40 @@ async function askAstro(question){
       maintenance:cars.filter(c=>c.status==="Maintenance").length,
       pendingReservations:bookings.filter(b=>b.status==="pending").length,
       confirmedReservations:bookings.filter(b=>b.status==="confirmed").length,
-      declinedReservations:bookings.filter(b=>b.status==="declined").length
+      declinedReservations:bookings.filter(b=>b.status==="declined").length,
+      vehicles:cars.slice(0,20).map(c=>({
+        name:c.name,
+        status:c.status,
+        dailyRate:Number(c.rate||0)
+      })),
+      upcomingReservations:bookings
+        .filter(b=>b.status!=="declined")
+        .slice(0,12)
+        .map(b=>({
+          vehicle:b.name,
+          pickup:b.start,
+          return:b.end,
+          status:b.status
+        }))
     };
-    const history=astroMessages.slice(-9,-1).map(m=>({role:m.role==="you"?"user":"assistant",content:String(m.text||"").slice(0,1200)}));
+    const history=astroMessages.slice(-9,-1).map(m=>({
+      role:m.role==="you"?"user":"model",
+      parts:[{text:String(m.text||"").slice(0,1200)}]
+    }));
+    const contextualMessage=
+      "Current MANUEL RENTALS operational snapshot (aggregate business data only; no customer names, phone numbers, or email addresses):\n"+
+      JSON.stringify(snapshot)+
+      "\n\nOwner's question: "+value;
     try{
-      const {data,error}=await supabaseClient.functions.invoke("astro",{body:{message:value,history,snapshot}});
+      const {data,error}=await supabaseClient.functions.invoke("swift-endpoint",{
+        body:{message:contextualMessage,history}
+      });
       if(error) throw error;
       if(!data || !data.reply) throw new Error("Astro returned an empty response.");
       answer=String(data.reply);
     }catch(error){
-      console.error("Astro AI request failed:",error);
-      answer="I’m still online, boss, but my AI connection isn’t ready. The secure backend needs to be deployed and its Groq key added in Supabase. Your existing dashboard data is untouched.";
+      console.error("Astro Gemini request failed:",error);
+      answer="I’m still online, boss, but Gemini didn’t answer. I’ve checked the secure Supabase connection; we may need to verify the Edge Function deployment, its GEMINI_API_KEY secret, or the function logs. Your dashboard data is untouched.";
     }
   }
   astroMessages.push({role:"astro",text:answer});
@@ -1394,7 +1417,7 @@ function ownerOverview(){
       <div><div class="manuel-ai-kicker">MANUEL RENTALS / ASTRO INTELLIGENCE</div><h2 class="manuel-ai-title">Astro.</h2></div>
       <span class="manuel-ai-status">OWNER OPERATIONS · LIVE DATA</span>
     </div>
-    <p class="manuel-ai-copy">Your operations assistant can now answer basic questions using the fleet and reservation records currently synced to your owner account.</p>
+    <p class="manuel-ai-copy">Astro is powered by Gemini through a private Supabase Edge Function and can use your synced fleet and reservation snapshot to answer operational questions.</p>
     <div class="manuel-ai-prompts" aria-label="Ask Astro">
       <button type="button" data-astro-prompt="Any pending reservations?">Pending reservations</button>
       <button type="button" data-astro-prompt="Which vehicles are available?">Available vehicles</button>
@@ -1417,7 +1440,7 @@ function ownerOverview(){
       <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
       <button type="submit">ASK ASTRO ↗</button>
     </form>
-    <p class="manuel-ai-note">Astro can use a secure AI backend when configured, summarize the live operations snapshot, and save notes locally. Customer personal details are not sent to the AI. Direct booking actions, payments, pricing negotiation, and GPS are not connected yet.</p>
+    <p class="manuel-ai-note">Gemini runs through your private Supabase Edge Function. Astro receives a limited operations snapshot; customer names and contact details are not sent. Saved notes remain local to this browser. Direct booking actions, payments, pricing negotiation, and GPS are not connected yet.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
