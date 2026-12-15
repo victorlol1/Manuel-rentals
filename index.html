@@ -449,6 +449,118 @@ body.owner-mode .card,body.owner-mode .section{
   body.owner-mode .cc-heading{margin-top:27px}
 }
 
+
+/* MANUEL RENTALS — QUIET FUTURE / INDUSTRIAL MINIMAL */
+body.owner-mode{
+  --bg:#e9eceb;--panel:#f8faf9;--panel2:#eef1ef;--line:#d5dcda;
+  --text:#172321;--muted:#74817d;--red:#587e78;--red2:#3f625d;
+  color:#172321!important;background:#e9eceb!important;
+  background-image:
+    radial-gradient(ellipse at 84% 4%,rgba(129,157,151,.16),transparent 32%),
+    linear-gradient(135deg,#edf0ee 0%,#e7ebea 48%,#eef0ed 100%)!important;
+  background-attachment:fixed!important;
+}
+body.owner-mode:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.23;
+  background-image:linear-gradient(rgba(57,81,76,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(57,81,76,.075) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 72%);
+}
+body.owner-mode:after{content:none!important;display:none!important}
+body.owner-mode .shell{max-width:1480px;padding:25px 28px 116px}
+body.owner-mode .top{border-bottom:1px solid #cbd4d1;padding:10px 0 18px}
+body.owner-mode .brand{color:#1b2b28!important;letter-spacing:.19em;font-size:12px}
+body.owner-mode .brand span{color:#648b83!important}
+body.owner-mode .pill{background:rgba(248,250,249,.78)!important;border:1px solid #cbd5d1!important;color:#52635e!important;border-radius:5px!important}
+body.owner-mode .cc-welcome{
+  min-height:286px;padding:clamp(28px,4.5vw,54px);position:relative;overflow:hidden;isolation:isolate;
+  border:1px solid #344b47!important;border-radius:8px!important;
+  background:
+    radial-gradient(ellipse at 78% 20%,rgba(111,155,145,.22),transparent 34%),
+    linear-gradient(112deg,#172522 0%,#202f2c 57%,#263a36 100%)!important;
+  box-shadow:0 22px 55px rgba(24,43,39,.13)!important;
+}
+body.owner-mode .cc-welcome:before{
+  content:"";position:absolute;z-index:-1;right:5%;top:-42%;width:43%;height:170%;
+  border:1px solid rgba(207,226,219,.17);border-radius:48%;
+  transform:rotate(28deg);
+  box-shadow:0 0 0 34px rgba(207,226,219,.025),0 0 0 68px rgba(207,226,219,.018);
+}
+body.owner-mode .cc-welcome:after{
+  content:"MR";position:absolute;z-index:-1;right:7%;bottom:-.22em;
+  color:rgba(223,237,231,.045);font-size:clamp(150px,23vw,310px);
+  font-weight:700;letter-spacing:-.12em;line-height:1;pointer-events:none;
+}
+body.owner-mode .cc-welcome>div{position:relative;z-index:2}
+body.owner-mode .cc-welcome .eyebrow{color:#9bbcb3!important;letter-spacing:.2em}
+body.owner-mode .cc-welcome h1{
+  color:#f2f6f3!important;font-family:Arial,sans-serif;font-weight:500;
+  font-size:clamp(38px,5.3vw,66px);letter-spacing:-.065em;line-height:1.02;
+}
+body.owner-mode .cc-welcome h1 span{color:#a9c8bf!important}
+body.owner-mode .cc-welcome p{color:#bac9c4!important;max-width:520px}
+body.owner-mode .cc-live{background:rgba(237,246,242,.07)!important;border:1px solid rgba(202,225,216,.2)!important;border-radius:5px!important;backdrop-filter:blur(14px)}
+body.owner-mode .cc-live span{color:#a9c7bd!important}
+body.owner-mode .cc-live strong{color:#f3f7f4!important}
+body.owner-mode .cc-live i{background:#9bc7ad!important}
+body.owner-mode .cc-actions .btn{
+  background:#a9c8bf!important;color:#172522!important;border:1px solid #a9c8bf!important;
+  border-radius:5px!important;box-shadow:none!important;font-weight:700;
+}
+body.owner-mode .cc-actions .btn.secondary{background:transparent!important;color:#e7efeb!important;border-color:rgba(222,239,232,.3)!important}
+body.owner-mode .cc-heading{margin-top:35px}
+body.owner-mode .cc-heading h2,body.owner-mode .cc-panel h2{color:#1b2a27!important;font-weight:550;letter-spacing:-.045em}
+body.owner-mode .cc-heading .eyebrow,body.owner-mode .cc-panel .eyebrow{color:#64877f!important;letter-spacing:.17em}
+body.owner-mode .cc-tag{background:#e3ebe7!important;color:#58766e!important;border:1px solid #d0ddd7!important;border-radius:4px!important}
+body.owner-mode .cc-kpis{gap:13px}
+body.owner-mode .cc-kpi{
+  background:rgba(250,252,251,.88)!important;border:1px solid #d4ddda!important;
+  border-radius:7px!important;box-shadow:0 7px 24px rgba(27,48,43,.035)!important;padding:21px;
+}
+body.owner-mode .cc-kpi.primary{background:#e1eae6!important;border-color:#cbdad4!important}
+body.owner-mode .cc-kpi span{color:#75837e!important}
+body.owner-mode .cc-kpi strong{color:#1d302b!important;font-weight:550;letter-spacing:-.06em}
+body.owner-mode .cc-kpi small{color:#8b9993!important}
+body.owner-mode .cc-grid{gap:15px}
+body.owner-mode .cc-panel{
+  background:rgba(250,252,251,.9)!important;border:1px solid #d5ddda!important;
+  border-radius:7px!important;box-shadow:0 8px 26px rgba(27,48,43,.04)!important;padding:23px;
+}
+body.owner-mode .cc-feature{background:#edf2ef!important;border:1px solid #dce5e0!important;border-left:3px solid #72958b!important;border-radius:5px!important}
+body.owner-mode .cc-feature>span{color:#62847a!important}
+body.owner-mode .cc-feature strong{color:#293b36!important}
+body.owner-mode .cc-feature p,body.owner-mode .cc-feature em{color:#7b8983!important}
+body.owner-mode .cc-vehicle{border-bottom:1px solid #e5eae7!important}
+body.owner-mode .cc-car{background:#e5eeea!important;color:#56786e!important;border-radius:5px!important}
+body.owner-mode .cc-pricing .cc-rate-grid>div{background:#eff3f1!important;border:1px solid #dfe7e3!important;border-radius:5px!important}
+body.owner-mode .cc-pricing .cc-rate-grid b{color:#648b80!important}
+body.owner-mode .cc-service{border-bottom:1px solid #e5eae7!important}
+body.owner-mode .cc-bottom{color:#89958f!important;border-top:1px solid #d5ddda!important}
+body.owner-mode .nav{
+  background:rgba(249,251,250,.92)!important;border:1px solid #d2dbd7!important;
+  border-radius:8px!important;box-shadow:0 12px 35px rgba(24,45,40,.1)!important;backdrop-filter:blur(18px);
+}
+body.owner-mode .nav button{color:#71807a!important}
+body.owner-mode .nav button.active,body.owner-mode .nav button.active b{color:#527c71!important}
+body.owner-mode .card,body.owner-mode .section{border-radius:7px!important;box-shadow:0 8px 24px rgba(27,48,43,.04)!important}
+body.owner-mode .field input,body.owner-mode .field select{border-radius:5px!important;border-color:#d2dcd7!important}
+body.owner-mode .notice{border-radius:6px!important}
+body.owner-mode .login-card{background:rgba(249,251,250,.96)!important;border:1px solid #d3ddda!important;border-radius:9px!important;box-shadow:0 24px 70px rgba(24,45,40,.12)!important}
+body.owner-mode .login-card:before,body.owner-mode .login-card:after{opacity:.12}
+body.owner-mode .login-card h1{color:#1b2c28!important;text-shadow:none!important}
+body.owner-mode .login-brand{color:#1b2c28!important}
+body.owner-mode .login-brand span,body.owner-mode .login-eyebrow{color:#648b80!important}
+body.owner-mode .login-card .btn{background:#24453d!important;border-color:#24453d!important;border-radius:5px!important}
+@media(max-width:700px){
+  body.owner-mode .shell{padding:14px 13px 100px}
+  body.owner-mode .cc-welcome{min-height:300px;padding:25px 21px;border-radius:7px!important}
+  body.owner-mode .cc-welcome:before{right:-18%;width:75%;top:-28%}
+  body.owner-mode .cc-welcome:after{right:3%;font-size:150px}
+  body.owner-mode .cc-kpi{padding:15px 13px}
+  body.owner-mode .cc-panel{padding:17px}
+  body.owner-mode .cc-heading{margin-top:27px}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
