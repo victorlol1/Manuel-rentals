@@ -972,7 +972,51 @@ body.owner-mode .manuel-ai-note{margin:10px 0 0;color:#9eafa2;font-size:9px}
 .ho-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.ho-metrics span{background:#15171d;padding:8px;border-radius:7px;font-size:9px;color:#969ba6}.ho-metrics b{display:block;color:#f5f5f7;margin-top:4px;text-transform:capitalize}
 .ho-damage{color:#f0bd75;font-size:11px;white-space:pre-wrap}.ho-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.ho-photos img{width:100%;height:100px;object-fit:cover;border-radius:7px;border:1px solid #30333d}
 @media(max-width:650px){.ho-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-form{grid-template-columns:1fr}.ho-full{grid-column:1}.ho-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ho-photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
- .ho-compare{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;margin:8px 0;border:1px solid #30333d;border-radius:9px;background:#0b0d12}.ho-compare strong,.ho-compare small{display:block}.ho-compare small{font-size:9px;color:#9298a5;margin-top:4px}.ho-flag,.ho-clear{font-size:9px;font-weight:800;padding:6px 8px;border-radius:7px;background:#39251b;color:#f0bd75}.ho-clear{background:#172d25;color:#86d7a6}@media(max-width:650px){.ho-compare{align-items:flex-start;flex-direction:column}}</style>
+ .ho-compare{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;margin:8px 0;border:1px solid #30333d;border-radius:9px;background:#0b0d12}.ho-compare strong,.ho-compare small{display:block}.ho-compare small{font-size:9px;color:#9298a5;margin-top:4px}.ho-flag,.ho-clear{font-size:9px;font-weight:800;padding:6px 8px;border-radius:7px;background:#39251b;color:#f0bd75}.ho-clear{background:#172d25;color:#86d7a6}@media(max-width:650px){.ho-compare{align-items:flex-start;flex-direction:column}}
+/* CUSTOMER EXPERIENCE — EDITORIAL PREMIUM */
+body:not(.owner-mode){background:#090b0e;color:#f3f2ee;background-image:radial-gradient(ellipse at 12% 8%,#34202766,transparent 34%),linear-gradient(180deg,#0a0c0f,#0c0d10 60%,#090b0e)}
+body:not(.owner-mode) .shell{max-width:1240px;padding:20px 22px 112px}
+body:not(.owner-mode) .top{border:0;padding:8px 0 20px}
+body:not(.owner-mode) .brand{font-size:14px;letter-spacing:.18em}
+body:not(.owner-mode) .brand span{color:#d6a46f}
+body:not(.owner-mode) #modeLabel{font-size:9px;letter-spacing:.12em;border-color:#554333;color:#d7b58d;background:#17130f}
+body:not(.owner-mode) .nav{background:#0d0e11ed;border-color:#28272a}
+body:not(.owner-mode) .nav button{font-size:10px;letter-spacing:.04em;min-width:76px}
+body:not(.owner-mode) .nav button.active{color:#e8c39a}
+body:not(.owner-mode) .nav button.active b{color:#e8c39a}
+.mr-welcome{min-height:390px;position:relative;overflow:hidden;border:1px solid #4a3730;border-radius:22px;background:linear-gradient(115deg,#211a18 0%,#171416 48%,#101216 100%);padding:clamp(28px,5vw,58px);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;isolation:isolate}
+.mr-welcome:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1b1515 0%,transparent 76%),radial-gradient(circle at 75% 45%,#9d684622,transparent 36%)}
+.mr-overline{font-size:9px;letter-spacing:.2em;color:#c69a70;font-weight:800}
+.mr-overline>span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d4a779;margin-right:8px;box-shadow:0 0 10px #d4a779}
+.mr-welcome h1{font-size:clamp(44px,7vw,78px);line-height:.98;letter-spacing:-.065em;margin:22px 0 16px;font-weight:650}
+.mr-welcome h1 em,.mr-section-heading h2 em,.mr-bottom-promo h2 em,.mr-subpage-head h1 em,.mr-booking-modal h2 em{font-family:Georgia,serif;font-weight:400;color:#d6ad83}
+.mr-welcome-copy>p{max-width:440px;color:#b7ada8;font-size:14px;line-height:1.8;margin:0 0 23px}
+.mr-primary-cta{min-height:48px;border:1px solid #e0bd98;border-radius:5px;background:#d9b38c;color:#191310;padding:0 18px;font-size:12px;font-weight:850;letter-spacing:.03em}
+.mr-primary-cta span{margin-left:18px}
+.mr-trust-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:28px;color:#a79a91;font-size:9px;letter-spacing:.08em}
+.mr-welcome-art{min-height:260px;position:relative;display:grid;place-items:center;overflow:hidden}
+.mr-art-glow{position:absolute;width:250px;height:250px;border-radius:50%;background:#b27c4b18;filter:blur(22px)}
+.mr-art-ring{position:absolute;width:min(27vw,270px);height:min(27vw,270px);border:1px solid #d3a87b55;border-radius:50%;box-shadow:0 0 0 20px #d3a87b08,0 0 0 50px #d3a87b05,inset 0 0 40px #d3a87b0c}
+.mr-art-word{font-size:clamp(76px,12vw,150px);font-weight:900;letter-spacing:-.12em;color:#eee2d5;text-shadow:0 18px 60px #000;z-index:1}.mr-art-word span,.mr-footer-brand span,.mr-promo-mark span{color:#d6a779}
+.mr-art-caption{position:absolute;bottom:26px;font-size:8px;letter-spacing:.34em;color:#c3a88e}
+.mr-art-line{position:absolute;width:76%;height:1px;background:linear-gradient(90deg,transparent,#c69a7055,transparent);bottom:15px}
+.mr-hero-index{position:absolute;right:22px;top:20px;color:#81746c;font-size:8px;letter-spacing:.14em}.mr-hero-index span{color:#d7b28b}
+.mr-promise-strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #29272a;border-radius:12px;margin:16px 0 66px;background:#101114}
+.mr-promise-strip>div{display:flex;align-items:center;gap:13px;padding:17px 20px;border-right:1px solid #29272a}.mr-promise-strip>div:last-child{border:0}.mr-promise-strip b{font:italic 17px Georgia;color:#c89c73}.mr-promise-strip span{font-size:11px;color:#c2bdb7}
+.mr-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}.mr-section-heading h2{font-size:clamp(34px,5vw,52px);letter-spacing:-.06em;margin:8px 0 5px}.mr-section-heading p,.mr-subpage-head>p{color:#99969a;font-size:12px;margin:0}.mr-fleet-count{display:grid;text-align:right;gap:3px}.mr-fleet-count strong{font-size:26px;color:#e5c29e}.mr-fleet-count span{font-size:8px;letter-spacing:.15em;color:#858188}
+.mr-controls{border-top:1px solid #29272a;border-bottom:1px solid #29272a;padding:14px 0;margin-bottom:20px}.mr-search{height:46px;display:flex;align-items:center;gap:11px;padding:0 13px;background:#121317;border:1px solid #2e2d30;border-radius:7px;color:#d4b08a}.mr-search>span{font-size:22px}.mr-search input{width:100%;border:0;outline:0;background:transparent;color:#f2eee8;font-size:12px;min-width:0}.mr-search kbd{font-size:8px;color:#77747a;border:1px solid #3a383d;border-radius:4px;padding:4px 6px;white-space:nowrap}
+.mr-filter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.mr-filters{display:flex;gap:5px;flex-wrap:wrap}.mr-filters button{border:1px solid transparent;background:transparent;color:#969198;padding:8px 11px;border-radius:5px;font-size:10px}.mr-filters button.active{border-color:#5b4638;background:#211a16;color:#e5bd96}.mr-sort{display:flex;align-items:center;gap:8px;font-size:9px;color:#88848b;white-space:nowrap}.mr-sort select{background:#141519;border:1px solid #302e33;color:#c9c3bd;padding:8px;border-radius:5px;font-size:10px}
+.mr-car-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.mr-car-card{background:#131418;border:1px solid #2d2c30;border-radius:12px;overflow:hidden;transition:transform .2s,border-color .2s}.mr-car-card:hover{transform:translateY(-3px);border-color:#795b42}.mr-car-photo{height:220px;position:relative;background:radial-gradient(ellipse at 50% 75%,#363039,#17181d 68%);overflow:hidden}.mr-car-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.mr-car-card:hover .mr-car-photo img{transform:scale(1.035)}.mr-car-placeholder{height:100%;display:grid;place-content:center;text-align:center;gap:8px;color:#c7a17a}.mr-car-placeholder span{font-size:54px;opacity:.7}.mr-car-placeholder small{font-size:8px;letter-spacing:.3em;color:#8d7b70}.mr-available{position:absolute;top:12px;left:12px;background:#0b0d0de8;border:1px solid #4a473d;padding:7px 9px;border-radius:4px;font-size:8px;letter-spacing:.06em;color:#d6c6a9}.mr-available i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#87b68d;margin-right:6px}
+.mr-car-info{padding:17px}.mr-car-kicker{font-size:8px;color:#c39b74;letter-spacing:.17em;text-transform:uppercase}.mr-car-info h3{font-size:18px;letter-spacing:-.03em;margin:7px 0}.mr-car-meta{font-size:10px;color:#858188}.mr-car-meta span{padding:0 5px;color:#c39b74}.mr-car-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2a292d;margin-top:16px;padding-top:14px}.mr-price strong{font-size:22px;letter-spacing:-.05em}.mr-price span{font-size:10px;color:#918c92;margin-left:4px}.mr-book-btn{background:#d7b08a;color:#17110e;border:0;border-radius:5px;padding:11px 14px;font-size:10px;font-weight:850}.mr-book-btn span{margin-left:8px}
+.mr-empty{min-height:230px;border:1px dashed #38343a;border-radius:12px;display:grid;justify-items:center;align-content:center;text-align:center;padding:25px}.mr-empty-mark{font-size:30px;color:#d0a47b}.mr-empty h3{font-size:18px;margin:12px 0 4px}.mr-empty p{font-size:11px;color:#969098;max-width:340px;line-height:1.7}.mr-loader{width:22px;height:22px;border:2px solid #39343a;border-top-color:#d3a77d;border-radius:50%;animation:mrspin .8s linear infinite}@keyframes mrspin{to{transform:rotate(360deg)}}
+.mr-text-btn{background:none;border:0;color:#d9b18a;font-size:11px;padding:10px}.mr-bottom-promo{margin-top:70px;padding:34px clamp(24px,5vw,50px);border:1px solid #47372e;border-radius:14px;background:linear-gradient(110deg,#211918,#131418);display:flex;justify-content:space-between;align-items:center;gap:20px}.mr-bottom-promo h2{font-size:clamp(34px,5vw,50px);letter-spacing:-.06em;margin:10px 0}.mr-bottom-promo p{font-size:11px;color:#a69c98;max-width:440px;line-height:1.8}.mr-promo-mark{font-size:68px;font-weight:900;letter-spacing:-.12em;color:#e6ddd2}.mr-footer{padding:28px 0 10px;text-align:center}.mr-footer-brand{font-size:12px;font-weight:900;letter-spacing:.2em}.mr-footer p{font-size:10px;color:#999198}.mr-footer small{display:block;max-width:670px;margin:12px auto;color:#77737a;font-size:9px;line-height:1.7}
+.mr-subpage-head{padding:35px 0 24px}.mr-subpage-head h1{font-size:clamp(42px,7vw,68px);letter-spacing:-.06em;margin:12px 0}.mr-request-list{display:grid;gap:12px}.mr-request-card{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #302e32;border-radius:10px;background:#141519}.mr-request-icon{width:42px;height:42px;display:grid;place-items:center;background:#2a201a;color:#d6ac82;border-radius:8px;font-size:20px}.mr-request-main{flex:1;min-width:0}.mr-request-main h3{font-size:15px;margin:6px 0}.mr-request-main p{font-size:10px;color:#aaa1a0;margin:0 0 8px}.mr-request-status{font-size:9px;color:#e0bd94;border:1px solid #594431;border-radius:4px;padding:5px 7px}.mr-request-price{font-size:11px;color:#d9b58e}.mr-note-card{margin-top:18px;padding:17px;border:1px solid #393238;border-radius:9px;background:#151317;color:#aaa1a2;font-size:11px;line-height:1.8}.mr-note-card strong{color:#e0bd94}.mr-note-card p{margin:6px 0 0}.mr-how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mr-how-grid article{padding:23px;border:1px solid #302e32;border-radius:9px;background:#141519}.mr-how-grid article>span{font:italic 22px Georgia;color:#d1a57c}.mr-how-grid h3{font-size:16px;margin:18px 0 7px}.mr-how-grid p{font-size:11px;color:#9b959c;line-height:1.8}
+.mr-modal-backdrop{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#050607d9;backdrop-filter:blur(12px);overflow-y:auto}.mr-booking-modal{width:100%;max-width:560px;max-height:94vh;overflow-y:auto;position:relative;padding:clamp(22px,5vw,34px);background:#151519;border:1px solid #574334;border-radius:15px;box-shadow:0 25px 90px #000b}.mr-modal-close{position:absolute;right:18px;top:14px;border:1px solid #403a3a;background:#201d1e;color:#d8cfc6;width:34px;height:34px;border-radius:50%;font-size:21px}.mr-booking-modal h2{font-size:34px;letter-spacing:-.05em;margin:12px 0}.mr-modal-vehicle{font-size:11px;color:#a49a99;margin-bottom:24px}.mr-modal-vehicle strong{color:#dfbd99}.mr-booking-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mr-booking-form label{display:grid;gap:7px;color:#d4c9c1;font-size:10px}.mr-booking-form label>span{color:#8d8589;font-size:9px;display:inline}.mr-booking-form input{width:100%;min-width:0;background:#0d0f12;border:1px solid #39363a;border-radius:6px;padding:13px;color:#f5f0eb;min-height:46px;font-size:12px}.mr-form-wide{grid-column:1/-1}.mr-form-note{font-size:9px;color:#928a8d;line-height:1.7;border-left:2px solid #b58c68;padding-left:10px}.mr-form-message{display:none;padding:11px;border-radius:6px;background:#321d1e;color:#f2b7ae;font-size:11px}.mr-form-message.visible{display:block}.mr-form-actions{display:flex;gap:9px}.mr-cancel-btn,.mr-submit-btn{flex:1;min-height:48px;border-radius:6px;font-size:11px;font-weight:800}.mr-cancel-btn{border:1px solid #494248;background:#211e22;color:#d5c9c6}.mr-submit-btn{border:0;background:#d8b18b;color:#17110e}.mr-submit-btn:disabled{opacity:.6}.mr-submit-btn span{margin-left:10px}.mr-toast{position:fixed;z-index:100000;left:50%;bottom:90px;transform:translateX(-50%);width:min(92vw,390px);padding:15px 18px;border:1px solid #66503b;border-radius:9px;background:#171513;box-shadow:0 14px 40px #0009;color:#f4e9df;display:grid;gap:4px}.mr-toast strong{font-size:12px}.mr-toast span{font-size:10px;color:#c0b4aa}
+@media(min-width:760px){body:not(.owner-mode) .shell{padding-top:26px}.mr-car-photo{height:260px}}
+@media(max-width:700px){body:not(.owner-mode) .shell{padding:14px 13px 105px}.mr-welcome{min-height:unset;grid-template-columns:1fr;padding:28px 23px 24px}.mr-welcome-art{min-height:130px;margin-top:10px}.mr-art-ring{width:120px;height:120px}.mr-art-word{font-size:78px}.mr-art-caption{bottom:7px}.mr-welcome h1{font-size:53px}.mr-hero-index{top:14px;right:14px;font-size:7px}.mr-promise-strip{margin-bottom:48px}.mr-promise-strip>div{padding:13px 9px;gap:7px;display:grid}.mr-promise-strip b{font-size:14px}.mr-promise-strip span{font-size:9px;line-height:1.4}.mr-section-heading{align-items:flex-end}.mr-fleet-count strong{font-size:21px}.mr-fleet-count span{font-size:7px}.mr-filter-row{align-items:flex-start;flex-direction:column}.mr-sort{align-self:flex-end}.mr-car-grid{grid-template-columns:1fr;gap:13px}.mr-car-photo{height:220px}.mr-car-info{padding:15px}.mr-bottom-promo{margin-top:48px}.mr-promo-mark{font-size:44px}.mr-how-grid{grid-template-columns:1fr}.mr-request-card{align-items:flex-start;padding:13px;gap:10px}.mr-request-price{display:none}.mr-booking-modal h2{font-size:29px}}
+@media(max-width:380px){.mr-filters button{padding:7px 8px;font-size:9px}.mr-welcome h1{font-size:47px}.mr-trust-row{gap:9px;font-size:8px}.mr-booking-form{grid-template-columns:1fr}.mr-form-wide{grid-column:auto}.mr-fleet-count{display:none}}
+@media(prefers-reduced-motion:reduce){.mr-car-card,.mr-car-photo img{transition:none}.mr-loader{animation:none}}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1256,9 +1300,8 @@ async function loadCustomerFleet(){
   render();
 
   const {data,error} = await supabaseClient
-    .from("vehicles")
-    .select("id,make,model,year,daily_rate,status,photo_path")
-    .eq("status","available")
+    .from("customer_vehicle_listings")
+    .select("id,make,model,year,color,daily_rate,photo_path")
     .order("created_at",{ascending:false});
 
   if(error){
@@ -2635,25 +2678,106 @@ function settings(){
 }
 
 /* CUSTOMER VEHICLE LISTINGS AND RESERVATIONS */
+function customerEscape(value){
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+let customerSearchTerm="";
+let customerPriceFilter="all";
+let customerSort="recommended";
+
 function browse(){
-  return `
-  <div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1>
-  <p class="sub">A cleaner way to get where you're going.</p>
-  ${customerFleetLoading?'<div class="card muted">Loading available vehicles...</div>':""}
-  ${customerFleetError?`<div class="notice">${customerFleetError}</div>`:""}
-  ${customerFleet.filter(c=>c.status==="Available").map(c=>`
-    <div class="card section">
-      <div class="vehicle">
-        ${c.photoUrl? `<img src="${c.photoUrl}" alt="${c.name} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`:'<div class="caricon">🚘</div>'}
-        <div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div>
+  const available=customerFleet.filter(c=>c.status==="Available");
+  const q=customerSearchTerm.trim().toLowerCase();
+  let shown=available.filter(c=>(c.name+" "+(c.color||"")).toLowerCase().includes(q));
+  if(customerPriceFilter==="under80")shown=shown.filter(c=>c.rate<80);
+  if(customerPriceFilter==="80to120")shown=shown.filter(c=>c.rate>=80&&c.rate<=120);
+  if(customerPriceFilter==="over120")shown=shown.filter(c=>c.rate>120);
+  if(customerSort==="low")shown.sort((a,b)=>a.rate-b.rate);
+  if(customerSort==="high")shown.sort((a,b)=>b.rate-a.rate);
+  const featured=available.slice().sort((a,b)=>a.rate-b.rate)[0];
+  const vehicleCards=shown.map((c,i)=>`
+    <article class="mr-car-card">
+      <div class="mr-car-photo">
+        ${c.photoUrl?`<img src="${customerEscape(c.photoUrl)}" alt="${customerEscape(c.name)}" loading="lazy">`:`<div class="mr-car-placeholder"><span>✦</span><small>MANUEL RENTALS</small></div>`}
+        <span class="mr-available"><i></i> Available to request</span>
       </div>
-      <div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div>
+      <div class="mr-car-info">
+        <div class="mr-car-kicker">${customerEscape(c.year||"")} ${customerEscape(c.make||"")}</div>
+        <h3>${customerEscape(c.name)}</h3>
+        <div class="mr-car-meta">${customerEscape(c.color||"Private fleet")} <span>·</span> Philadelphia</div>
+        <div class="mr-car-bottom">
+          <div class="mr-price"><strong>${money(c.rate)}</strong><span>/ day</span></div>
+          <button class="mr-book-btn" data-book="${customerEscape(c.id)}" type="button">Request <span>↗</span></button>
+        </div>
+      </div>
+    </article>`).join("");
+  return `
+  <section class="mr-welcome">
+    <div class="mr-welcome-copy">
+      <div class="mr-overline"><span></span> THE MANUEL RENTALS EXPERIENCE</div>
+      <h1>Move with<br><em>more freedom.</em></h1>
+      <p>Thoughtfully selected vehicles. A straightforward rental experience. Your next trip starts here.</p>
+      <button class="mr-primary-cta" type="button" data-scroll-fleet>Explore the fleet <span>↓</span></button>
+      <div class="mr-trust-row"><span>✦ Private rentals</span><span>✦ Owner-confirmed requests</span></div>
     </div>
-  `).join("")}
-  ${!customerFleetLoading&&!customerFleetError&&!customerFleet.some(c=>c.status==="Available")?'<div class="card muted">No vehicles are currently available. Please check back soon.</div>':""}
-  <div class="tiny section">Availability and vehicle details are loaded from MANUEL RENTALS. Booking requests are subject to owner confirmation.</div>`;
+    <div class="mr-welcome-art" aria-hidden="true">
+      <div class="mr-art-glow"></div><div class="mr-art-ring"></div>
+      <div class="mr-art-word">MR<span>.</span></div>
+      <div class="mr-art-caption">YOUR DRIVE. YOUR WAY.</div>
+      <div class="mr-art-line"></div>
+    </div>
+    <div class="mr-hero-index"><span>01</span> / PRIVATE FLEET</div>
+  </section>
+  <section class="mr-promise-strip">
+    <div><b>01</b><span>Choose your vehicle</span></div><div><b>02</b><span>Send a request</span></div><div><b>03</b><span>Wait for confirmation</span></div>
+  </section>
+  <section class="mr-fleet-section" id="mrFleet">
+    <div class="mr-section-heading">
+      <div><div class="mr-overline">THE COLLECTION</div><h2>Find your <em>fit.</em></h2><p>Explore the vehicles currently listed in our private fleet.</p></div>
+      <div class="mr-fleet-count"><strong>${available.length.toString().padStart(2,"0")}</strong><span>LISTED VEHICLES</span></div>
+    </div>
+    <div class="mr-controls">
+      <label class="mr-search"><span>⌕</span><input id="mrVehicleSearch" type="search" placeholder="Search make, model or color" value="${customerEscape(customerSearchTerm)}" autocomplete="off"><kbd>⌘ K</kbd></label>
+      <div class="mr-filter-row">
+        <div class="mr-filters">
+          <button type="button" data-customer-filter="all" class="${customerPriceFilter==="all"?"active":""}">All vehicles</button>
+          <button type="button" data-customer-filter="under80" class="${customerPriceFilter==="under80"?"active":""}">Under $80</button>
+          <button type="button" data-customer-filter="80to120" class="${customerPriceFilter==="80to120"?"active":""}">$80–$120</button>
+          <button type="button" data-customer-filter="over120" class="${customerPriceFilter==="over120"?"active":""}">$120+</button>
+        </div>
+        <label class="mr-sort">Sort <select id="mrVehicleSort"><option value="recommended" ${customerSort==="recommended"?"selected":""}>Recommended</option><option value="low" ${customerSort==="low"?"selected":""}>Price: low to high</option><option value="high" ${customerSort==="high"?"selected":""}>Price: high to low</option></select></label>
+      </div>
+    </div>
+    ${customerFleetLoading?`<div class="mr-empty"><div class="mr-loader"></div><h3>Preparing the fleet</h3><p>Loading current vehicle listings…</p></div>`:""}
+    ${customerFleetError?`<div class="notice">${customerEscape(customerFleetError)}</div>`:""}
+    ${!customerFleetLoading&&!customerFleetError&&vehicleCards?`<div class="mr-car-grid">${vehicleCards}</div>`:""}
+    ${!customerFleetLoading&&!customerFleetError&&!vehicleCards?`<div class="mr-empty"><div class="mr-empty-mark">✦</div><h3>${available.length?"No matches just yet.":"The next ride is on its way."}</h3><p>${available.length?"Try a different search or price range.":"There are no vehicles listed as available right now. Check back soon."}</p>${available.length?`<button type="button" class="mr-text-btn" data-reset-filters>Clear filters ↗</button>`:""}</div>`:""}
+  </section>
+  <section class="mr-bottom-promo"><div><div class="mr-overline">A BETTER WAY TO GET THERE</div><h2>Ready when<br><em>you are.</em></h2><p>Find a vehicle that fits the trip. Send a request and our team will review the dates.</p></div><div class="mr-promo-mark">MR<span>.</span></div></section>
+  <footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><small>All booking requests are subject to availability and owner confirmation. Rates shown are daily base rates; additional terms or charges may apply.</small></footer>`;
 }
 
+function myBookings(){
+  return `
+  <section class="mr-subpage-head"><div class="mr-overline">YOUR ACTIVITY</div><h1>Trip <em>requests.</em></h1><p>Keep track of requests submitted from this device.</p></section>
+  ${customerBookings.length?`
+    <div class="mr-request-list">${customerBookings.slice().reverse().map((b,i)=>`
+      <article class="mr-request-card"><div class="mr-request-icon">↗</div><div class="mr-request-main"><div class="mr-overline">REQUEST ${customerEscape(b.reference||"SUBMITTED")}</div><h3>${customerEscape(b.name)}</h3><p>${customerEscape(b.start)} → ${customerEscape(b.end)}</p><span class="mr-request-status">${customerEscape(b.status||"pending")==="pending"?"Awaiting owner review":customerEscape(b.status)}</span></div><div class="mr-request-price">${b.rate?money(b.rate)+" / day":"—"}</div></article>`).join("")}</div>
+    <div class="mr-note-card">Your request history is stored locally on this device for now. It is not a customer login or a synced account. Keep your confirmation details until the team contacts you.</div>`
+    :`<div class="mr-empty"><div class="mr-empty-mark">↗</div><h3>No requests yet.</h3><p>When you request a vehicle, the details will appear here on this device.</p><button class="mr-primary-cta" type="button" data-go="browse">Explore the fleet ↗</button></div>`}`;
+}
+
+function profile(){
+  return `
+  <section class="mr-subpage-head"><div class="mr-overline">THE MANUEL RENTALS WAY</div><h1>Simple by <em>design.</em></h1><p>A clear request process, with a real owner reviewing every reservation.</p></section>
+  <div class="mr-how-grid">
+    <article><span>01</span><h3>Explore</h3><p>Browse the currently available vehicles and compare daily rates.</p></article>
+    <article><span>02</span><h3>Request</h3><p>Choose your pickup and return dates and send your contact details securely.</p></article>
+    <article><span>03</span><h3>Confirm</h3><p>Your request stays pending until the owner reviews and confirms it.</p></article>
+  </div>
+  <div class="mr-note-card"><strong>Good to know</strong><p>Submitting a request does not guarantee a reservation. Do not send payment details, driver's license numbers, or identity documents through this page. If your request is accepted, the owner will provide the next steps.</p></div>
+  <div class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p></div>`;
+}
 function myBookings(){
   return `
   <div class="eyebrow">Your account</div><h1>My trips.</h1>
@@ -2669,149 +2793,78 @@ function profile(){
   <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
 }
 
-/* CUSTOMER RESERVATION REQUEST — IN-APP FORM */
+/* CUSTOMER RESERVATION REQUEST — SECURE PUBLIC RPC */
 async function createPreviewBooking(vehicleId){
-  const c = customerFleet.find(x=>String(x.id)===String(vehicleId));
-  if(!c) return;
-
-  const overlay = document.createElement("div");
-  overlay.setAttribute("role","presentation");
-  overlay.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);overflow-y:auto;";
-
-  const panel = document.createElement("div");
-  panel.setAttribute("role","dialog");
-  panel.setAttribute("aria-modal","true");
-  panel.setAttribute("aria-labelledby","bookingFormTitle");
-  panel.style.cssText = "width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:24px;border:1px solid #343943;border-radius:20px;background:#15171d;color:#f5f6f8;box-shadow:0 24px 80px rgba(0,0,0,.55);font-family:inherit;";
-
-  const eyebrow = document.createElement("div");
-  eyebrow.textContent = "MANUEL RENTALS · BOOKING REQUEST";
-  eyebrow.style.cssText = "margin-bottom:9px;color:#aab1bd;font-size:10px;font-weight:800;letter-spacing:1.5px;";
-
-  const heading = document.createElement("h2");
-  heading.id = "bookingFormTitle";
-  heading.textContent = "Request this vehicle";
-  heading.style.cssText = "margin:0 0 6px;font-size:23px;font-weight:800;";
-
-  const vehicleLine = document.createElement("p");
-  vehicleLine.textContent = c.name + " · " + money(c.rate) + " / day";
-  vehicleLine.style.cssText = "margin:0 0 20px;color:#b9bec8;font-size:13px;";
-
-  const form = document.createElement("form");
-  form.style.cssText = "display:grid;gap:13px;";
-
-  const fieldStyle = "width:100%;box-sizing:border-box;margin-top:6px;padding:13px 14px;border:1px solid #343943;border-radius:11px;background:#0d0f13;color:#f5f6f8;font:inherit;font-size:15px;min-height:46px;";
-  function addField(labelText,name,type,required){
-    const wrap = document.createElement("label");
-    wrap.style.cssText = "display:block;color:#dce0e7;font-size:13px;font-weight:650;";
-    wrap.appendChild(document.createTextNode(labelText));
-    const input = document.createElement("input");
-    input.name = name;
-    input.type = type;
-    input.required = !!required;
-    input.style.cssText = fieldStyle;
-    if(type==="date") input.min = new Date().toISOString().slice(0,10);
-    if(name==="email") input.autocomplete = "email";
-    if(name==="name") input.autocomplete = "name";
-    if(name==="phone"){input.autocomplete="tel";input.inputMode="tel";}
-    wrap.appendChild(input);
-    form.appendChild(wrap);
-    return input;
-  }
-
-  addField("Full name","name","text",true);
-  addField("Phone number","phone","tel",true);
-  addField("Email address (optional)","email","email",false);
-  const pickupInput = addField("Pickup date","pickup","date",true);
-  const returnInput = addField("Return date","return","date",true);
-
-  const message = document.createElement("div");
-  message.setAttribute("role","status");
-  message.style.cssText = "display:none;padding:11px 12px;border-radius:10px;background:#292027;color:#ffb8b8;font-size:13px;line-height:1.45;";
-
-  const actions = document.createElement("div");
-  actions.style.cssText = "display:flex;gap:10px;margin-top:5px;";
-
-  const cancel = document.createElement("button");
-  cancel.type = "button";
-  cancel.textContent = "Cancel";
-  cancel.style.cssText = "flex:1;min-height:48px;border:1px solid #414752;border-radius:12px;background:#20232a;color:#f5f6f8;font:inherit;font-weight:750;";
-
-  const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.textContent = "Send request";
-  submit.style.cssText = "flex:1.3;min-height:48px;border:0;border-radius:12px;background:#f5f6f8;color:#111318;font:inherit;font-weight:850;";
-
-  actions.append(cancel,submit);
-  form.append(message,actions);
-  panel.append(eyebrow,heading,vehicleLine,form);
-  overlay.appendChild(panel);
+  const c=customerFleet.find(x=>String(x.id)===String(vehicleId));
+  if(!c)return;
+  const overlay=document.createElement("div");
+  overlay.className="mr-modal-backdrop";
+  overlay.innerHTML=`
+    <section class="mr-booking-modal" role="dialog" aria-modal="true" aria-labelledby="mrBookingTitle">
+      <button class="mr-modal-close" type="button" aria-label="Close">×</button>
+      <div class="mr-overline">MANUEL RENTALS · REQUEST A VEHICLE</div>
+      <h2 id="mrBookingTitle">Let's plan your <em>drive.</em></h2>
+      <p class="mr-modal-vehicle">${customerEscape(c.name)} · <strong>${money(c.rate)} / day</strong></p>
+      <form id="mrCustomerBookingForm" class="mr-booking-form">
+        <label>Full name<input name="name" autocomplete="name" maxlength="120" required placeholder="Your full name"></label>
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="Best number to reach you"></label>
+        <label class="mr-form-wide">Email address <span>Optional</span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+        <label>Pickup date<input name="pickup" type="date" required></label>
+        <label>Return date<input name="return" type="date" required></label>
+        <div class="mr-form-note mr-form-wide">Your request is not a confirmed reservation. Please do not enter card details or sensitive identity information here.</div>
+        <div class="mr-form-message mr-form-wide" id="mrBookingMessage" role="status" aria-live="polite"></div>
+        <div class="mr-form-actions mr-form-wide"><button class="mr-cancel-btn" type="button" data-close-booking>Cancel</button><button class="mr-submit-btn" type="submit">Send request <span>↗</span></button></div>
+      </form>
+    </section>`;
   document.body.appendChild(overlay);
-
-  cancel.onclick = ()=>overlay.remove();
-  overlay.addEventListener("click",event=>{
-    if(event.target===overlay) overlay.remove();
-  });
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const customer = form.elements.name.value.trim();
-    const phone = form.elements.phone.value.trim();
-    const email = form.elements.email.value.trim();
-    const start = pickupInput.value;
-    const end = returnInput.value;
-
-    if(!customer||!phone||!start||!end){
-      message.textContent = "Please complete your name, phone number, pickup date, and return date.";
-      message.style.display = "block";
-      return;
-    }
-    const pickup = new Date(start+"T00:00:00");
-    const dropoff = new Date(end+"T00:00:00");
-    if(Number.isNaN(pickup.getTime())||Number.isNaN(dropoff.getTime())||dropoff<=pickup){
-      message.textContent = "Return date must be later than pickup date.";
-      message.style.display = "block";
-      return;
-    }
-
-    submit.disabled = true;
-    submit.textContent = "Sending...";
-    cancel.disabled = true;
-    message.style.display = "none";
-
-    const {error} = await supabaseClient
-      .from("reservations")
-      .insert({
-        vehicle_id:c.id,
-        customer_name:customer,
-        customer_phone:phone,
-        customer_email:email||null,
-        pickup_date:start,
-        return_date:end,
-        status:"pending"
+  const form=overlay.querySelector("#mrCustomerBookingForm");
+  const pickup=form.elements.pickup;
+  const returned=form.elements.return;
+  const today=new Date();
+  const minDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  pickup.min=minDate;returned.min=minDate;
+  pickup.onchange=()=>{returned.min=pickup.value||minDate;if(returned.value&&returned.value<=pickup.value)returned.value="";};
+  const close=()=>overlay.remove();
+  overlay.querySelector(".mr-modal-close").onclick=close;
+  overlay.querySelector("[data-close-booking]").onclick=close;
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const customer=form.elements.name.value.trim();
+    const phone=form.elements.phone.value.trim();
+    const email=form.elements.email.value.trim();
+    const start=pickup.value;
+    const end=returned.value;
+    const message=overlay.querySelector("#mrBookingMessage");
+    const submit=form.querySelector(".mr-submit-btn");
+    if(!customer||!phone||!start||!end||end<=start){message.textContent="Enter your contact details and choose a return date after pickup.";message.classList.add("visible");return;}
+    if((new Date(end+"T00:00:00")-new Date(start+"T00:00:00"))/86400000>60){message.textContent="Online requests are limited to 60 days. Contact the team for a longer rental.";message.classList.add("visible");return;}
+    submit.disabled=true;submit.textContent="Sending request…";
+    try{
+      const {data,error}=await supabaseClient.rpc("submit_customer_booking",{
+        p_vehicle_id:c.id,p_customer_name:customer,p_customer_phone:phone,
+        p_customer_email:email||null,p_pickup_date:start,p_return_date:end
       });
-
-    if(error){
-      message.textContent = "Your request could not be submitted: "+error.message;
-      message.style.display = "block";
-      submit.disabled = false;
-      submit.textContent = "Try again";
-      cancel.disabled = false;
-      return;
+      if(error)throw error;
+      const requestId=String(data||"");
+      const shortRef=requestId?requestId.slice(0,8).toUpperCase():"SUBMITTED";
+      customerBookings.push({name:c.name,customer,phone,email,start,end,status:"pending",reference:shortRef,rate:c.rate,requestId});
+      saveCustomerData();
+      close();
+      render();
+      go("mybookings");
+      const receipt=document.createElement("div");
+      receipt.className="mr-toast";
+      receipt.innerHTML="<strong>Request received.</strong><span>Reference "+customerEscape(shortRef)+". The owner must confirm your dates.</span>";
+      document.body.appendChild(receipt);
+      setTimeout(()=>receipt.remove(),6500);
+    }catch(error){
+      message.textContent=error?.message||"We couldn't submit your request. Please try again.";
+      message.classList.add("visible");
+      submit.disabled=false;submit.innerHTML='Try again <span>↗</span>';
     }
-
-    customerBookings.push({
-      name:c.name,
-      customer,
-      phone,
-      email,
-      start,
-      end,
-      status:"pending"
-    });
-    saveCustomerData();
-    overlay.remove();
-    go("mybookings");
-  });
+  };
+  form.elements.name.focus();
 }
 
 /* LOGOUT */
@@ -2978,6 +3031,15 @@ function render(){
   app.querySelectorAll("[data-book]").forEach(b =>
     b.onclick = () => createPreviewBooking(b.dataset.book)
   );
+  const customerSearch=document.getElementById("mrVehicleSearch");
+  if(customerSearch)customerSearch.oninput=()=>{customerSearchTerm=customerSearch.value;const start=customerSearch.selectionStart;const end=customerSearch.selectionEnd;render();const next=document.getElementById("mrVehicleSearch");if(next){next.focus();next.setSelectionRange(start,end);}};
+  app.querySelectorAll("[data-customer-filter]").forEach(b=>b.onclick=()=>{customerPriceFilter=b.dataset.customerFilter;render();});
+  const customerSortSelect=document.getElementById("mrVehicleSort");
+  if(customerSortSelect)customerSortSelect.onchange=()=>{customerSort=customerSortSelect.value;render();};
+  const resetCustomerFilters=app.querySelector("[data-reset-filters]");
+  if(resetCustomerFilters)resetCustomerFilters.onclick=()=>{customerSearchTerm="";customerPriceFilter="all";customerSort="recommended";render();};
+  const fleetScroll=app.querySelector("[data-scroll-fleet]");
+  if(fleetScroll)fleetScroll.onclick=()=>document.getElementById("mrFleet")?.scrollIntoView({behavior:"smooth",block:"start"});
 
   app.querySelectorAll("[data-reservation-day]").forEach(button=>button.onclick=()=>{reservationSelectedDate=button.dataset.reservationDay;render();});
   app.querySelectorAll("[data-reservation-filter]").forEach(button=>button.onclick=()=>{reservationFilter=button.dataset.reservationFilter;render();});
