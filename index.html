@@ -212,6 +212,7 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 </div>
 
 <script>
+
 /* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
@@ -232,13 +233,15 @@ const supabaseClient = window.supabase.createClient(
 
 /* APPLICATION DATA */
 const seedCars = [
-{id:1,name:"2022 Honda Accord Sport",plate:"DEMO-101",rate:79,status:"Available",miles:28410,location:"Philadelphia, PA"},
-{id:2,name:"2021 Ford Escape SE",plate:"DEMO-202",rate:69,status:"Rented",miles:41620,location:"Philadelphia, PA"},
-{id:3,name:"2023 GMC Sierra 1500",plate:"DEMO-303",rate:139,status:"Maintenance",miles:12750,location:"Philadelphia, PA"}
+  {id:1,name:"2022 Honda Accord Sport",plate:"DEMO-101",rate:79,status:"Available",miles:28410,location:"Philadelphia, PA"},
+  {id:2,name:"2021 Ford Escape SE",plate:"DEMO-202",rate:69,status:"Rented",miles:41620,location:"Philadelphia, PA"},
+  {id:3,name:"2023 GMC Sierra 1500",plate:"DEMO-303",rate:139,status:"Maintenance",miles:12750,location:"Philadelphia, PA"}
 ];
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
-let bookings = JSON.parse(localStorage.getItem("mr_bookings") || "[]");
+let bookings = [];
+let customerBookings = JSON.parse(localStorage.getItem("mr_customer_bookings") || "[]");
+
 let mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
 let page = mode === "owner" ? "login" : "browse";
 let currentSession = null;
@@ -248,15 +251,19 @@ let loginLoading = false;
 let accessGranted = false;
 let loginTimer = null;
 
+let databaseLoading = false;
+let databaseLoaded = false;
+let databaseError = "";
+
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
 
-const save = () => {
-  localStorage.setItem("mr_cars",JSON.stringify(cars));
-  localStorage.setItem("mr_bookings",JSON.stringify(bookings));
-};
+const money = n => "$" + Number(n || 0).toLocaleString("en-US");
 
-const money = n => "$" + Number(n).toLocaleString("en-US");
+function saveCustomerData(){
+  localStorage.setItem("mr_cars",JSON.stringify(cars));
+  localStorage.setItem("mr_customer_bookings",JSON.stringify(customerBookings));
+}
 
 function isAuthorizedOwner(){
   return !!(
@@ -272,17 +279,107 @@ function go(p){
   render();
 }
 
+/* DATABASE MAPPING */
+function vehicleFromDatabase(v){
+  const name = [v.year,v.make,v.model].filter(Boolean).join(" ");
+  const statusMap = {
+    available:"Available",
+    rented:"Rented",
+    maintenance:"Maintenance",
+    inactive:"Inactive"
+  };
+
+  return {
+    id:v.id,
+    name:name || v.model || v.make || "Vehicle",
+    plate:v.license_plate || "—",
+    rate:Number(v.daily_rate || 0),
+    status:statusMap[v.status] || "Inactive",
+    miles:Number(v.mileage || 0),
+    location:"Philadelphia, PA"
+  };
+}
+
+function bookingFromDatabase(b){
+  const vehicle = cars.find(c => String(c.id) === String(b.vehicle_id));
+
+  return {
+    id:b.id,
+    name:vehicle?.name || "Vehicle reservation",
+    customer:b.customer_name || "Customer",
+    phone:b.customer_phone || "",
+    email:b.customer_email || "",
+    start:b.pickup_date ? new Date(b.pickup_date).toLocaleDateString() : "",
+    end:b.return_date ? new Date(b.return_date).toLocaleDateString() : "",
+    status:b.status || "pending"
+  };
+}
+
+/* LOAD OWNER DATABASE */
+async function loadOwnerDatabase(){
+  if(!isAuthorizedOwner()) return false;
+
+  databaseLoading = true;
+  databaseError = "";
+  databaseLoaded = false;
+  render();
+
+  const {data:vehicleRows,error:vehicleError} =
+    await supabaseClient
+      .from("vehicles")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(vehicleError){
+    databaseError = "Could not load vehicles: " + vehicleError.message;
+    databaseLoading = false;
+    render();
+    return false;
+  }
+
+  cars = (vehicleRows || []).map(vehicleFromDatabase);
+
+  const {data:reservationRows,error:reservationError} =
+    await supabaseClient
+      .from("reservations")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+  if(reservationError){
+    databaseError = "Vehicles loaded, but bookings could not load: " + reservationError.message;
+    bookings = [];
+    databaseLoading = false;
+    databaseLoaded = false;
+    render();
+    return false;
+  }
+
+  bookings = (reservationRows || []).map(bookingFromDatabase);
+
+  databaseLoading = false;
+  databaseLoaded = true;
+  databaseError = "";
+
+  render();
+  return true;
+}
+
 /* PRIVATE OWNER ROUTE */
 window.addEventListener("hashchange",()=>{
   if(window.location.hash === OWNER_ACCESS_HASH){
     mode = "owner";
     page = isAuthorizedOwner() ? "overview" : "login";
+
+    if(isAuthorizedOwner() && !databaseLoaded){
+      loadOwnerDatabase();
+    }
   }else{
     mode = "customer";
     page = "browse";
     accessGranted = false;
     loginError = "";
   }
+
   render();
 });
 
@@ -293,7 +390,7 @@ function tabs(){
     return;
   }
 
-  let list = mode === "owner"
+  const list = mode === "owner"
     ? [
       ["overview","▦","Overview"],
       ["fleet","🚘","Fleet"],
@@ -336,9 +433,7 @@ function loginScreen(){
           <div class="digital-lock">
             <div class="lock-ring"></div>
             <div class="lock-shackle"></div>
-            <div class="lock-body">
-              <div class="lock-keyhole"></div>
-            </div>
+            <div class="lock-body"><div class="lock-keyhole"></div></div>
           </div>
         </div>
 
@@ -361,7 +456,6 @@ function loginScreen(){
           <div class="login-success">✓ Welcome back, Victor. Opening your Command Center...</div>
         `:`
           <div class="login-divider"></div>
-
           <form id="ownerLoginForm">
             <div class="field">
               <label for="ownerEmail">Owner identification</label>
@@ -434,8 +528,7 @@ async function handleOwnerLogin(event){
     return;
   }
 
-  if(!data.user || !data.user.email ||
-     data.user.email.toLowerCase() !== OWNER_EMAIL){
+  if(!data.user?.email || data.user.email.toLowerCase() !== OWNER_EMAIL){
     await supabaseClient.auth.signOut();
     currentSession = null;
     loginError = "This account is not authorized for owner access.";
@@ -449,6 +542,8 @@ async function handleOwnerLogin(event){
   mode = "owner";
   page = "overview";
 
+  await loadOwnerDatabase();
+
   render();
 
   clearTimeout(loginTimer);
@@ -460,9 +555,9 @@ async function handleOwnerLogin(event){
 
 /* OWNER COMMAND CENTER */
 function ownerOverview(){
-  let available = cars.filter(c=>c.status==="Available").length;
-  let active = cars.filter(c=>c.status==="Rented").length;
-  let service = cars.filter(c=>c.status==="Maintenance").length;
+  const available = cars.filter(c=>c.status==="Available").length;
+  const active = cars.filter(c=>c.status==="Rented").length;
+  const service = cars.filter(c=>c.status==="Maintenance").length;
 
   return `
 <div class="command-head">
@@ -471,8 +566,11 @@ function ownerOverview(){
     <h1>Command Center<span style="color:#ff465d">.</span></h1>
     <p class="sub">Fleet intelligence, asset status and business activity — all from one control room.</p>
   </div>
-  <div class="live-chip"><span class="live-dot"></span> OWNER SYSTEM · DEMO MODE</div>
+  <div class="live-chip"><span class="live-dot"></span> OWNER SYSTEM · ${databaseLoaded?"DATABASE CONNECTED":"DATABASE STATUS"}</div>
 </div>
+
+${databaseLoading?'<div class="notice">Loading your fleet and reservations from Supabase...</div>':""}
+${databaseError?`<div class="notice">${databaseError}</div>`:""}
 
 <div class="command-grid">
   <div class="command-stat accent"><div class="kicker">Total fleet</div><div class="value">${String(cars.length).padStart(2,"0")}</div><div class="delta">Registered vehicles</div></div>
@@ -510,9 +608,9 @@ function ownerOverview(){
 
 <div>
 <section class="command-panel">
-  <div class="panel-top"><h2>System integrity</h2><span class="mini-tag">PREVIEW</span></div>
+  <div class="panel-top"><h2>System integrity</h2><span class="mini-tag">STATUS</span></div>
   <div class="system-list">
-    <div><div class="system-row"><span>Fleet database</span><span class="system-state">LOCAL ONLY</span></div><div class="system-track"><span style="--w:35%"></span></div></div>
+    <div><div class="system-row"><span>Fleet database</span><span class="system-state">${databaseLoaded?"CONNECTED":"CHECKING"}</span></div><div class="system-track"><span style="--w:${databaseLoaded?"100":"10"}%"></span></div></div>
     <div><div class="system-row"><span>GPS telemetry</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
     <div><div class="system-row"><span>Payment gateway</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
     <div><div class="system-row"><span>Identity verification</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
@@ -535,7 +633,7 @@ function ownerOverview(){
 </div>
 
 <div class="command-note">
-CONTROL NOTE: All map pins and system indicators are visual demo elements. This dashboard does not receive live vehicle locations, speed, tracker health, payments or alerts yet. Real integrations and database security are still required before operational use.
+CONTROL NOTE: Map pins are illustrative only. Live GPS, payments and alerts are not connected. Fleet and reservation records are loaded from your secured database.
 </div>`;
 }
 
@@ -558,30 +656,35 @@ function fleet(){
   return `
   <div class="eyebrow">Asset management</div>
   <h1>Your fleet.</h1>
-  <p class="sub">Add and manage sample vehicle records before the real fleet arrives.</p>
-  <div class="actions"><button class="btn" id="addCar">＋ Add vehicle</button></div>
-  <div id="carList">${cars.map(carCard).join("")}</div>`;
+  <p class="sub">Manage your registered vehicles.</p>
+  ${databaseError?`<div class="notice">${databaseError}</div>`:""}
+  <div class="actions"><button class="btn" id="addCar" ${databaseLoading?"disabled":""}>＋ Add vehicle</button></div>
+  <div id="carList">${cars.map(carCard).join("") || '<div class="card muted section">No vehicles registered yet. Add your first vehicle.</div>'}</div>`;
 }
 
 function bookingList(){
   return `
-  <div class="eyebrow">Reservations</div><h1>Bookings.</h1>
-  <p class="sub">Requests created in this preview appear here.</p>
+  <div class="eyebrow">Reservations</div>
+  <h1>Bookings.</h1>
+  <p class="sub">Reservations stored in your database.</p>
+  ${databaseError?`<div class="notice">${databaseError}</div>`:""}
+  ${databaseLoading?'<div class="card muted">Loading reservations...</div>':""}
   ${bookings.length
     ? bookings.map(b=>`
       <div class="card section">
-        <div class="row"><h3>${b.name}</h3><span class="status warn">Request</span></div>
+        <div class="row"><h3>${b.name}</h3><span class="status warn">${b.status}</span></div>
         <div class="muted">${b.start} → ${b.end}</div>
         <div class="muted">${b.customer} · ${b.phone}</div>
+        ${b.email?`<div class="muted">${b.email}</div>`:""}
       </div>`).join("")
-    : '<div class="card muted">No bookings yet. Customer requests will appear here.</div>'}`;
+    : (!databaseLoading?'<div class="card muted">No reservations in the database yet.</div>':"")}`;
 }
 
 function alerts(){
   return `
   <div class="eyebrow">Security center</div><h1>Alerts.</h1>
   <p class="sub">This is where connected tracker alerts will appear.</p>
-  <div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div>
+  <div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Preview</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div>
   <div class="card section"><h3>Planned alert types</h3><p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p></div>`;
 }
 
@@ -593,38 +696,109 @@ function settings(){
     <div class="divider"></div><h3>Signed in as</h3><div class="muted">${currentSession?.user?.email || OWNER_EMAIL}</div>
     <div class="divider"></div><h3>System connections</h3>
     <p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p>
-    <span class="status warn">Not fully connected</span>
+    <span class="status warn">Some connections not linked</span>
   </div>
   <div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div>
-  <div class="actions"><button class="btn secondary" id="resetDemo">Reset demo data</button><button class="btn" id="logoutButton">Log out</button></div>`;
+  <div class="actions"><button class="btn secondary" id="resetDemo">Reset customer preview data</button><button class="btn" id="logoutButton">Log out</button></div>`;
 }
 
+/* CUSTOMER PREVIEW */
 function browse(){
   return `
   <div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1>
   <p class="sub">A cleaner way to get where you're going.</p>
-  ${cars.filter(c=>c.status==="Available").map(c=>`
+  ${seedCars.filter(c=>c.status==="Available").map(c=>`
     <div class="card section">
       <div class="vehicle"><div class="caricon">🚘</div><div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div></div>
       <div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div>
     </div>
-  `).join("") || '<div class="card muted">No vehicles currently listed.</div>'}
-  <div class="tiny section">Vehicle listings and prices are illustrative preview data.</div>`;
+  `).join("")}
+  <div class="tiny section">Vehicle listings and prices are illustrative preview data. Booking requests are not sent to the business yet.</div>`;
 }
 
 function myBookings(){
   return `
   <div class="eyebrow">Your account</div><h1>My trips.</h1>
-  ${bookings.length
-    ? bookings.map(b=>`
-      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted</span></div>`).join("")
-    : '<div class="card muted">Your booking requests will show here.</div>'}`;
+  ${customerBookings.length
+    ? customerBookings.map(b=>`
+      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Preview request</span></div>`).join("")
+    : '<div class="card muted">Your preview booking requests will show here.</div>'}`;
 }
 
 function profile(){
   return `
   <div class="eyebrow">Customer profile</div><h1>Your account.</h1>
   <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
+}
+
+/* ADD VEHICLE TO SUPABASE */
+async function addVehicle(){
+  if(!isAuthorizedOwner()){
+    alert("Owner authorization required.");
+    return;
+  }
+
+  const name = prompt("Vehicle name (example: 2022 Honda Accord Sport)");
+  if(!name || !name.trim()) return;
+
+  const rate = Number(prompt("Daily rate in dollars","75"));
+  if(!Number.isFinite(rate) || rate <= 0){
+    alert("Enter a valid daily rate.");
+    return;
+  }
+
+  const cleanName = name.trim();
+  const match = cleanName.match(/^(\d{4})\s+(\S+)\s+(.+)$/);
+
+  const vehicle = {
+    year:match?Number(match[1]):null,
+    make:match?match[2]:"Other",
+    model:match?match[3]:cleanName,
+    daily_rate:rate,
+    mileage:0,
+    status:"available"
+  };
+
+  const {data,error} = await supabaseClient
+    .from("vehicles")
+    .insert(vehicle)
+    .select()
+    .single();
+
+  if(error){
+    alert("Vehicle was not saved. Database error: " + error.message);
+    return;
+  }
+
+  cars.unshift(vehicleFromDatabase(data));
+  databaseLoaded = true;
+  databaseError = "";
+  render();
+  alert("Vehicle successfully saved to your database.");
+}
+
+/* CUSTOMER PREVIEW BOOKING */
+function createPreviewBooking(vehicleId){
+  const c = seedCars.find(x=>x.id===Number(vehicleId));
+  if(!c) return;
+
+  const customer = prompt("Your name");
+  if(!customer) return;
+
+  const phone = prompt("Phone number");
+  if(!phone) return;
+
+  const start = prompt("Pickup date (YYYY-MM-DD)");
+  if(!start) return;
+
+  const end = prompt("Return date (YYYY-MM-DD)");
+  if(!end) return;
+
+  customerBookings.push({name:c.name,customer,phone,start,end});
+  saveCustomerData();
+
+  alert("Preview request saved on this device. This is not a confirmed reservation.");
+  go("mybookings");
 }
 
 /* LOGOUT */
@@ -638,6 +812,9 @@ async function logoutOwner(){
 
   clearTimeout(loginTimer);
   currentSession = null;
+  bookings = [];
+  databaseLoaded = false;
+  databaseError = "";
   accessGranted = false;
   mode = "customer";
   page = "browse";
@@ -706,52 +883,18 @@ function render(){
   );
 
   const add = document.getElementById("addCar");
-
-  if(add){
-    add.onclick = () => {
-      let name = prompt("Vehicle name (example: 2022 Honda Accord Sport)");
-      if(!name) return;
-      let rate = Number(prompt("Daily rate in dollars","75"));
-      if(!Number.isFinite(rate) || rate <= 0){
-        alert("Enter a valid daily rate.");
-        return;
-      }
-      cars.push({
-        id:Date.now(),name,
-        plate:"DEMO-"+String(cars.length+1).padStart(3,"0"),
-        rate,status:"Available",miles:0,location:"Philadelphia, PA"
-      });
-      save();
-      render();
-    };
-  }
+  if(add) add.onclick = addVehicle;
 
   app.querySelectorAll("[data-book]").forEach(b =>
-    b.onclick = () => {
-      let c = cars.find(x=>x.id===Number(b.dataset.book));
-      if(!c) return;
-      let customer = prompt("Your name");
-      if(!customer) return;
-      let phone = prompt("Phone number");
-      if(!phone) return;
-      let start = prompt("Pickup date (YYYY-MM-DD)");
-      if(!start) return;
-      let end = prompt("Return date (YYYY-MM-DD)");
-      if(!end) return;
-      bookings.push({name:c.name,customer,phone,start,end});
-      save();
-      alert("Demo booking request saved on this device.");
-      go("mybookings");
-    }
+    b.onclick = () => createPreviewBooking(b.dataset.book)
   );
 
   const reset = document.getElementById("resetDemo");
   if(reset){
     reset.onclick = () => {
-      if(confirm("Reset all local demo vehicles and bookings?")){
-        cars = seedCars.map(c=>({...c}));
-        bookings = [];
-        save();
+      if(confirm("Reset customer preview booking data on this device?")){
+        customerBookings = [];
+        saveCustomerData();
         render();
       }
     };
@@ -766,13 +909,15 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentSession = session;
 
   if(event === "SIGNED_OUT"){
+    bookings = [];
+    databaseLoaded = false;
+    databaseError = "";
+    accessGranted = false;
     mode = "customer";
     page = "browse";
-    accessGranted = false;
   }
 
-  if(session && session.user &&
-     session.user.email &&
+  if(session && session.user?.email &&
      session.user.email.toLowerCase() !== OWNER_EMAIL){
     currentSession = null;
     mode = "customer";
@@ -811,9 +956,14 @@ async function initializeApp(){
   }
 
   render();
+
+  if(isAuthorizedOwner() && mode === "owner"){
+    await loadOwnerDatabase();
+  }
 }
 
 initializeApp();
+
 </script>
 </body>
 </html>
