@@ -131,6 +131,27 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-vehicle .status{font-size:9px}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
 
+/* COMMAND CENTER PRIORITY QUEUE */
+.cc-priority-panel{margin:14px 0;padding:17px;border:1px solid #3b3038;border-radius:14px;background:linear-gradient(145deg,#17171d,#0c0e13)}
+.cc-priority-sub{margin:5px 0 0;color:#9297a2;font-size:10px;line-height:1.5}
+.cc-priority-list{display:grid;gap:0}
+.cc-priority-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #2a2b33;min-width:0}
+.cc-priority-row:first-child{border-top:0}
+.cc-priority-mark{width:8px;height:8px;border-radius:50%;background:#e8b75a;box-shadow:0 0 10px #e8b75a55;flex:none}
+.cc-priority-mark.rank-0{background:#ff5368;box-shadow:0 0 10px #ff536855}
+.cc-priority-mark.rank-1{background:#f08b64;box-shadow:0 0 10px #f08b6455}
+.cc-priority-mark.rank-3{background:#9ba4b4;box-shadow:none}
+.cc-priority-copy{flex:1;min-width:0}
+.cc-priority-copy strong,.cc-priority-copy small{display:block;overflow-wrap:anywhere}
+.cc-priority-copy strong{font-size:11px;color:#f1edf0}
+.cc-priority-copy small{font-size:9px;color:#9297a2;margin-top:3px}
+.cc-priority-action{border:1px solid #58303a;background:#211117;color:#ffabb5;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:800;white-space:nowrap}
+.cc-priority-empty{padding:18px 4px;display:grid;gap:5px}
+.cc-priority-empty strong{font-size:12px;color:#a9e1bf}
+.cc-priority-empty small{font-size:10px;color:#9297a2}
+.cc-priority-shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:12px;border-top:1px solid #2a2b33}
+.cc-priority-shortcuts button{border:1px solid #343640;background:#101218;color:#c9cbd2;border-radius:7px;padding:8px 10px;font-size:9px}
+@media(max-width:420px){.cc-priority-panel{padding:13px}.cc-priority-row{gap:7px}.cc-priority-action{padding:7px 6px;font-size:8px}.cc-priority-copy strong{font-size:10px}}
 /* OWNER COMMAND CENTER — FINANCIAL INTELLIGENCE & AGENDA */
 .cc-intel-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.9fr);gap:13px;margin:14px 0}
 .cc-intel-card{min-width:0;padding:16px;border:1px solid #343039;border-radius:14px;background:linear-gradient(150deg,#15171d,#0d0f14)}
@@ -2070,6 +2091,19 @@ function ownerOverview(){
     .sort((a,b)=>new Date(a.pickupISO)-new Date(b.pickupISO))
     .slice(0,4);
   const upcomingMarkup=upcomingBookings.length?upcomingBookings.map(b=>`<div class="cc-agenda-row"><div class="cc-agenda-date"><strong>${new Date(b.pickupISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</strong><small>TO ${new Date(b.returnISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></div><div class="cc-agenda-main"><strong>${astroEscape(b.customer)}</strong><small>${astroEscape(b.name)}</small></div><span class="cc-agenda-status ${b.status}">${astroEscape(b.status)}</span></div>`).join(""):'<p class="muted">No upcoming active or pending reservations.</p>';
+  const nowDate=new Date();
+  const soonDate=new Date(nowDate.getTime()+30*86400000);
+  const priorityItems=[];
+  bookings.filter(b=>b.status==="pending").forEach(b=>priorityItems.push({rank:1,title:"Reservation request awaiting review",detail:(b.customer||"Client")+" · "+(b.name||"Vehicle"),target:"bookings",action:"Review"}));
+  bookings.filter(b=>["confirmed","active"].includes(String(b.status).toLowerCase())&&b.returnISO&&new Date(b.returnISO)<nowDate).forEach(b=>priorityItems.push({rank:0,title:"Rental return is overdue",detail:(b.customer||"Client")+" · "+(b.name||"Vehicle"),target:"bookings",action:"Open"}));
+  customerInquiries.filter(x=>x.status==="new").forEach(x=>priorityItems.push({rank:2,title:"New client message",detail:(x.customer_name||"Client")+" · "+String(x.subject||"General").replace(/_/g," "),target:"inbox",action:"Open"}));
+  rentalContracts.filter(x=>x.status==="draft").forEach(x=>priorityItems.push({rank:3,title:"Rental agreement needs signature",detail:(x.customer_name||"Client")+" · "+(x.contract_number||"Draft contract"),target:"contracts",action:"Review"}));
+  vehicleDocuments.filter(x=>x.expires_on&&x.expires_on<=soonDate.toISOString().slice(0,10)).forEach(x=>{const v=cars.find(c=>String(c.id)===String(x.vehicle_id));priorityItems.push({rank:x.expires_on<nowDate.toISOString().slice(0,10)?0:2,title:x.expires_on<nowDate.toISOString().slice(0,10)?"Vehicle document expired":"Vehicle document expiring soon",detail:(v?.name||"Fleet vehicle")+" · "+String(x.document_type||"Document").replace(/_/g," ")+" · "+x.expires_on,target:"maintenance",action:"Review"});});
+  maintenanceRecords.filter(x=>x.next_service_date&&x.next_service_date<=soonDate.toISOString().slice(0,10)).forEach(x=>{const v=cars.find(c=>String(c.id)===String(x.vehicle_id));priorityItems.push({rank:2,title:"Scheduled vehicle service due",detail:(v?.name||"Fleet vehicle")+" · due "+x.next_service_date,target:"maintenance",action:"Open"});});
+  vehicleInspections.filter(x=>String(x.condition||"")==="out_of_service"||String(x.damage_report||"").trim()).forEach(x=>{const v=cars.find(c=>String(c.id)===String(x.vehicle_id));priorityItems.push({rank:1,title:"Inspection requires follow-up",detail:(v?.name||"Fleet vehicle")+" · "+(x.damage_report?"Damage noted":"Out of service"),target:"maintenance",action:"Inspect"});});
+  priorityItems.sort((a,b)=>a.rank-b.rank);
+  const priorityMarkup=priorityItems.length?priorityItems.slice(0,8).map(item=>'<div class="cc-priority-row"><span class="cc-priority-mark rank-'+item.rank+'"></span><div class="cc-priority-copy"><strong>'+astroEscape(item.title)+'</strong><small>'+astroEscape(item.detail)+'</small></div><button type="button" class="cc-priority-action" data-go="'+item.target+'">'+item.action+' ↗</button></div>').join(""):'<div class="cc-priority-empty"><strong>Nothing urgent is queued.</strong><small>New requests, messages, expiring documents and vehicle follow-ups will appear here.</small></div>';
+
   return `
   <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and client relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-tree" aria-hidden="true"><svg viewBox="0 0 300 310" role="img" aria-label=""><defs><linearGradient id="treeGreen" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#477b58"/><stop offset=".55" stop-color="#1f563d"/><stop offset="1" stop-color="#123526"/></linearGradient><linearGradient id="treeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e7a7"/><stop offset="1" stop-color="#c99539"/></linearGradient></defs><path d="M150 10l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="url(#treeGold)" stroke="#fff0bd" stroke-width="2"/><path d="M150 37L85 118h37L64 177h49L45 240h210l-68-63h49l-58-59h37z" fill="url(#treeGreen)" stroke="#8bb08b" stroke-width="2"/><path d="M139 239h22v42h-22z" fill="#765036"/><path d="M91 118q58 34 118 0M72 177q78 43 156 0M54 239q96 49 192 0" fill="none" stroke="#d9c28a" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 102q49 27 100 1M83 163q67 34 134 0M65 224q85 40 170 0" fill="none" stroke="#f6d77a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#f8e6c2" stroke-width="1.5"><circle cx="121" cy="128" r="7" fill="#d94b50"/><circle cx="178" cy="142" r="7" fill="#e7bd58"/><circle cx="94" cy="184" r="7" fill="#e7bd58"/><circle cx="151" cy="190" r="8" fill="#d94b50"/><circle cx="207" cy="181" r="7" fill="#d94b50"/><circle cx="80" cy="226" r="7" fill="#d94b50"/><circle cx="126" cy="235" r="7" fill="#e7bd58"/><circle cx="184" cy="228" r="7" fill="#e7bd58"/><circle cx="222" cy="220" r="7" fill="#d94b50"/></g><g fill="#fff4d5"><circle cx="137" cy="92" r="3"/><circle cx="197" cy="166" r="3"/><circle cx="111" cy="211" r="3"/><circle cx="168" cy="211" r="3"/></g><path d="M43 280q20-15 42 0v20H43z" fill="#b83b45" stroke="#f2d7b0" stroke-width="2"/><path d="M43 286h42M63 280v20" stroke="#f2d7b0" stroke-width="3"/><path d="M214 278q20-15 42 0v22h-42z" fill="#1d6748" stroke="#f2d7b0" stroke-width="2"/><path d="M214 285h42M235 278v22" stroke="#f2d7b0" stroke-width="3"/></svg><span>SEASON'S GREETINGS • MANUEL RENTALS</span></div></section>
   <section class="manuel-ai" aria-label="Astro operations assistant">
@@ -2139,6 +2173,11 @@ function ownerOverview(){
       <div class="cc-panel-head"><div><span class="eyebrow">UP NEXT</span><h2>Pickup & return schedule</h2></div><button class="btn ghost" data-go="bookings">View all ↗</button></div>
       <div class="cc-agenda">${upcomingMarkup}</div>
     </article>
+  </section>
+  <section class="cc-priority-panel">
+    <div class="cc-panel-head"><div><span class="eyebrow">OPERATIONS CONTROL</span><h2>Priority queue</h2><p class="cc-priority-sub">Live tasks generated from your reservations, client inbox, contracts and vehicle records.</p></div><span class="cc-tag">${priorityItems.length} OPEN ITEMS</span></div>
+    <div class="cc-priority-list">${priorityMarkup}</div>
+    <div class="cc-priority-shortcuts"><button type="button" data-go="bookings">Reservations</button><button type="button" data-go="inbox">Client inbox</button><button type="button" data-go="maintenance">Vehicle health</button><button type="button" data-go="contracts">Contracts</button></div>
   </section>
   <div class="cc-grid">
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">CUSTOMER PIPELINE</span><h2>Reservation desk</h2></div><button class="btn ghost" data-go="bookings">Open bookings ↗</button></div><div class="cc-booking-stats"><div><strong>${pending}</strong><small>Awaiting review</small></div><div><strong>${confirmed}</strong><small>Confirmed</small></div><div><strong>${declined}</strong><small>Declined</small></div></div><div class="cc-feature"><span>↔</span><div><strong>Customer offers & quote negotiation</strong><p>Review counteroffers, send a revised price, and confirm only after both sides agree.</p><em>NEGOTIATION WORKSPACE · NEXT BUILD</em></div></div></section>
