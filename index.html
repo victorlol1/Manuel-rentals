@@ -127,6 +127,27 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-vehicle .status{font-size:9px}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
 
+/* OWNER COMMAND CENTER — FINANCIAL INTELLIGENCE & AGENDA */
+.cc-intel-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.9fr);gap:13px;margin:14px 0}
+.cc-intel-card{min-width:0;padding:16px;border:1px solid #343039;border-radius:14px;background:linear-gradient(150deg,#15171d,#0d0f14)}
+.cc-money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cc-money-grid>div{padding:12px;border:1px solid #2e3038;border-radius:10px;background:#0b0d12;min-width:0}
+.cc-money-grid small{display:block;color:#969ba6;font-size:10px;line-height:1.4;min-height:28px}
+.cc-money-grid strong{display:block;margin-top:6px;font-size:clamp(19px,3vw,25px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.cc-money-grid em{font-size:11px;color:#969ba6;font-style:normal}
+.cc-agenda{display:grid;gap:2px}
+.cc-agenda-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #292b33;min-width:0}
+.cc-agenda-date{width:58px;flex:none}
+.cc-agenda-date strong,.cc-agenda-date small,.cc-agenda-main strong,.cc-agenda-main small{display:block}
+.cc-agenda-date strong{font-size:14px}
+.cc-agenda-date small,.cc-agenda-main small{font-size:9px;color:#9297a2;margin-top:3px}
+.cc-agenda-main{flex:1;min-width:0}
+.cc-agenda-main strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-agenda-status{font-size:9px;text-transform:uppercase;letter-spacing:.07em;padding:5px 7px;border:1px solid #51412a;border-radius:6px;color:#e8bd70;flex:none}
+.cc-agenda-status.confirmed,.cc-agenda-status.active{border-color:#24513c;color:#76d5a6}
+@media(max-width:760px){.cc-intel-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.cc-money-grid{gap:7px}.cc-money-grid>div{padding:10px}.cc-agenda-status{font-size:8px;padding:4px 5px}}
+
 /* RED HACKER-STYLE OWNER LOGIN */
 .login-wrap{max-width:470px;margin:48px auto 35px;position:relative;isolation:isolate}
 .login-wrap:before{content:"";position:absolute;inset:-35px -25px;background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);z-index:-1;pointer-events:none}
@@ -1057,6 +1078,7 @@ function bookingFromDatabase(b){
     rentalDays,
     dailyRate,
     estimatedValue:validDates && dailyRate > 0 ? rentalDays*dailyRate : null,
+    totalPrice:Number(b.total_price||0),
     status:b.status || "pending",
     createdAt:b.created_at || null
   };
@@ -1582,6 +1604,15 @@ function ownerOverview(){
   const pending=bookings.filter(b=>b.status==="pending").length;
   const confirmed=bookings.filter(b=>b.status==="confirmed").length;
   const declined=bookings.filter(b=>b.status==="declined").length;
+  const confirmedValue=bookings.filter(b=>["confirmed","active"].includes(b.status)).reduce((sum,b)=>sum+Number(b.totalPrice||0),0);
+  const pendingValue=bookings.filter(b=>b.status==="pending").reduce((sum,b)=>sum+Number(b.totalPrice||0),0);
+  const dailyRateCapacity=cars.filter(c=>c.status==="Available").reduce((sum,c)=>sum+Number(c.rate||0),0);
+  const utilization=cars.length?Math.round((active/cars.length)*100):0;
+  const upcomingBookings=bookings
+    .filter(b=>["pending","confirmed","active"].includes(b.status)&&b.pickupISO&&b.returnISO&&new Date(b.returnISO)>=new Date())
+    .sort((a,b)=>new Date(a.pickupISO)-new Date(b.pickupISO))
+    .slice(0,4);
+  const upcomingMarkup=upcomingBookings.length?upcomingBookings.map(b=>`<div class="cc-agenda-row"><div class="cc-agenda-date"><strong>${new Date(b.pickupISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</strong><small>TO ${new Date(b.returnISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</small></div><div class="cc-agenda-main"><strong>${astroEscape(b.customer)}</strong><small>${astroEscape(b.name)}</small></div><span class="cc-agenda-status ${b.status}">${astroEscape(b.status)}</span></div>`).join(""):'<p class="muted">No upcoming active or pending reservations.</p>';
   return `
   <section class="cc-welcome"><div><div class="eyebrow">MANUEL RENTALS / OWNER OPERATIONS</div><h1>Command Center<span>.</span></h1><p>One workspace for your fleet, reservations, pricing and customer relationships.</p><div class="cc-actions"><button class="btn" data-go="bookings">Review reservations <b>${pending}</b></button><button class="btn secondary" data-go="fleet">Manage fleet</button></div></div><div class="cc-live"><i></i><span>OWNER SYSTEM</span><strong>${databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE"}</strong></div><div class="cc-holiday-tree" aria-hidden="true"><svg viewBox="0 0 300 310" role="img" aria-label=""><defs><linearGradient id="treeGreen" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#477b58"/><stop offset=".55" stop-color="#1f563d"/><stop offset="1" stop-color="#123526"/></linearGradient><linearGradient id="treeGold" x1="0" x2="1"><stop offset="0" stop-color="#f8e7a7"/><stop offset="1" stop-color="#c99539"/></linearGradient></defs><path d="M150 10l9 18 20 3-15 14 4 20-18-10-18 10 4-20-15-14 20-3z" fill="url(#treeGold)" stroke="#fff0bd" stroke-width="2"/><path d="M150 37L85 118h37L64 177h49L45 240h210l-68-63h49l-58-59h37z" fill="url(#treeGreen)" stroke="#8bb08b" stroke-width="2"/><path d="M139 239h22v42h-22z" fill="#765036"/><path d="M91 118q58 34 118 0M72 177q78 43 156 0M54 239q96 49 192 0" fill="none" stroke="#d9c28a" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="M100 102q49 27 100 1M83 163q67 34 134 0M65 224q85 40 170 0" fill="none" stroke="#f6d77a" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/><g stroke="#f8e6c2" stroke-width="1.5"><circle cx="121" cy="128" r="7" fill="#d94b50"/><circle cx="178" cy="142" r="7" fill="#e7bd58"/><circle cx="94" cy="184" r="7" fill="#e7bd58"/><circle cx="151" cy="190" r="8" fill="#d94b50"/><circle cx="207" cy="181" r="7" fill="#d94b50"/><circle cx="80" cy="226" r="7" fill="#d94b50"/><circle cx="126" cy="235" r="7" fill="#e7bd58"/><circle cx="184" cy="228" r="7" fill="#e7bd58"/><circle cx="222" cy="220" r="7" fill="#d94b50"/></g><g fill="#fff4d5"><circle cx="137" cy="92" r="3"/><circle cx="197" cy="166" r="3"/><circle cx="111" cy="211" r="3"/><circle cx="168" cy="211" r="3"/></g><path d="M43 280q20-15 42 0v20H43z" fill="#b83b45" stroke="#f2d7b0" stroke-width="2"/><path d="M43 286h42M63 280v20" stroke="#f2d7b0" stroke-width="3"/><path d="M214 278q20-15 42 0v22h-42z" fill="#1d6748" stroke="#f2d7b0" stroke-width="2"/><path d="M214 285h42M235 278v22" stroke="#f2d7b0" stroke-width="3"/></svg><span>SEASON'S GREETINGS • MANUEL RENTALS</span></div></section>
   <section class="manuel-ai" aria-label="Astro operations assistant">
@@ -1623,6 +1654,22 @@ function ownerOverview(){
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
   <div class="cc-heading"><div><span class="eyebrow">LIVE SNAPSHOT</span><h2>Business at a glance</h2></div><span class="cc-tag">LIVE DATABASE DATA</span></div>
   <section class="cc-kpis"><article class="cc-kpi primary"><span>Total vehicles</span><strong>${String(cars.length).padStart(2,"0")}</strong><small>Registered fleet</small></article><article class="cc-kpi"><span>Available</span><strong>${String(available).padStart(2,"0")}</strong><small>Ready to rent</small></article><article class="cc-kpi"><span>On rent</span><strong>${String(active).padStart(2,"0")}</strong><small>Currently rented</small></article><article class="cc-kpi"><span>Needs attention</span><strong>${String(pending+service).padStart(2,"0")}</strong><small>${pending} requests · ${service} in service</small></article></section>
+  <section class="cc-intel-grid">
+    <article class="cc-intel-card cc-finance-card">
+      <div class="cc-panel-head"><div><span class="eyebrow">FINANCIAL INTELLIGENCE</span><h2>Money & capacity</h2></div><span class="cc-tag">LIVE DATABASE</span></div>
+      <div class="cc-money-grid">
+        <div><small>Confirmed booking value</small><strong>${money(confirmedValue)}</strong></div>
+        <div><small>Pending quote value</small><strong>${money(pendingValue)}</strong></div>
+        <div><small>Available fleet daily-rate capacity</small><strong>${money(dailyRateCapacity)}<em>/day</em></strong></div>
+        <div><small>Fleet utilization</small><strong>${utilization}%</strong></div>
+      </div>
+      <p class="cc-footnote">Booking values are based on reservation totals, not verified payments. Collected revenue and expenses will appear when payment and expense tracking are connected.</p>
+    </article>
+    <article class="cc-intel-card">
+      <div class="cc-panel-head"><div><span class="eyebrow">UP NEXT</span><h2>Pickup & return schedule</h2></div><button class="btn ghost" data-go="bookings">View all ↗</button></div>
+      <div class="cc-agenda">${upcomingMarkup}</div>
+    </article>
+  </section>
   <div class="cc-grid">
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">CUSTOMER PIPELINE</span><h2>Reservation desk</h2></div><button class="btn ghost" data-go="bookings">Open bookings ↗</button></div><div class="cc-booking-stats"><div><strong>${pending}</strong><small>Awaiting review</small></div><div><strong>${confirmed}</strong><small>Confirmed</small></div><div><strong>${declined}</strong><small>Declined</small></div></div><div class="cc-feature"><span>↔</span><div><strong>Customer offers & quote negotiation</strong><p>Review counteroffers, send a revised price, and confirm only after both sides agree.</p><em>NEGOTIATION WORKSPACE · NEXT BUILD</em></div></div></section>
     <section class="cc-panel"><div class="cc-panel-head"><div><span class="eyebrow">FLEET OPERATIONS</span><h2>Vehicle status</h2></div><button class="btn ghost" data-go="fleet">Manage ↗</button></div>${cars.slice(0,5).map(c=>`<div class="cc-vehicle"><span class="cc-car">▰</span><div><strong>${c.name}</strong><small>${c.plate} · ${Number(c.miles||0).toLocaleString()} mi</small></div><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>`).join("")||'<p class="muted">No vehicles registered yet.</p>'}</section>
