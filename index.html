@@ -213,6 +213,115 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 @media(max-width:760px){.cc-welcome{align-items:flex-start;flex-direction:column;padding:20px}.cc-live{width:100%}.cc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-grid{grid-template-columns:1fr}.cc-heading{align-items:flex-start;flex-direction:column;gap:8px}}
 @media(max-width:380px){.cc-kpi{padding:12px}.cc-kpi strong{font-size:26px}.cc-rate-grid{gap:5px}.cc-rate-grid>div{padding:9px 7px}.cc-rate-grid strong{font-size:10px}}
 
+
+/* =========================================
+   MANUEL RENTALS — EDITORIAL LUXURY OWNER UI
+   ========================================= */
+body.owner-mode{
+  --bg:#f3f0e9;--panel:#fffdf8;--panel2:#e9e5dc;--line:#d9d3c7;
+  --text:#20251f;--muted:#77796f;--red:#234b3b;--red2:#173629;
+  background:#f3f0e9!important;color:#20251f!important;
+  background-image:radial-gradient(ellipse at 88% 0%,#dce5d9 0,transparent 36%)!important;
+}
+body.owner-mode .shell{max-width:1480px;padding:24px 22px 110px}
+body.owner-mode .top{border-bottom:1px solid #d8d1c4;padding:12px 0 20px}
+body.owner-mode .brand{color:#20251f;letter-spacing:.19em;font-size:13px}
+body.owner-mode .brand span{color:#315d48;text-shadow:none}
+body.owner-mode .pill{background:#e8eee7;border:1px solid #cbd8cc;color:#315d48}
+body.owner-mode .nav{background:#fffdf8f2;border:1px solid #d9d3c7;border-radius:16px;box-shadow:0 12px 35px #2733290b}
+body.owner-mode .nav button{color:#77796f}
+body.owner-mode .nav button.active{color:#234b3b}
+body.owner-mode .nav button.active b{text-shadow:none}
+body.owner-mode .cc-welcome{
+  position:relative;overflow:hidden;min-height:245px;padding:34px;
+  border:1px solid #d8d2c6;border-radius:5px;
+  background:linear-gradient(105deg,#fffdf8 0%,#f4f0e7 58%,#e6ebe2 100%);
+  box-shadow:0 18px 48px #2636290a;
+}
+body.owner-mode .cc-welcome:after{
+  content:"MR";position:absolute;right:8%;top:50%;transform:translateY(-50%);
+  font-family:Georgia,serif;font-size:clamp(130px,23vw,270px);line-height:1;
+  letter-spacing:-.12em;color:#315d48;opacity:.055;pointer-events:none;
+}
+body.owner-mode .cc-welcome>div{position:relative;z-index:1}
+body.owner-mode .eyebrow{color:#56745d;letter-spacing:.2em;font-size:9px}
+body.owner-mode .cc-welcome h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(38px,6vw,68px);letter-spacing:-.055em;color:#20251f}
+body.owner-mode .cc-welcome h1 span{color:#315d48}
+body.owner-mode .cc-welcome p{color:#6e7168;font-size:14px;max-width:510px}
+body.owner-mode .cc-live{background:#234b3b;color:#fffdf8;border:0;border-radius:3px;min-width:190px;box-shadow:0 12px 26px #234b3b20}
+body.owner-mode .cc-live span{color:#c5d5c8}
+body.owner-mode .cc-live strong{color:#fff}
+body.owner-mode .cc-live i{background:#a9d2b2;box-shadow:0 0 0 4px #ffffff20}
+body.owner-mode .btn{background:#234b3b;color:#fff;border:1px solid #234b3b;border-radius:3px;box-shadow:none}
+body.owner-mode .btn:hover{background:#173629}
+body.owner-mode .btn.secondary{background:#e8eee7;border:1px solid #cbd8cc;color:#234b3b}
+body.owner-mode .btn.ghost{background:transparent;border:1px solid #c9cfc5;color:#315d48}
+body.owner-mode .cc-kpi,body.owner-mode .cc-panel{
+  background:#fffdf8;border:1px solid #ded8cd;border-radius:4px;
+  box-shadow:0 10px 28px #26362908;
+}
+body.owner-mode .cc-kpi.primary{background:#234b3b;border-color:#234b3b}
+body.owner-mode .cc-kpi.primary span,body.owner-mode .cc-kpi.primary small{color:#c8d8cb}
+body.owner-mode .cc-kpi.primary strong{color:#fff}
+body.owner-mode .cc-kpi span,body.owner-mode .cc-kpi small{color:#77796f}
+body.owner-mode .cc-kpi strong{color:#20251f;font-family:Georgia,"Times New Roman",serif;font-weight:500}
+body.owner-mode .cc-heading h2,body.owner-mode .cc-panel-head h2{color:#20251f;font-family:Georgia,"Times New Roman",serif;font-weight:500}
+body.owner-mode .cc-tag{background:#edf1e9;border:1px solid #d1dccf;color:#41634d;border-radius:2px}
+body.owner-mode .cc-booking-stats>div{background:#f5f2eb;border:1px solid #e2ddd2;border-radius:3px}
+body.owner-mode .cc-booking-stats strong{color:#234b3b;font-family:Georgia,"Times New Roman",serif;font-weight:500}
+body.owner-mode .cc-booking-stats small{color:#77796f}
+body.owner-mode .cc-feature{background:#edf1e9;border:1px solid #d6dfd3;border-radius:3px}
+body.owner-mode .cc-feature>span{background:#234b3b;color:#fff;border-radius:3px}
+body.owner-mode .cc-feature p{color:#6e7168}
+body.owner-mode .cc-feature em{color:#56745d}
+body.owner-mode .cc-vehicle{border-color:#e5dfd5}
+body.owner-mode .cc-car{background:#e8eee7;color:#315d48;border-radius:3px}
+body.owner-mode .cc-vehicle strong{color:#20251f}
+body.owner-mode .cc-vehicle small{color:#77796f}
+body.owner-mode .status{background:#e5eee4;color:#315d48}
+body.owner-mode .status.warn{background:#f5eddc;color:#96703a}
+body.owner-mode .status.off{background:#f3e5e2;color:#a34e45}
+body.owner-mode .cc-pricing{background:#f8f5ed}
+body.owner-mode .cc-rate-grid>div{background:#fffdf8;border:1px solid #e2ddd2;border-radius:3px}
+body.owner-mode .cc-rate-grid b{color:#56745d}
+body.owner-mode .cc-rate-grid strong{color:#20251f}
+body.owner-mode .cc-rate-grid small,body.owner-mode .cc-footnote{color:#77796f}
+body.owner-mode .cc-service{border-color:#e5dfd5;color:#4e554d}
+body.owner-mode .cc-service b{color:#96703a}
+body.owner-mode .cc-service b.on{color:#315d48}
+body.owner-mode .cc-bottom{border-color:#d8d1c4;color:#858579}
+body.owner-mode .card,body.owner-mode .command-panel,body.owner-mode .command-stat{
+  background:#fffdf8;border:1px solid #ded8cd;border-radius:4px;color:#20251f;box-shadow:0 10px 28px #26362908;
+}
+body.owner-mode h1,body.owner-mode h2,body.owner-mode h3{color:#20251f}
+body.owner-mode .sub,body.owner-mode .muted,body.owner-mode .label{color:#77796f}
+body.owner-mode .field input,body.owner-mode .field select{
+  background:#fff;border:1px solid #d9d3c7;color:#20251f;border-radius:3px;
+}
+body.owner-mode .notice{background:#f5eddc;border:1px solid #e6d6b6;color:#765b2c;border-radius:3px}
+body.owner-mode .login-card{background:#fffdf8;border:1px solid #d8d2c6;border-radius:5px;box-shadow:0 24px 65px #26362918}
+body.owner-mode .login-card:before,body.owner-mode .login-card:after{display:none}
+body.owner-mode .login-card h1{color:#20251f;text-shadow:none}
+body.owner-mode .login-card .sub{color:#77796f}
+body.owner-mode .login-brand{color:#20251f}
+body.owner-mode .login-brand span{color:#315d48}
+body.owner-mode .login-eyebrow{color:#56745d}
+body.owner-mode .login-card .field label{color:#56745d}
+body.owner-mode .login-card .field input{background:#fff;border:1px solid #d9d3c7;color:#20251f}
+body.owner-mode .login-card .btn{background:#234b3b;border:1px solid #234b3b;box-shadow:none}
+body.owner-mode .security-status{background:#edf1e9;border-color:#d1dccf;color:#315d48}
+body.owner-mode .security-status i{background:#315d48;box-shadow:none}
+body.owner-mode .login-foot{color:#858579}
+body.owner-mode .login-foot strong{color:#315d48}
+@media(max-width:760px){
+  body.owner-mode .shell{padding:14px 13px 105px}
+  body.owner-mode .cc-welcome{padding:23px 19px;min-height:0}
+  body.owner-mode .cc-live{min-width:0}
+  body.owner-mode .cc-welcome:after{right:2%;top:22%;font-size:130px}
+  body.owner-mode .cc-kpi{padding:14px}
+  body.owner-mode .nav{border-radius:12px}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
