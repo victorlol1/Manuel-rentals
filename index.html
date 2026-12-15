@@ -1731,6 +1731,15 @@ function settings(){
     <p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p>
     <span class="status warn">Some connections not linked</span>
   </div>
+  <div class="card section">
+    <div class="eyebrow">Astro / background delivery</div><h2>Reach me outside the command center.</h2>
+    <p class="muted">Background delivery is being configured. Your notification preferences will live here.</p>
+    <div class="row"><div><b>Web push</b><div class="tiny muted">Phone and desktop notifications, even when the site is closed.</div></div><span class="status warn">Service worker added · delivery setup pending</span></div>
+    <div class="divider"></div>
+    <div class="row"><div><b>SMS alerts</b><div class="tiny muted">Critical return and reservation alerts by text.</div></div><span class="status warn">Messaging provider setup pending</span></div>
+    <div class="divider"></div>
+    <div class="tiny muted">Push on iPhone requires adding the website to your Home Screen and allowing notifications. SMS will only be sent to a number you verify and explicitly opt in.</div>
+  </div>
   <div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div>
   <div class="actions"><button class="btn secondary" id="resetDemo">Reset customer preview data</button><button class="btn" id="logoutButton">Log out</button></div>`;
 }
@@ -2126,7 +2135,19 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   }
 });
 
+async function registerAstroServiceWorker(){
+  if(!("serviceWorker" in navigator) || location.protocol!=="https:") return false;
+  try{
+    await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+    return true;
+  }catch(error){
+    console.warn("Astro push worker registration failed:",error);
+    return false;
+  }
+}
+
 async function initializeApp(){
+  registerAstroServiceWorker();
   const {data,error} = await supabaseClient.auth.getSession();
 
   if(error){
