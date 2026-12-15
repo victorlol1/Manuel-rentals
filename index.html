@@ -1744,6 +1744,21 @@ async function askAstro(question){
     const next30Days = new Date(now.getTime()+30*86400000);
     const activeReservations = bookings.filter(b=>b.status!=="declined");
     const estimateTotal = list => list.reduce((sum,b)=>sum+(Number.isFinite(b.estimatedValue)?b.estimatedValue:0),0);
+    const [maintenanceResult,inspectionResult,documentResult,securityResult,auditResult]=await Promise.all([
+      supabaseClient.from("maintenance_records").select("service_type,description,service_date,cost,next_service_date,next_service_mileage").order("service_date",{ascending:false}).limit(30),
+      supabaseClient.from("vehicle_inspections").select("inspection_type,condition,damage_report,inspection_date").order("inspection_date",{ascending:false}).limit(20),
+      supabaseClient.from("vehicle_documents").select("document_type,expires_on").order("expires_on",{ascending:true}).limit(30),
+      supabaseClient.from("security_admin_events").select("event_type,summary,created_at").order("created_at",{ascending:false}).limit(12),
+      supabaseClient.from("owner_audit_events").select("action,entity_type,summary,created_at").order("created_at",{ascending:false}).limit(12)
+    ]);
+    const safeRows=(result,mapper)=>result.error?[]:(result.data||[]).map(mapper);
+    const maintenanceRows=safeRows(maintenanceResult,r=>({serviceType:r.service_type,description:r.description,serviceDate:r.service_date,cost:Number(r.cost||0),nextServiceDate:r.next_service_date,nextServiceMileage:r.next_service_mileage}));
+    const inspectionRows=safeRows(inspectionResult,r=>({type:r.inspection_type,condition:r.condition,damageReported:!!String(r.damage_report||"").trim(),inspectionDate:r.inspection_date}));
+    const documentRows=safeRows(documentResult,r=>({type:r.document_type,expiresOn:r.expires_on}));
+    const securityRows=safeRows(securityResult,r=>({type:r.event_type,summary:r.summary,createdAt:r.created_at}));
+    const auditRows=safeRows(auditResult,r=>({action:r.action,entityType:r.entity_type,summary:r.summary,createdAt:r.created_at}));
+    const todayKey=now.toISOString().slice(0,10);
+    const dueDocuments=documentRows.filter(d=>d.expiresOn&&d.expiresOn<=new Date(now.getTime()+30*86400000).toISOString().slice(0,10));
     const snapshot={
       generatedAt:now.toISOString(),
       currency:"USD",
@@ -1789,14 +1804,42 @@ async function askAstro(question){
         refundsRecordedUSD:reservationPayments.filter(p=>p.payment_status==="received"&&p.payment_kind==="refund").reduce((n,p)=>n+Number(p.amount||0),0),
         recordedExpensesUSD:expenses.reduce((n,e)=>n+Number(e.amount||0),0),
         paymentEntries:reservationPayments.length,
-        expenseEntries:expenses.length
+        expenseEntries:expenses.length,
+        monthToDateExpensesUSD:expenses.filter(e=>String(e.expense_date||"").slice(0,7)===todayKey.slice(0,7)).reduce((n,e)=>n+Number(e.amount||0),0)
+      },
+      maintenance:{
+        records:maintenanceRows,
+        upcomingServiceCount:maintenanceRows.filter(r=>r.nextServiceDate&&r.nextServiceDate<=new Date(now.getTime()+30*86400000).toISOString().slice(0,10)).length,
+        recordedServiceCostUSD:maintenanceRows.reduce((n,r)=>n+r.cost,0)
+      },
+      inspections:{
+        recent:inspectionRows,
+        damageReports:inspectionRows.filter(r=>r.damageReported).length,
+        latestCondition:inspectionRows[0]?.condition||null
+      },
+      compliance:{
+        documents:documentRows,
+        expiringWithin30Days:dueDocuments.length
+      },
+      security:{
+        recentEvents:securityRows,
+        recentOwnerActions:auditRows
       },
       savedOwnerNotes:astroGetMemory().slice(0,20).map(note=>note.text),
       operationalAlerts:astroGetOperationalAlerts().map(({level,title,detail})=>({level,title,detail})),
+      dataQuality:{
+        maintenanceAvailable:!maintenanceResult.error,
+        inspectionsAvailable:!inspectionResult.error,
+        complianceAvailable:!documentResult.error,
+        securityEventsAvailable:!securityResult.error,
+        auditEventsAvailable:!auditResult.error
+      },
       limitations:[
-        "No payment ledger or verified payment transactions are connected.",
-        "Estimated booking values are daily rate multiplied by calendar rental days; they are not actual revenue or collected payments.",
-        "Customer names, phone numbers, email addresses, and license details are intentionally excluded."
+        "Payment totals are owner-entered ledger records, not bank-verified transactions.",
+        "Estimated booking values are not actual revenue or collected payments.",
+        "Recorded expenses are owner-entered and may be incomplete.",
+        "Customer names, phone numbers, email addresses, and license details are intentionally excluded.",
+        "Security and audit feeds include only records available under the current owner's database permissions."
       ]
     };
     const history=astroMessages.slice(-9,-1).map(m=>({
