@@ -1120,5 +1120,366 @@ async function initializeApp(){
 initializeApp();
 
 </script>
+
+/* =========================================
+   MANUEL RENTALS — VEHICLE EDIT INTEGRATION
+   ========================================= */
+
+let editingVehicleId = null;
+
+/* Preserve original vehicle fields from Supabase */
+function vehicleFromDatabase(v){
+  const statusMap = {
+    available:"Available",
+    rented:"Rented",
+    maintenance:"Maintenance",
+    inactive:"Inactive"
+  };
+
+  return {
+    id:v.id,
+    make:v.make || "",
+    model:v.model || "",
+    year:v.year || "",
+    name:[v.year,v.make,v.model].filter(Boolean).join(" ") || v.model || v.make || "Vehicle",
+    plate:v.license_plate || "—",
+    color:v.color || "",
+    rate:Number(v.daily_rate || 0),
+    status:statusMap[v.status] || "Inactive",
+    miles:Number(v.mileage || 0),
+    location:"Philadelphia, PA"
+  };
+}
+
+/* Vehicle card with owner edit control */
+function carCard(c){
+  return `
+  <div class="card section">
+    <div class="vehicle">
+      <div class="caricon">🚘</div>
+      <div style="flex:1;min-width:0">
+        <div class="row">
+          <h3>${c.name}</h3>
+          <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
+        </div>
+        <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
+        ${c.color?`<div class="muted">Color: ${c.color}</div>`:""}
+        <div class="muted">${c.location} · ${money(c.rate)}/day</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" type="button" data-edit="${c.id}">
+        Edit vehicle
+      </button>
+    </div>
+  </div>`;
+}
+
+/* Form mode labels */
+function setVehicleFormMode(editing){
+  const form = document.getElementById("vehicleForm");
+  if(!form) return;
+
+  const eyebrow = form.querySelector(".eyebrow");
+  const heading = form.querySelector("h2");
+  const saveButton = document.getElementById("saveVehicleButton");
+
+  if(eyebrow){
+    eyebrow.textContent = editing
+      ? "Asset modification"
+      : "New asset registration";
+  }
+
+  if(heading){
+    heading.textContent = editing
+      ? "Edit vehicle details"
+      : "Vehicle details";
+  }
+
+  if(saveButton){
+    saveButton.textContent = editing
+      ? "Save Changes"
+      : "Save vehicle";
+  }
+}
+
+/* Populate the form with an existing vehicle */
+function fillVehicleForm(vehicle){
+  const values = {
+    vehicleMake:vehicle.make,
+    vehicleModel:vehicle.model,
+    vehicleYear:vehicle.year,
+    vehicleColor:vehicle.color,
+    vehiclePlate:vehicle.plate === "—" ? "" : vehicle.plate,
+    vehicleRate:vehicle.rate,
+    vehicleMileage:vehicle.miles,
+    vehicleStatus:{
+      Available:"available",
+      Rented:"rented",
+      Maintenance:"maintenance",
+      Inactive:"inactive"
+    }[vehicle.status] || "inactive"
+  };
+
+  Object.entries(values).forEach(([id,value])=>{
+    const field = document.getElementById(id);
+    if(field) field.value = value ?? "";
+  });
+}
+
+/* Open an existing vehicle for editing */
+function openVehicleEditor(id){
+  if(!isAuthorizedOwner()){
+    alert("Owner authorization required.");
+    return;
+  }
+
+  if(vehicleSaving) return;
+
+  const vehicle = cars.find(c=>String(c.id)===String(id));
+
+  if(!vehicle){
+    vehicleMessage = "Vehicle could not be found.";
+    render();
+    return;
+  }
+
+  editingVehicleId = vehicle.id;
+  vehicleMessage = "";
+
+  const form = document.getElementById("vehicleForm");
+  if(!form) return;
+
+  form.reset();
+  fillVehicleForm(vehicle);
+  setVehicleFormMode(true);
+  form.classList.remove("hidden");
+
+  form.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+  document.getElementById("vehicleMake")?.focus();
+}
+
+/* Capture Add, Edit and Cancel actions */
+app.addEventListener("click",function(event){
+  const editButton = event.target.closest("[data-edit]");
+
+  if(editButton){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openVehicleEditor(editButton.dataset.edit);
+    return;
+  }
+
+  const addButton = event.target.closest("#addCar");
+
+  if(addButton){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if(!isAuthorizedOwner() || vehicleSaving) return;
+
+    editingVehicleId = null;
+    vehicleMessage = "";
+
+    const form = document.getElementById("vehicleForm");
+    if(!form) return;
+
+    form.reset();
+    setVehicleFormMode(false);
+    form.classList.remove("hidden");
+
+    document.getElementById("vehicleMake")?.focus();
+    return;
+  }
+
+  const cancelButton = event.target.closest("#cancelVehicle");
+
+  if(cancelButton){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    editingVehicleId = null;
+    vehicleMessage = "";
+
+    const form = document.getElementById("vehicleForm");
+    if(form){
+      form.reset();
+      form.classList.add("hidden");
+    }
+
+    setVehicleFormMode(false);
+  }
+},true);
+
+/* ADD OR UPDATE VEHICLE IN SUPABASE */
+async function addVehicle(event){
+  event.preventDefault();
+
+  if(vehicleSaving) return;
+
+  if(!isAuthorizedOwner()){
+    vehicleMessage = "Owner authorization required.";
+    render();
+    return;
+  }
+
+  const form = document.getElementById("vehicleForm");
+  if(!form) return;
+
+  const formData = new FormData(form);
+
+  const make = String(formData.get("make") || "").trim();
+  const model = String(formData.get("model") || "").trim();
+  const yearValue = String(formData.get("year") || "").trim();
+  const color = String(formData.get("color") || "").trim();
+  const plate = String(formData.get("license_plate") || "").trim().toUpperCase();
+  const rate = Number(formData.get("daily_rate"));
+  const mileageValue = String(formData.get("mileage") || "0").trim();
+  const mileage = Number(mileageValue);
+  const status = String(formData.get("status") || "available");
+
+  if(!make || !model){
+    vehicleMessage = "Enter both the vehicle make and model.";
+    return;
+  }
+
+  if(!Number.isFinite(rate) || rate <= 0){
+    vehicleMessage = "Enter a valid daily rental rate.";
+    return;
+  }
+
+  if(!Number.isFinite(mileage) || mileage < 0 || !Number.isInteger(mileage)){
+    vehicleMessage = "Mileage must be a valid whole number.";
+    return;
+  }
+
+  let year = null;
+
+  if(yearValue){
+    year = Number(yearValue);
+
+    if(!Number.isInteger(year) || year < 1886 || year > 2100){
+      vehicleMessage = "Enter a valid vehicle year.";
+      return;
+    }
+  }
+
+  const allowedStatuses = [
+    "available",
+    "rented",
+    "maintenance",
+    "inactive"
+  ];
+
+  if(!allowedStatuses.includes(status)){
+    vehicleMessage = "Choose a valid vehicle status.";
+    return;
+  }
+
+  const vehicle = {
+    make,
+    model,
+    year,
+    color:color || null,
+    license_plate:plate || null,
+    daily_rate:rate,
+    mileage,
+    status
+  };
+
+  const wasEditing = editingVehicleId !== null;
+  const originalId = editingVehicleId;
+
+  vehicleSaving = true;
+  vehicleMessage = "";
+
+  const saveButton = document.getElementById("saveVehicleButton");
+  if(saveButton){
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+  }
+
+  let result;
+
+  if(wasEditing){
+    /* UPDATE EXISTING VEHICLE — NO DUPLICATE INSERT */
+    result = await supabaseClient
+      .from("vehicles")
+      .update(vehicle)
+      .eq("id",originalId)
+      .select()
+      .single();
+  }else{
+    /* REGISTER NEW VEHICLE */
+    result = await supabaseClient
+      .from("vehicles")
+      .insert(vehicle)
+      .select()
+      .single();
+  }
+
+  vehicleSaving = false;
+
+  if(result.error){
+    vehicleMessage = "Vehicle was not saved: " + result.error.message;
+    render();
+
+    const failedForm = document.getElementById("vehicleForm");
+
+    if(failedForm){
+      failedForm.classList.remove("hidden");
+      fillVehicleForm({
+        make,
+        model,
+        year,
+        color,
+        plate,
+        rate,
+        miles:mileage,
+        status:{
+          available:"Available",
+          rented:"Rented",
+          maintenance:"Maintenance",
+          inactive:"Inactive"
+        }[status]
+      });
+      setVehicleFormMode(wasEditing);
+    }
+
+    return;
+  }
+
+  const savedVehicle = vehicleFromDatabase(result.data);
+
+  if(wasEditing){
+    const index = cars.findIndex(
+      c=>String(c.id)===String(originalId)
+    );
+
+    if(index !== -1){
+      cars[index] = savedVehicle;
+    }
+  }else{
+    cars.unshift(savedVehicle);
+  }
+
+  editingVehicleId = null;
+  databaseLoaded = true;
+  databaseError = "";
+
+  vehicleMessage = wasEditing
+    ? "✓ Vehicle successfully updated in your database."
+    : "✓ Vehicle successfully saved to your database.";
+
+  render();
+}
+
+/* END VEHICLE EDIT INTEGRATION */
+
 </body>
 </html>
