@@ -189,6 +189,27 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 
 
 .status.good{background:#1b392d;color:var(--green)}
+
+/* CUSTOMER INTELLIGENCE HQ */
+.ci-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.ci-profile{background:#0b0d12;border:1px solid #30323b;border-radius:11px;padding:13px;margin:9px 0}
+.ci-profile-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ci-profile-top strong,.ci-profile-top small{display:block;overflow-wrap:anywhere}
+.ci-profile-top strong{font-size:12px}.ci-profile-top small{font-size:9px;color:#969ba6;margin-top:4px}
+.ci-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.ci-metrics>div{background:#15171d;border:1px solid #292c34;border-radius:7px;padding:8px}
+.ci-metrics b,.ci-metrics small{display:block}.ci-metrics b{font-size:15px}.ci-metrics small{font-size:8px;color:#969ba6}
+.ci-reason,.ci-notes{font-size:10px;color:#e7c17c;white-space:pre-wrap}.ci-notes{color:#b4b8c2}
+.ci-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ci-form label{display:grid;gap:5px;color:#aeb1ba;font-size:10px}
+.ci-form input,.ci-form select,.ci-form textarea{width:100%;min-width:0;min-height:41px;padding:9px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f6f8;font:inherit;font-size:11px}
+.ci-full,.ci-form-actions{grid-column:1/-1}.ci-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ci-history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #292b33;font-size:10px}
+.ci-message{margin:12px 0;padding:10px;border:1px solid #63303b;border-radius:8px;color:#ffb1ba;font-size:10px}
+.ci-footnote{font-size:9px;color:#9297a2;line-height:1.5;margin:14px 2px}
+@media(max-width:760px){.ci-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.ci-form{grid-template-columns:1fr}.ci-full,.ci-form-actions{grid-column:auto}}
+
 /* RESERVATION MANAGEMENT HQ */
 .rm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .rm-calendar-panel{margin-top:14px}
@@ -967,6 +988,10 @@ const seedCars = [
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = [];
+let customerProfiles = [];
+let customerProfileMessage = "";
+let customerProfileEditingId = null;
+let customerProfileSaving = false;
 let expenses = [];
 let expenseMessage = "";
 let maintenanceRecords = [];
@@ -1244,6 +1269,9 @@ async function loadOwnerDatabase(){
   }
 
   bookings = (reservationRows || []).map(bookingFromDatabase);
+  const {data:customerRows,error:customerError}=await supabaseClient.from("customer_profiles").select("*").order("updated_at",{ascending:false});
+  customerProfiles=customerError?[]:(customerRows||[]);
+  customerProfileMessage=customerError?"Customer profiles could not load: "+customerError.message:"";
   const [maintenanceResult,inspectionResult,documentResult] = await Promise.all([
     supabaseClient.from("maintenance_records").select("*").order("service_date",{ascending:false}).limit(100),
     supabaseClient.from("vehicle_inspections").select("*").order("inspection_date",{ascending:false}).limit(100),
@@ -1303,6 +1331,7 @@ function tabs(){
       ["fleet","🚘","Fleet"],
       ["maintenance","🔧","Vehicle Health"],
       ["bookings","▤","Bookings"],
+      ["customers","◉","Customers"],
       ["alerts","⚑","Alerts"],
       ["settings","⚙","Settings"]
     ]
@@ -2066,6 +2095,54 @@ function reservationDateTimeLocal(value){
   if(!Number.isFinite(d.getTime()))return "";
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
+
+function customerMatches(profile){
+ const email=String(profile.customer_email||"").trim().toLowerCase(),phone=String(profile.customer_phone||"").replace(/\D/g,"");
+ return bookings.filter(b=>(email&&String(b.email||"").trim().toLowerCase()===email)||(phone&&String(b.phone||"").replace(/\D/g,"")===phone));
+}
+function customerIntelligencePage(){
+ if(!isAuthorizedOwner())return '<section class="command-panel">Owner authorization required.</section>';
+ const cards=customerProfiles.map(p=>{
+  const history=customerMatches(p),total=history.reduce((s,b)=>s+Number(b.totalPrice||0),0),cls=p.account_status==="blocked"?"off":p.account_status==="review"?"warn":"good";
+  return `<article class="ci-profile"><div class="ci-profile-top"><div><strong>${astroEscape(p.customer_name)}</strong><small>${astroEscape(p.customer_email||"No email")} · ${astroEscape(p.customer_phone||"No phone")}</small></div><span class="status ${cls}">${astroEscape(p.account_status)}</span></div>
+   <div class="ci-metrics"><div><b>${history.length}</b><small>Rentals</small></div><div><b>${history.filter(b=>b.status==="completed").length}</b><small>Completed</small></div><div><b>${money(total)}</b><small>Quoted total</small></div></div>
+   ${p.status_reason?`<p class="ci-reason">${astroEscape(p.status_reason)}</p>`:""}
+   ${p.internal_notes?`<p class="ci-notes">${astroEscape(p.internal_notes)}</p>`:""}
+   <button class="btn secondary" type="button" data-customer-edit="${p.id}">Open customer file</button></article>`;
+ }).join("");
+ const editing=customerProfileEditingId&&customerProfiles.find(p=>p.id===customerProfileEditingId),formOpen=customerProfileEditingId!==null,history=editing?customerMatches(editing):[];
+ const historyMarkup=history.map(b=>`<div class="ci-history-row"><span>${astroEscape(b.name)} · ${astroEscape(b.start)} – ${astroEscape(b.end)} · ${astroEscape(b.status)}</span><b>${money(b.totalPrice)}</b></div>`).join("");
+ return `<div class="command-head"><div><div class="eyebrow">Customer intelligence</div><h1>Customer HQ</h1><p class="sub">Customer files, rental history and private owner notes.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER ONLY</span></div>
+ <div class="ci-stats"><div class="command-stat"><div class="kicker">Customer files</div><div class="value">${customerProfiles.length}</div><div class="delta">Saved profiles</div></div>
+ <div class="command-stat"><div class="kicker">Repeat customers</div><div class="value">${customerProfiles.filter(p=>customerMatches(p).length>1).length}</div><div class="delta">More than one recorded rental</div></div>
+ <div class="command-stat"><div class="kicker">Needs attention</div><div class="value">${customerProfiles.filter(p=>["review","blocked"].includes(p.account_status)).length}</div><div class="delta">Review or blocked</div></div>
+ <div class="command-stat"><div class="kicker">Reservations</div><div class="value">${bookings.length}</div><div class="delta">Recorded booking history</div></div></div>
+ ${customerProfileMessage?`<div class="ci-message">${astroEscape(customerProfileMessage)}</div>`:""}
+ <section class="command-panel section"><div class="panel-top"><h2>Customer directory</h2><span class="mini-tag">${customerProfiles.length} FILES</span></div>${cards||'<p class="muted">No customer profiles yet. Create the first customer file below.</p>'}</section>
+ <section class="command-panel section"><div class="panel-top"><h2>${editing?"Edit customer file":formOpen?"New customer file":"Create customer file"}</h2><span class="mini-tag">PRIVATE RECORD</span></div>
+ ${formOpen?`<form id="customerProfileForm" class="ci-form">
+ <label>Customer name<input name="customer_name" maxlength="120" value="${astroEscape(editing?.customer_name||"")}" required></label>
+ <label>Email<input name="customer_email" type="email" maxlength="254" value="${astroEscape(editing?.customer_email||"")}"></label>
+ <label>Phone<input name="customer_phone" type="tel" maxlength="40" value="${astroEscape(editing?.customer_phone||"")}"></label>
+ <label>Account status<select name="account_status"><option value="active" ${editing?.account_status==="active"||!editing?"selected":""}>Active</option><option value="review" ${editing?.account_status==="review"?"selected":""}>Needs review</option><option value="blocked" ${editing?.account_status==="blocked"?"selected":""}>Blocked</option></select></label>
+ <label class="ci-full">Status reason<input name="status_reason" maxlength="500" value="${astroEscape(editing?.status_reason||"")}" placeholder="Operational reason only"></label>
+ <label class="ci-full">Private owner notes<textarea name="internal_notes" maxlength="2000" rows="4">${astroEscape(editing?.internal_notes||"")}</textarea></label>
+ <div class="ci-form-actions"><button class="btn" type="submit" ${customerProfileSaving?"disabled":""}>${customerProfileSaving?"Saving…":"Save customer file"}</button><button class="btn ghost" type="button" id="cancelCustomerEdit">Cancel</button></div></form>`:`<p class="muted">Create a private customer record with contact details, rental history, account status and internal notes.</p><button class="btn" type="button" data-customer-edit="new">＋ New customer profile</button>`}</section>
+ ${editing?`<section class="command-panel section"><div class="panel-top"><h2>Rental history</h2><span class="mini-tag">${history.length} MATCHED</span></div>${historyMarkup||'<p class="muted">No reservations match this customer yet. Matching uses email or phone.</p>'}</section>`:""}
+ <p class="ci-footnote">Quoted rental totals are not proof of payments collected. Reservation matching uses email or phone. Keep account notes factual and operational.</p>`;
+}
+async function saveCustomerProfile(event){
+ event.preventDefault();if(!isAuthorizedOwner()||customerProfileSaving)return;
+ const d=new FormData(event.currentTarget),name=String(d.get("customer_name")||"").trim(),status=String(d.get("account_status")||"active"),reason=String(d.get("status_reason")||"").trim(),notes=String(d.get("internal_notes")||"").trim();
+ if(!name||!["active","review","blocked"].includes(status)){customerProfileMessage="Enter a name and choose a valid status.";render();return;}
+ const payload={customer_name:name,customer_email:String(d.get("customer_email")||"").trim().toLowerCase()||null,customer_phone:String(d.get("customer_phone")||"").trim()||null,account_status:status,status_reason:reason,internal_notes:notes,updated_at:new Date().toISOString()};
+ customerProfileSaving=true;render();const id=customerProfileEditingId;
+ const result=id&&id!=="new"?await supabaseClient.from("customer_profiles").update(payload).eq("id",id).select().single():await supabaseClient.from("customer_profiles").insert(payload).select().single();
+ customerProfileSaving=false;if(result.error){customerProfileMessage="Customer file was not saved: "+result.error.message;render();return;}
+ const i=customerProfiles.findIndex(p=>p.id===result.data.id);if(i>=0)customerProfiles[i]=result.data;else customerProfiles.unshift(result.data);
+ customerProfileEditingId=result.data.id;customerProfileMessage="Customer file saved securely.";render();
+}
+
 function bookingList(){
   const month=new Date(reservationCalendarMonth.getFullYear(),reservationCalendarMonth.getMonth(),1);
   const monthLabel=month.toLocaleDateString("en-US",{month:"long",year:"numeric"});
@@ -2510,6 +2587,7 @@ function render(){
     fleet,
     maintenance:maintenancePage,
     bookings:bookingList,
+    customers:customerIntelligencePage,
     alerts,
     settings,
     browse,
@@ -2558,6 +2636,11 @@ function render(){
   }
 
   if(vehicleForm) vehicleForm.onsubmit = addVehicle;
+  const customerForm=document.getElementById("customerProfileForm");
+  if(customerForm)customerForm.onsubmit=saveCustomerProfile;
+  app.querySelectorAll("[data-customer-edit]").forEach(b=>b.onclick=()=>{customerProfileEditingId=b.dataset.customerEdit;render();});
+  const cancelCustomer=document.getElementById("cancelCustomerEdit");
+  if(cancelCustomer)cancelCustomer.onclick=()=>{customerProfileEditingId=null;render();};
   const expenseForm=document.getElementById("expenseForm");
   if(expenseForm) expenseForm.onsubmit=addExpense;
   const serviceForm=document.getElementById("maintenanceRecordForm");
@@ -2656,6 +2739,9 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
 
   if(event === "SIGNED_OUT"){
     bookings = [];
+    customerProfiles = [];
+    customerProfileEditingId = null;
+    customerProfileMessage = "";
     expenses = [];
     expenseMessage = "";
     maintenanceRecords=[];vehicleInspections=[];vehicleDocuments=[];maintenanceMessage="";
