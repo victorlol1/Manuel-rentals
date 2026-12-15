@@ -1139,7 +1139,17 @@ let maintenanceSaving = false;
 let customerFleet = [];
 let customerFleetLoading = true;
 let customerFleetError = "";
-let customerBookings = JSON.parse(localStorage.getItem("mr_customer_bookings") || "[]");
+let customerBookings = (() => {
+  try {
+    const saved=JSON.parse(localStorage.getItem("mr_customer_bookings")||"[]");
+    return Array.isArray(saved)?saved.map(b=>({
+      name:String(b.name||""),start:String(b.start||""),end:String(b.end||""),
+      status:String(b.status||"pending"),reference:String(b.reference||""),
+      rate:Number(b.rate||0),requestId:String(b.requestId||"")
+    })).filter(b=>b.requestId):[];
+  } catch (_) { return []; }
+})();
+try{localStorage.setItem("mr_customer_bookings",JSON.stringify(customerBookings));}catch(_){}
 
 let mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
 let page = mode === "owner" ? "login" : "browse";
@@ -2833,7 +2843,7 @@ function myBookings(){
   ${customerBookings.length?`
     <div class="mr-local-history-title"><div class="mr-overline">THIS DEVICE</div><h2>Recent activity</h2></div>
     <div class="mr-request-list">${customerBookings.slice().reverse().map(b=>`
-      <article class="mr-request-card"><div class="mr-request-icon">↗</div><div class="mr-request-main"><div class="mr-overline">REQUEST ${customerEscape(b.reference||"SUBMITTED")}</div><h3>${customerEscape(b.name)}</h3><p>${customerEscape(b.start)} → ${customerEscape(b.end)}</p><span class="mr-request-status">Awaiting owner review</span></div><div class="mr-request-price">${b.rate?money(b.rate)+" / day":"—"}</div></article>`).join("")}</div>
+      <article class="mr-request-card"><div class="mr-request-icon">↗</div><div class="mr-request-main"><div class="mr-overline">REQUEST ${customerEscape(b.reference||"SUBMITTED")}</div><h3>${customerEscape(b.name)}</h3><p>${customerEscape(b.start)} → ${customerEscape(b.end)}</p><span class="mr-request-status">Live status available above</span></div><div class="mr-request-price">${b.rate?money(b.rate)+" / day":"—"}</div></article>`).join("")}</div>
     <div class="mr-note-card">Recent activity is a convenience saved on this device. The request lookup above checks the live reservation record and works on another device when you have the full reference and matching phone number.</div>`
     :`<div class="mr-empty"><div class="mr-empty-mark">↗</div><h3>No requests saved on this device.</h3><p>If you requested a vehicle elsewhere, use the lookup form above.</p><button class="mr-primary-cta" type="button" data-go="browse">Explore the fleet ↗</button></div>`}
   `;
@@ -2969,7 +2979,7 @@ async function createPreviewBooking(vehicleId){
       if(error)throw error;
       const requestId=String(data||"");
       const shortRef=requestId?requestId.toUpperCase():"SUBMITTED";
-      customerBookings.push({name:c.name,customer,phone,email,start,end,status:"pending",reference:shortRef,rate:c.rate,requestId});
+      customerBookings.push({name:c.name,start,end,status:"pending",reference:shortRef,rate:c.rate,requestId});
       saveCustomerData();
       close();
       render();
