@@ -125,273 +125,63 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .command-note{margin-top:13px;border:1px solid #5a3038;background:#1b1015;color:#d7b7bd;border-radius:10px;padding:12px;font-size:10px;line-height:1.5}
 
 /* RED HACKER-STYLE OWNER LOGIN */
-.login-wrap{
-  max-width:470px;
-  margin:48px auto 35px;
-  position:relative;
-  isolation:isolate;
-}
-.login-wrap:before{
-  content:"";
-  position:absolute;
-  inset:-35px -25px;
-  background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);
-  z-index:-1;
-  pointer-events:none;
-}
-.login-card{
-  position:relative;
-  overflow:hidden;
-  background:linear-gradient(155deg,#160d12,#090a0e 55%,#160a10);
-  border:1px solid #7b202e;
-  border-radius:18px;
-  padding:27px 24px 23px;
-  box-shadow:0 0 25px #f0193420,0 20px 65px #000b,inset 0 0 35px #e21c2410;
-}
-.login-card:before{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  opacity:.22;
-  background:repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 3px,
-    #ff344b 4px,
-    transparent 5px
-  );
-  background-size:100% 7px;
-}
-.login-card:after{
-  content:"";
-  position:absolute;
-  top:0;
-  left:-100%;
-  width:60%;
-  height:1px;
-  background:linear-gradient(90deg,transparent,#ff354b,transparent);
-  box-shadow:0 0 18px #ff354b;
-  animation:securitySweep 5s linear infinite;
-}
-@keyframes securitySweep{
-  0%{left:-70%}
-  100%{left:120%}
-}
+.login-wrap{max-width:470px;margin:48px auto 35px;position:relative;isolation:isolate}
+.login-wrap:before{content:"";position:absolute;inset:-35px -25px;background:radial-gradient(ellipse at center,#b10d2530 0%,transparent 68%);z-index:-1;pointer-events:none}
+.login-card{position:relative;overflow:hidden;background:linear-gradient(155deg,#160d12,#090a0e 55%,#160a10);border:1px solid #7b202e;border-radius:18px;padding:27px 24px 23px;box-shadow:0 0 25px #f0193420,0 20px 65px #000b,inset 0 0 35px #e21c2410;transition:background .35s,border-color .35s,box-shadow .35s}
+.login-card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,#ff344b 4px,transparent 5px);background-size:100% 7px}
+.login-card:after{content:"";position:absolute;top:0;left:-100%;width:60%;height:1px;background:linear-gradient(90deg,transparent,#ff354b,transparent);box-shadow:0 0 18px #ff354b;animation:securitySweep 5s linear infinite}
+@keyframes securitySweep{0%{left:-70%}100%{left:120%}}
 .login-content{position:relative;z-index:1}
-.login-topline{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:24px;
-}
-.login-brand{
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.2em;
-}
+.login-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}
+.login-brand{font-size:11px;font-weight:900;letter-spacing:.2em}
 .login-brand span{color:#ff354b}
-.security-status{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  font-size:9px;
-  letter-spacing:.12em;
-  color:#ff7785;
-  border:1px solid #66202d;
-  background:#240b12;
-  padding:6px 8px;
-  border-radius:5px;
-}
-.security-status i{
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:#ff354b;
-  box-shadow:0 0 10px #ff354b;
-  animation:lockPulse 1.5s infinite;
-}
-@keyframes lockPulse{
-  50%{opacity:.35;box-shadow:0 0 2px #ff354b}
-}
-.login-lock-stage{
-  display:grid;
-  place-items:center;
-  padding:13px 0 19px;
-}
-.digital-lock{
-  width:116px;
-  height:116px;
-  position:relative;
-  display:grid;
-  place-items:center;
-  filter:drop-shadow(0 0 13px #ff1f3b80);
-  animation:lockFloat 3s ease-in-out infinite;
-}
-@keyframes lockFloat{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-5px)}
-}
-.lock-shackle{
-  position:absolute;
-  top:5px;
-  width:55px;
-  height:54px;
-  border:8px solid #ff354b;
-  border-bottom:0;
-  border-radius:30px 30px 0 0;
-  box-shadow:0 0 9px #ff354b, inset 0 0 8px #ff354b55;
-}
-.lock-body{
-  position:absolute;
-  bottom:7px;
-  width:91px;
-  height:70px;
-  border:2px solid #ff5365;
-  border-radius:13px;
-  background:linear-gradient(145deg,#5b101d,#200910 70%);
-  box-shadow:0 0 18px #ff354b55,inset 0 0 18px #ff354b25;
-  display:grid;
-  place-items:center;
-}
-.lock-keyhole{
-  width:13px;
-  height:13px;
-  border-radius:50%;
-  background:#ff9ba6;
-  box-shadow:0 0 12px #ff354b;
-  position:relative;
-}
-.lock-keyhole:after{
-  content:"";
-  position:absolute;
-  top:9px;
-  left:4px;
-  width:5px;
-  height:15px;
-  background:#ff9ba6;
-  border-radius:2px;
-}
-.lock-ring{
-  position:absolute;
-  inset:-8px;
-  border:1px solid #ff354b45;
-  border-radius:50%;
-  box-shadow:0 0 0 8px #ff354b0b,0 0 0 17px #ff354b08;
-}
-.login-eyebrow{
-  color:#ff5368;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:.22em;
-  text-align:center;
-  text-transform:uppercase;
-}
-.login-card h1{
-  font-size:clamp(29px,7vw,36px);
-  text-align:center;
-  margin:10px 0 8px;
-  letter-spacing:-.045em;
-  text-shadow:0 0 18px #ff354b30;
-}
-.login-card .sub{
-  text-align:center;
-  font-size:12px;
-  line-height:1.7;
-  color:#a6a0a5;
-  margin:0 auto 24px;
-  max-width:330px;
-}
-.login-divider{
-  height:1px;
-  background:linear-gradient(90deg,transparent,#762330,transparent);
-  margin:20px 0;
-}
+.security-status{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.12em;color:#ff7785;border:1px solid #66202d;background:#240b12;padding:6px 8px;border-radius:5px}
+.security-status i{width:6px;height:6px;border-radius:50%;background:#ff354b;box-shadow:0 0 10px #ff354b;animation:lockPulse 1.5s infinite}
+@keyframes lockPulse{50%{opacity:.35;box-shadow:0 0 2px #ff354b}}
+.login-lock-stage{display:grid;place-items:center;padding:13px 0 19px}
+.digital-lock{width:116px;height:116px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 13px #ff1f3b80);animation:lockFloat 3s ease-in-out infinite;transition:filter .35s}
+@keyframes lockFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.lock-shackle{position:absolute;top:5px;width:55px;height:54px;border:8px solid #ff354b;border-bottom:0;border-radius:30px 30px 0 0;box-shadow:0 0 9px #ff354b,inset 0 0 8px #ff354b55;transition:border-color .35s,box-shadow .35s}
+.lock-body{position:absolute;bottom:7px;width:91px;height:70px;border:2px solid #ff5365;border-radius:13px;background:linear-gradient(145deg,#5b101d,#200910 70%);box-shadow:0 0 18px #ff354b55,inset 0 0 18px #ff354b25;display:grid;place-items:center;transition:background .35s,border-color .35s,box-shadow .35s}
+.lock-keyhole{width:13px;height:13px;border-radius:50%;background:#ff9ba6;box-shadow:0 0 12px #ff354b;position:relative;transition:background .35s}
+.lock-keyhole:after{content:"";position:absolute;top:9px;left:4px;width:5px;height:15px;background:#ff9ba6;border-radius:2px;transition:background .35s}
+.lock-ring{position:absolute;inset:-8px;border:1px solid #ff354b45;border-radius:50%;box-shadow:0 0 0 8px #ff354b0b,0 0 0 17px #ff354b08;transition:border-color .35s}
+.login-eyebrow{color:#ff5368;font-size:10px;font-weight:900;letter-spacing:.22em;text-align:center;text-transform:uppercase}
+.login-card h1{font-size:clamp(29px,7vw,36px);text-align:center;margin:10px 0 8px;letter-spacing:-.045em;text-shadow:0 0 18px #ff354b30}
+.login-card .sub{text-align:center;font-size:12px;line-height:1.7;color:#a6a0a5;margin:0 auto 24px;max-width:330px}
+.login-divider{height:1px;background:linear-gradient(90deg,transparent,#762330,transparent);margin:20px 0}
 .login-card .field{margin:15px 0}
-.login-card .field label{
-  color:#d58b95;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-}
-.login-card .field input{
-  background:#09090d;
-  border:1px solid #49202a;
-  border-radius:9px;
-  color:#fff;
-  padding:14px;
-  min-height:49px;
-  transition:border-color .2s,box-shadow .2s;
-}
-.login-card .field input:focus{
-  outline:none;
-  border-color:#ff4058;
-  box-shadow:0 0 0 3px #ff354b20,0 0 15px #ff354b22;
-}
+.login-card .field label{color:#d58b95;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.login-card .field input{background:#09090d;border:1px solid #49202a;border-radius:9px;color:#fff;padding:14px;min-height:49px;transition:border-color .2s,box-shadow .2s}
+.login-card .field input:focus{outline:none;border-color:#ff4058;box-shadow:0 0 0 3px #ff354b20,0 0 15px #ff354b22}
 .login-card .field input::placeholder{color:#66616a}
-.login-card .btn{
-  width:100%;
-  margin-top:17px;
-  min-height:51px;
-  border:1px solid #ff6475;
-  border-radius:9px;
-  background:linear-gradient(100deg,#a90e27,#f02b45 55%,#a90e27);
-  background-size:200% 100%;
-  color:white;
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-  box-shadow:0 0 18px #ff1f3b35,inset 0 1px #ffffff30;
-  transition:background-position .4s,box-shadow .2s,transform .2s;
-}
-.login-card .btn:hover{
-  background-position:100% 0;
-  box-shadow:0 0 25px #ff1f3b65;
-}
+.login-card .btn{width:100%;margin-top:17px;min-height:51px;border:1px solid #ff6475;border-radius:9px;background:linear-gradient(100deg,#a90e27,#f02b45 55%,#a90e27);background-size:200% 100%;color:white;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;box-shadow:0 0 18px #ff1f3b35,inset 0 1px #ffffff30;transition:background-position .4s,box-shadow .2s,transform .2s}
+.login-card .btn:hover{background-position:100% 0;box-shadow:0 0 25px #ff1f3b65}
 .login-card .btn:active{transform:scale(.99)}
-.login-error{
-  color:#ff9ba5;
-  background:#310d17;
-  border:1px solid #a62b40;
-  border-radius:8px;
-  padding:11px;
-  font-size:12px;
-  margin-top:13px;
-  position:relative;
-  z-index:2;
-}
-.login-success{
-  color:#83dbb2;
-  background:#142c22;
-  border:1px solid #28563e;
-  border-radius:9px;
-  padding:11px;
-  font-size:12px;
-  margin-top:12px;
-}
-.login-foot{
-  font-size:9px;
-  color:#756c73;
-  text-align:center;
-  line-height:1.8;
-  letter-spacing:.1em;
-  margin-top:20px;
-}
+.login-error{color:#ff9ba5;background:#310d17;border:1px solid #a62b40;border-radius:8px;padding:11px;font-size:12px;margin-top:13px;position:relative;z-index:2}
+.login-foot{font-size:9px;color:#756c73;text-align:center;line-height:1.8;letter-spacing:.1em;margin-top:20px}
 .login-foot strong{color:#c24b5c}
-.login-code{
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  color:#71434c;
-  font-size:8px;
-  letter-spacing:.13em;
-  margin-top:17px;
-  border-top:1px solid #48202a;
-  padding-top:12px;
-}
+.login-code{display:flex;justify-content:space-between;gap:8px;color:#71434c;font-size:8px;letter-spacing:.13em;margin-top:17px;border-top:1px solid #48202a;padding-top:12px}
+
+/* GREEN ACCESS GRANTED */
+.login-card.access-granted{border-color:#35e58b;background:linear-gradient(155deg,#0b2118,#090d0e 55%,#0b2118);box-shadow:0 0 35px #35e58b55,0 20px 65px #000b,inset 0 0 35px #35e58b18}
+.login-card.access-granted:before{background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,#35e58b 4px,transparent 5px)}
+.login-card.access-granted:after{background:linear-gradient(90deg,transparent,#35e58b,transparent);box-shadow:0 0 18px #35e58b}
+.login-card.access-granted .login-brand span{color:#35e58b}
+.login-card.access-granted .security-status{color:#83ffc0;border-color:#287c50;background:#0c291b}
+.login-card.access-granted .security-status i{background:#35e58b;box-shadow:0 0 12px #35e58b}
+.login-card.access-granted .digital-lock{filter:drop-shadow(0 0 18px #35e58b)}
+.login-card.access-granted .lock-shackle{border-color:#35e58b;box-shadow:0 0 12px #35e58b}
+.login-card.access-granted .lock-body{border-color:#35e58b;background:linear-gradient(145deg,#12623b,#092516 70%);box-shadow:0 0 22px #35e58b66,inset 0 0 18px #35e58b33}
+.login-card.access-granted .lock-keyhole,.login-card.access-granted .lock-keyhole:after{background:#a4ffd0;box-shadow:0 0 12px #35e58b}
+.login-card.access-granted .lock-ring{border-color:#35e58b88}
+.login-card.access-granted .login-eyebrow,.login-card.access-granted h1{color:#55f5a1;text-shadow:0 0 18px #35e58b66}
+.login-card.access-granted .login-divider{background:linear-gradient(90deg,transparent,#35e58b,transparent)}
+.login-card.access-granted .login-foot strong{color:#55f5a1}
+.login-card.access-granted .login-code{border-color:#287c50;color:#55a77b}
+@keyframes accessFlash{0%{transform:scale(.98);filter:brightness(2)}100%{transform:scale(1);filter:brightness(1)}}
+.login-card.access-granted{animation:accessFlash .7s ease}
+
 @media(max-width:760px){
 .command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .command-columns{grid-template-columns:1fr}
@@ -422,13 +212,9 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 </div>
 
 <script>
-/* =========================================
-   SUPABASE CONNECTION
-========================================= */
-
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://qggyibvyxxzrwlledmed.supabase.co";
 const SUPABASE_KEY = "sb_publishable_OLlnoKvUzHAADOlP1OmdpA_7L4FB4rv";
-
 const OWNER_EMAIL = "v.manuel512@yahoo.com";
 
 if (!window.supabase) {
@@ -440,19 +226,10 @@ if (!window.supabase) {
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  }
+  {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
-/* =========================================
-   APPLICATION DATA
-========================================= */
-
+/* APPLICATION DATA */
 const seedCars = [
 {id:1,name:"2022 Honda Accord Sport",plate:"DEMO-101",rate:79,status:"Available",miles:28410,location:"Philadelphia, PA"},
 {id:2,name:"2021 Ford Escape SE",plate:"DEMO-202",rate:69,status:"Rented",miles:41620,location:"Philadelphia, PA"},
@@ -461,13 +238,13 @@ const seedCars = [
 
 let cars = JSON.parse(localStorage.getItem("mr_cars") || "null") || seedCars;
 let bookings = JSON.parse(localStorage.getItem("mr_bookings") || "[]");
-
 let mode = "customer";
 let page = "browse";
 let currentSession = null;
 let authReady = false;
 let loginError = "";
 let loginLoading = false;
+let accessGranted = false;
 
 const app = document.getElementById("app");
 const nav = document.getElementById("nav");
@@ -493,10 +270,7 @@ function go(p){
   render();
 }
 
-/* =========================================
-   NAVIGATION
-========================================= */
-
+/* NAVIGATION */
 function tabs(){
   if(mode === "owner" && !isAuthorizedOwner()){
     nav.innerHTML = "";
@@ -528,19 +302,18 @@ function tabs(){
   );
 }
 
-/* =========================================
-   OWNER LOGIN SCREEN
-========================================= */
-
+/* OWNER LOGIN SCREEN */
 function loginScreen(){
+  const success = accessGranted;
+
   return `
   <div class="login-wrap">
-    <div class="login-card">
+    <div class="login-card ${success?"access-granted":""}">
       <div class="login-content">
 
         <div class="login-topline">
           <div class="login-brand">MANUEL <span>RENTALS</span></div>
-          <div class="security-status"><i></i> SYSTEM LOCKED</div>
+          <div class="security-status"><i></i> ${success?"ACCESS GRANTED":"SYSTEM LOCKED"}</div>
         </div>
 
         <div class="login-lock-stage">
@@ -553,52 +326,58 @@ function loginScreen(){
           </div>
         </div>
 
-        <div class="login-eyebrow">Restricted access // Owner authorization</div>
-        <h1>Access denied<span style="color:#ff354b">.</span></h1>
-        <p class="sub">This terminal is restricted. Authenticate with your authorized owner credentials to enter the Command Center.</p>
+        <div class="login-eyebrow">
+          ${success?"Identity verified // Authorization complete":"Restricted access // Owner authorization"}
+        </div>
 
-        <div class="login-divider"></div>
+        <h1>
+          ${success?'ACCESS GRANTED<span style="color:#35e58b">.</span>':'Access denied<span style="color:#ff354b">.</span>'}
+        </h1>
 
-        <form id="ownerLoginForm">
-          <div class="field">
-            <label for="ownerEmail">Owner identification</label>
-            <input
-              id="ownerEmail"
-              type="email"
-              autocomplete="username"
-              placeholder="Enter your owner email"
-              value="V.Manuel512@yahoo.com"
-              required
-            >
-          </div>
+        <p class="sub">
+          ${success
+            ?"Authentication successful. Welcome back, owner. Initializing your Command Center..."
+            :"This terminal is restricted. Authenticate with your authorized owner credentials to enter the Command Center."}
+        </p>
 
-          <div class="field">
-            <label for="ownerPassword">Security passcode</label>
-            <input
-              id="ownerPassword"
-              type="password"
-              autocomplete="current-password"
-              placeholder="Enter your password"
-              required
-            >
-          </div>
+        ${success?`
+          <div class="login-divider"></div>
+          <div class="login-success">✓ Secure authentication confirmed. Opening Command Center...</div>
+        `:`
+          <div class="login-divider"></div>
 
-          <button class="btn" id="loginButton" type="submit" ${loginLoading?"disabled":""}>
-            ${loginLoading?"Authenticating...":"Unlock Command Center"}
-          </button>
-        </form>
+          <form id="ownerLoginForm">
+            <div class="field">
+              <label for="ownerEmail">Owner identification</label>
+              <input id="ownerEmail" type="email" autocomplete="username"
+                placeholder="Enter your owner email"
+                value="V.Manuel512@yahoo.com" required>
+            </div>
 
-        ${loginError ? `<div class="login-error">${loginError}</div>` : ""}
+            <div class="field">
+              <label for="ownerPassword">Security passcode</label>
+              <input id="ownerPassword" type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password" required>
+            </div>
+
+            <button class="btn" id="loginButton" type="submit" ${loginLoading?"disabled":""}>
+              ${loginLoading?"Authenticating...":"Unlock Command Center"}
+            </button>
+          </form>
+
+          ${loginError ? `<div class="login-error">${loginError}</div>` : ""}
+        `}
 
         <div class="login-foot">
-          <strong>AUTHORIZED PERSONNEL ONLY</strong><br>
-          Unauthorized access is prohibited.<br>
+          <strong>${success?"SECURE ACCESS CONFIRMED":"AUTHORIZED PERSONNEL ONLY"}</strong><br>
+          ${success?"Owner identity verified.":"Unauthorized access is prohibited."}<br>
           MANUEL RENTALS · SECURE OWNER TERMINAL
         </div>
 
         <div class="login-code">
           <span>MR-SECURITY-01</span>
-          <span>ENCRYPTED SESSION</span>
+          <span>${success?"ACCESS VERIFIED":"ENCRYPTED SESSION"}</span>
           <span>V.1.0</span>
         </div>
 
@@ -607,10 +386,11 @@ function loginScreen(){
   </div>`;
 }
 
+/* OWNER LOGIN AUTHENTICATION */
 async function handleOwnerLogin(event){
   event.preventDefault();
 
-  if(loginLoading) return;
+  if(loginLoading || accessGranted) return;
 
   const email = document.getElementById("ownerEmail").value.trim().toLowerCase();
   const password = document.getElementById("ownerPassword").value;
@@ -649,15 +429,20 @@ async function handleOwnerLogin(event){
 
   currentSession = data.session;
   loginError = "";
+  accessGranted = true;
   mode = "owner";
   page = "overview";
+
   render();
+
+  // Show the green success screen before entering the dashboard.
+  setTimeout(() => {
+    accessGranted = false;
+    render();
+  },1600);
 }
 
-/* =========================================
-   OWNER COMMAND CENTER
-========================================= */
-
+/* OWNER COMMAND CENTER */
 function ownerOverview(){
   let available = cars.filter(c=>c.status==="Available").length;
   let active = cars.filter(c=>c.status==="Rented").length;
@@ -674,35 +459,16 @@ function ownerOverview(){
 </div>
 
 <div class="command-grid">
-  <div class="command-stat accent">
-    <div class="kicker">Total fleet</div>
-    <div class="value">${String(cars.length).padStart(2,"0")}</div>
-    <div class="delta">Registered vehicles</div>
-  </div>
-  <div class="command-stat">
-    <div class="kicker">Available assets</div>
-    <div class="value">${String(available).padStart(2,"0")}</div>
-    <div class="delta">Ready for booking</div>
-  </div>
-  <div class="command-stat">
-    <div class="kicker">Active rentals</div>
-    <div class="value">${String(active).padStart(2,"0")}</div>
-    <div class="delta">Currently checked out</div>
-  </div>
-  <div class="command-stat">
-    <div class="kicker">Service queue</div>
-    <div class="value">${String(service).padStart(2,"0")}</div>
-    <div class="delta">Vehicles in maintenance</div>
-  </div>
+  <div class="command-stat accent"><div class="kicker">Total fleet</div><div class="value">${String(cars.length).padStart(2,"0")}</div><div class="delta">Registered vehicles</div></div>
+  <div class="command-stat"><div class="kicker">Available assets</div><div class="value">${String(available).padStart(2,"0")}</div><div class="delta">Ready for booking</div></div>
+  <div class="command-stat"><div class="kicker">Active rentals</div><div class="value">${String(active).padStart(2,"0")}</div><div class="delta">Currently checked out</div></div>
+  <div class="command-stat"><div class="kicker">Service queue</div><div class="value">${String(service).padStart(2,"0")}</div><div class="delta">Vehicles in maintenance</div></div>
 </div>
 
 <div class="command-columns">
 <div>
 <section class="command-panel">
-  <div class="panel-top">
-    <h2>Fleet tracking grid</h2>
-    <span class="mini-tag">SIMULATED MAP</span>
-  </div>
+  <div class="panel-top"><h2>Fleet tracking grid</h2><span class="mini-tag">SIMULATED MAP</span></div>
   <div class="command-map">
     <div class="map-hud">PHILADELPHIA REGION / GRID 01</div>
     <span class="map-pin" style="left:25%;top:38%"></span>
@@ -716,16 +482,10 @@ function ownerOverview(){
 </section>
 
 <section class="command-panel section">
-  <div class="panel-top">
-    <h2>Asset deployment</h2>
-    <button class="btn ghost" data-go="fleet">Manage fleet</button>
-  </div>
+  <div class="panel-top"><h2>Asset deployment</h2><button class="btn ghost" data-go="fleet">Manage fleet</button></div>
   ${cars.slice(0,4).map(c=>`
     <div class="command-vehicle">
-      <div>
-        <strong>${c.name}</strong>
-        <small>${c.plate} · ${Number(c.miles).toLocaleString()} mi · ${c.location}</small>
-      </div>
+      <div><strong>${c.name}</strong><small>${c.plate} · ${Number(c.miles).toLocaleString()} mi · ${c.location}</small></div>
       <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
     </div>
   `).join("") || '<div class="muted">No vehicles registered.</div>'}
@@ -734,31 +494,13 @@ function ownerOverview(){
 
 <div>
 <section class="command-panel">
-  <div class="panel-top">
-    <h2>System integrity</h2>
-    <span class="mini-tag">PREVIEW</span>
-  </div>
+  <div class="panel-top"><h2>System integrity</h2><span class="mini-tag">PREVIEW</span></div>
   <div class="system-list">
-    <div>
-      <div class="system-row"><span>Fleet database</span><span class="system-state">LOCAL ONLY</span></div>
-      <div class="system-track"><span style="--w:35%"></span></div>
-    </div>
-    <div>
-      <div class="system-row"><span>GPS telemetry</span><span class="system-state">NOT LINKED</span></div>
-      <div class="system-track"><span style="--w:4%"></span></div>
-    </div>
-    <div>
-      <div class="system-row"><span>Payment gateway</span><span class="system-state">NOT LINKED</span></div>
-      <div class="system-track"><span style="--w:4%"></span></div>
-    </div>
-    <div>
-      <div class="system-row"><span>Identity verification</span><span class="system-state">NOT LINKED</span></div>
-      <div class="system-track"><span style="--w:4%"></span></div>
-    </div>
-    <div>
-      <div class="system-row"><span>Alerts & notifications</span><span class="system-state">NOT LINKED</span></div>
-      <div class="system-track"><span style="--w:4%"></span></div>
-    </div>
+    <div><div class="system-row"><span>Fleet database</span><span class="system-state">LOCAL ONLY</span></div><div class="system-track"><span style="--w:35%"></span></div></div>
+    <div><div class="system-row"><span>GPS telemetry</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
+    <div><div class="system-row"><span>Payment gateway</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
+    <div><div class="system-row"><span>Identity verification</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
+    <div><div class="system-row"><span>Alerts & notifications</span><span class="system-state">NOT LINKED</span></div><div class="system-track"><span style="--w:4%"></span></div></div>
   </div>
 </section>
 
@@ -769,18 +511,9 @@ function ownerOverview(){
 </div>
 
 <section class="command-panel section">
-  <div class="panel-top">
-    <h2>Activity queue</h2>
-    <button class="btn ghost" data-go="bookings">View bookings</button>
-  </div>
-  <div class="command-vehicle">
-    <div><strong>Booking requests</strong><small>Customer reservations awaiting review</small></div>
-    <b>${bookings.length}</b>
-  </div>
-  <div class="command-vehicle">
-    <div><strong>Security alerts</strong><small>Live tracker alerts are not connected</small></div>
-    <span class="system-state">OFFLINE</span>
-  </div>
+  <div class="panel-top"><h2>Activity queue</h2><button class="btn ghost" data-go="bookings">View bookings</button></div>
+  <div class="command-vehicle"><div><strong>Booking requests</strong><small>Customer reservations awaiting review</small></div><b>${bookings.length}</b></div>
+  <div class="command-vehicle"><div><strong>Security alerts</strong><small>Live tracker alerts are not connected</small></div><span class="system-state">OFFLINE</span></div>
 </section>
 </div>
 </div>
@@ -790,20 +523,14 @@ CONTROL NOTE: All map pins and system indicators are visual demo elements. This 
 </div>`;
 }
 
-/* =========================================
-   CUSTOMER AND OWNER PAGES
-========================================= */
-
+/* CUSTOMER AND OWNER PAGES */
 function carCard(c){
   return `
   <div class="card section">
     <div class="vehicle">
       <div class="caricon">🚘</div>
       <div style="flex:1;min-width:0">
-        <div class="row">
-          <h3>${c.name}</h3>
-          <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
-        </div>
+        <div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>
         <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
         <div class="muted">${c.location} · ${money(c.rate)}/day</div>
       </div>
@@ -822,8 +549,7 @@ function fleet(){
 
 function bookingList(){
   return `
-  <div class="eyebrow">Reservations</div>
-  <h1>Bookings.</h1>
+  <div class="eyebrow">Reservations</div><h1>Bookings.</h1>
   <p class="sub">Requests created in this preview appear here.</p>
   ${bookings.length
     ? bookings.map(b=>`
@@ -832,64 +558,38 @@ function bookingList(){
         <div class="muted">${b.start} → ${b.end}</div>
         <div class="muted">${b.customer} · ${b.phone}</div>
       </div>`).join("")
-    : '<div class="card muted">No bookings yet. Customer requests will appear here.</div>'
-  }`;
+    : '<div class="card muted">No bookings yet. Customer requests will appear here.</div>'}`;
 }
 
 function alerts(){
   return `
-  <div class="eyebrow">Security center</div>
-  <h1>Alerts.</h1>
+  <div class="eyebrow">Security center</div><h1>Alerts.</h1>
   <p class="sub">This is where connected tracker alerts will appear.</p>
-  <div class="card">
-    <div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div>
-    <p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p>
-  </div>
-  <div class="card section">
-    <h3>Planned alert types</h3>
-    <p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p>
-  </div>`;
+  <div class="card"><div class="row"><h3>All systems quiet</h3><span class="status">Demo</span></div><p class="muted">No live trackers are connected. Real alerts require compatible hardware and an approved provider integration.</p></div>
+  <div class="card section"><h3>Planned alert types</h3><p class="muted">Overspeed · Geofence breach · Unexpected movement · Tracker offline · Tampering · Maintenance due</p></div>`;
 }
 
 function settings(){
   return `
-  <div class="eyebrow">Control room</div>
-  <h1>Settings.</h1>
+  <div class="eyebrow">Control room</div><h1>Settings.</h1>
   <div class="card">
-    <h3>Business profile</h3>
-    <div class="muted">MANUEL RENTALS · Philadelphia, PA</div>
-    <div class="divider"></div>
-    <h3>Signed in as</h3>
-    <div class="muted">${currentSession?.user?.email || OWNER_EMAIL}</div>
-    <div class="divider"></div>
-    <h3>System connections</h3>
+    <h3>Business profile</h3><div class="muted">MANUEL RENTALS · Philadelphia, PA</div>
+    <div class="divider"></div><h3>Signed in as</h3><div class="muted">${currentSession?.user?.email || OWNER_EMAIL}</div>
+    <div class="divider"></div><h3>System connections</h3>
     <p class="muted">Database/authentication · GPS provider · Payments · SMS/push · Identity/MVR · E-signature</p>
     <span class="status warn">Not fully connected</span>
   </div>
-  <div class="section notice">
-    For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.
-  </div>
-  <div class="actions">
-    <button class="btn secondary" id="resetDemo">Reset demo data</button>
-    <button class="btn" id="logoutButton">Log out</button>
-  </div>`;
+  <div class="section notice">For safety, remote immobilization must never stop a moving vehicle. Any future immobilization feature must use supported hardware safety interlocks and require owner confirmation.</div>
+  <div class="actions"><button class="btn secondary" id="resetDemo">Reset demo data</button><button class="btn" id="logoutButton">Log out</button></div>`;
 }
 
 function browse(){
   return `
-  <div class="eyebrow">Private vehicle rentals</div>
-  <h1>Find your next ride.</h1>
+  <div class="eyebrow">Private vehicle rentals</div><h1>Find your next ride.</h1>
   <p class="sub">A cleaner way to get where you're going.</p>
   ${cars.filter(c=>c.status==="Available").map(c=>`
     <div class="card section">
-      <div class="vehicle">
-        <div class="caricon">🚘</div>
-        <div>
-          <h3>${c.name}</h3>
-          <div class="muted">${money(c.rate)} / day</div>
-          <span class="status">Available</span>
-        </div>
-      </div>
+      <div class="vehicle"><div class="caricon">🚘</div><div><h3>${c.name}</h3><div class="muted">${money(c.rate)} / day</div><span class="status">Available</span></div></div>
       <div class="actions"><button class="btn" data-book="${c.id}">Request booking</button></div>
     </div>
   `).join("") || '<div class="card muted">No vehicles currently listed.</div>'}
@@ -898,34 +598,20 @@ function browse(){
 
 function myBookings(){
   return `
-  <div class="eyebrow">Your account</div>
-  <h1>My trips.</h1>
+  <div class="eyebrow">Your account</div><h1>My trips.</h1>
   ${bookings.length
     ? bookings.map(b=>`
-      <div class="card section">
-        <h3>${b.name}</h3>
-        <div class="muted">${b.start} → ${b.end}</div>
-        <span class="status warn">Request submitted</span>
-      </div>`).join("")
-    : '<div class="card muted">Your booking requests will show here.</div>'
-  }`;
+      <div class="card section"><h3>${b.name}</h3><div class="muted">${b.start} → ${b.end}</div><span class="status warn">Request submitted</span></div>`).join("")
+    : '<div class="card muted">Your booking requests will show here.</div>'}`;
 }
 
 function profile(){
   return `
-  <div class="eyebrow">Customer profile</div>
-  <h1>Your account.</h1>
-  <div class="card">
-    <h3>Welcome to MANUEL RENTALS</h3>
-    <p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p>
-    <span class="status warn">Preview only</span>
-  </div>`;
+  <div class="eyebrow">Customer profile</div><h1>Your account.</h1>
+  <div class="card"><h3>Welcome to MANUEL RENTALS</h3><p class="muted">The production account will support identity verification, license review, agreements, payment methods and rental history.</p><span class="status warn">Preview only</span></div>`;
 }
 
-/* =========================================
-   LOGOUT
-========================================= */
-
+/* LOGOUT */
 async function logoutOwner(){
   const {error} = await supabaseClient.auth.signOut();
 
@@ -935,29 +621,22 @@ async function logoutOwner(){
   }
 
   currentSession = null;
+  accessGranted = false;
   mode = "customer";
   page = "browse";
   loginError = "";
   render();
 }
 
-/* =========================================
-   RENDER APPLICATION
-========================================= */
-
+/* RENDER APPLICATION */
 function render(){
-
   const authorized = isAuthorizedOwner();
 
-  // Never display owner pages without an authorized session.
   if(mode === "owner" && !authorized && authReady){
     page = "login";
   }
 
-  document.body.classList.toggle(
-    "owner-mode",
-    mode === "owner" && authorized
-  );
+  document.body.classList.toggle("owner-mode",mode === "owner" && authorized);
 
   document.getElementById("modeLabel").textContent =
     mode === "owner" && authorized
@@ -967,15 +646,13 @@ function render(){
         : "CUSTOMER VIEW";
 
   document.getElementById("switchMode").textContent =
-    mode === "owner"
-      ? "Customer view"
-      : "Owner login";
+    mode === "owner" ? "Customer view" : "Owner login";
 
-  // Keep the header button working on the login screen too.
   document.getElementById("switchMode").onclick = () => {
     if(mode === "owner"){
       mode = "customer";
       page = "browse";
+      accessGranted = false;
     }else{
       mode = "owner";
       page = isAuthorizedOwner() ? "overview" : "login";
@@ -988,22 +665,23 @@ function render(){
 
   if(!authReady){
     app.innerHTML = `
-      <div class="login-wrap">
-        <div class="card">
-          <h2>Connecting securely...</h2>
-          <p class="muted">Checking your authentication session.</p>
-        </div>
-      </div>`;
+      <div class="login-wrap"><div class="card">
+        <h2>Connecting securely...</h2>
+        <p class="muted">Checking your authentication session.</p>
+      </div></div>`;
+    return;
+  }
+
+  // Display green success animation before dashboard.
+  if(mode === "owner" && authorized && accessGranted){
+    app.innerHTML = loginScreen();
     return;
   }
 
   if(mode === "owner" && !authorized){
     app.innerHTML = loginScreen();
-
     const loginForm = document.getElementById("ownerLoginForm");
-    if(loginForm){
-      loginForm.addEventListener("submit",handleOwnerLogin);
-    }
+    if(loginForm) loginForm.addEventListener("submit",handleOwnerLogin);
     return;
   }
 
@@ -1030,24 +708,16 @@ function render(){
     add.onclick = () => {
       let name = prompt("Vehicle name (example: 2022 Honda Accord Sport)");
       if(!name) return;
-
       let rate = Number(prompt("Daily rate in dollars","75"));
-
       if(!Number.isFinite(rate) || rate <= 0){
         alert("Enter a valid daily rate.");
         return;
       }
-
       cars.push({
-        id:Date.now(),
-        name,
+        id:Date.now(),name,
         plate:"DEMO-"+String(cars.length+1).padStart(3,"0"),
-        rate,
-        status:"Available",
-        miles:0,
-        location:"Philadelphia, PA"
+        rate,status:"Available",miles:0,location:"Philadelphia, PA"
       });
-
       save();
       render();
     };
@@ -1057,27 +727,15 @@ function render(){
     b.onclick = () => {
       let c = cars.find(x=>x.id===Number(b.dataset.book));
       if(!c) return;
-
       let customer = prompt("Your name");
       if(!customer) return;
-
       let phone = prompt("Phone number");
       if(!phone) return;
-
       let start = prompt("Pickup date (YYYY-MM-DD)");
       if(!start) return;
-
       let end = prompt("Return date (YYYY-MM-DD)");
       if(!end) return;
-
-      bookings.push({
-        name:c.name,
-        customer,
-        phone,
-        start,
-        end
-      });
-
+      bookings.push({name:c.name,customer,phone,start,end});
       save();
       alert("Demo booking request saved on this device.");
       go("mybookings");
@@ -1085,7 +743,6 @@ function render(){
   );
 
   const reset = document.getElementById("resetDemo");
-
   if(reset){
     reset.onclick = () => {
       if(confirm("Reset all local demo vehicles and bookings?")){
@@ -1098,46 +755,35 @@ function render(){
   }
 
   const logout = document.getElementById("logoutButton");
-
-  if(logout){
-    logout.onclick = logoutOwner;
-  }
+  if(logout) logout.onclick = logoutOwner;
 }
 
-/* =========================================
-   AUTHENTICATION INITIALIZATION
-========================================= */
-
-// Listen for sign-in, sign-out and session changes.
+/* AUTHENTICATION INITIALIZATION */
 supabaseClient.auth.onAuthStateChange((event,session)=>{
-
   currentSession = session;
 
   if(event === "SIGNED_OUT"){
     mode = "customer";
     page = "browse";
+    accessGranted = false;
   }
 
   if(session && session.user &&
      session.user.email &&
      session.user.email.toLowerCase() !== OWNER_EMAIL){
-
     currentSession = null;
     mode = "customer";
     page = "browse";
-
-    // Do not allow a different authenticated account into the owner area.
     supabaseClient.auth.signOut();
   }
 
-  if(authReady){
+  // Avoid rendering the dashboard before the login success animation.
+  if(authReady && !loginLoading){
     render();
   }
 });
 
-// Restore any existing login session.
 async function initializeApp(){
-
   const {data,error} = await supabaseClient.auth.getSession();
 
   if(error){
@@ -1158,7 +804,6 @@ async function initializeApp(){
 }
 
 initializeApp();
-
 </script>
 </body>
 </html>
