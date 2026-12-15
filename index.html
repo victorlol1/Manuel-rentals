@@ -799,6 +799,19 @@ body.owner-mode .manuel-ai-compose button{flex:none;padding:9px 13px;border:0;ba
 body.owner-mode .manuel-ai-note{margin:10px 0 0;color:#9eafa2;font-size:9px}
 @media(max-width:600px){body.owner-mode .manuel-ai{padding:17px}body.owner-mode .manuel-ai-status{font-size:7px}body.owner-mode .manuel-ai-title{font-size:20px}body.owner-mode .manuel-ai-compose button{padding:9px}}
 
+
+/* ASTRO JARVIS-STYLE INTERFACE */
+.astro-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.astro-tools button,.astro-memory-form button{border:1px solid rgba(190,205,190,.22);background:rgba(255,255,255,.055);color:#e8eee8;border-radius:10px;padding:10px 13px;font:inherit;font-size:12px;cursor:pointer}
+.astro-tools button[aria-pressed="true"]{border-color:#9ec9a7;background:rgba(91,150,104,.18)}
+.astro-memory-form{display:flex;gap:8px;margin:10px 0 4px}
+.astro-memory-form input{min-width:0;flex:1;background:#11151a;border:1px solid #303a35;color:#f4f6f3;border-radius:10px;padding:11px}
+.astro-status{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a9c6ad;margin:8px 0}
+.astro-message.bot span{line-height:1.55}
+.astro-message.bot b{color:#b7d5bb}
+.astro-empty{line-height:1.55}
+@media(max-width:520px){.astro-memory-form{flex-direction:column}.astro-memory-form button{width:100%}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1003,6 +1016,7 @@ async function loadOwnerDatabase(){
   databaseLoading = false;
   databaseLoaded = true;
   databaseError = "";
+  astroWelcome();
 
   render();
   return true;
@@ -1199,12 +1213,42 @@ async function handleOwnerLogin(event){
 
 /* ASTRO — LOCAL OPERATIONS INTELLIGENCE (uses the live owner database; no external AI/API yet) */
 let astroMessages = [];
+let astroVoiceEnabled = false;
+let astroRecognition = null;
+let astroWelcomed = false;
+const ASTRO_MEMORY_KEY = "manuelRentalsAstroMemoryV1";
+
+function astroGetMemory(){
+  try{
+    const value=JSON.parse(localStorage.getItem(ASTRO_MEMORY_KEY)||"[]");
+    return Array.isArray(value)?value:[];
+  }catch(error){return [];}
+}
+function astroSaveMemory(note){
+  const clean=String(note||"").trim().slice(0,220);
+  if(!clean) return false;
+  const notes=astroGetMemory();
+  notes.unshift({text:clean,createdAt:new Date().toISOString()});
+  localStorage.setItem(ASTRO_MEMORY_KEY,JSON.stringify(notes.slice(0,30)));
+  return true;
+}
+function astroWelcome(){
+  if(astroWelcomed || !isAuthorizedOwner() || !databaseLoaded) return;
+  astroWelcomed=true;
+  const pending=bookings.filter(b=>b.status==="pending").length;
+  const available=cars.filter(c=>c.status==="Available").length;
+  const line=pending
+    ? "Welcome back, boss. "+pending+" reservation request"+(pending===1?" is":"s are")+" waiting for your decision. "+available+" vehicle"+(available===1?" is":"s are")+" marked available. I’ve kept the engines warm."
+    : "Welcome back, boss. Systems are synced: "+cars.length+" vehicles on file, "+available+" currently available, and no pending reservation requests. A suspiciously peaceful dashboard.";
+  astroMessages.push({role:"astro",text:line});
+  astroMessages=astroMessages.slice(-20);
+}
 
 function astroEscape(value){
   return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
-function astroReply(question){
+function astroReplyCore(question){
   const q=String(question||"").toLowerCase();
   const pending=bookings.filter(b=>b.status==="pending");
   const confirmed=bookings.filter(b=>b.status==="confirmed");
@@ -1245,12 +1289,68 @@ function astroReply(question){
   return "I’m Astro. I can currently summarize live reservations, fleet availability, upcoming pickups, and attention items. Try asking “Any pending reservations?”, “Which vehicles are available?”, “What’s coming up this week?”, or “What needs attention?”. I’ll tell you when a feature isn’t connected rather than inventing an answer.";
 }
 
+function astroReply(question){
+  const q=String(question||"").toLowerCase();
+  const memories=astroGetMemory();
+  if(/what do you remember|my memories|saved memories|what have you saved/.test(q)){
+    return memories.length
+      ? "I’ve got "+memories.length+" saved note"+(memories.length===1?"":"s")+": "+memories.slice(0,8).map(m=>m.text).join("; ")+". Stored on this device, boss."
+      : "My memory file is clean. Save a note below and I’ll keep it on this device.";
+  }
+  if(/help|what can you do|capabilities/.test(q)){
+    return "Current assignment, boss: monitor reservation status, fleet availability, upcoming pickups, and attention items; remember notes on this device; and speak or listen where your browser supports it. I cannot approve bookings, charge customers, or change records from chat yet. I’m an operations assistant, not an unsupervised intern with database access.";
+  }
+  let answer=astroReplyCore(question);
+  const openers=["Understood, boss. ","Right away. ","Here’s the readout. ","On it. "];
+  const opener=openers[(String(question).length+answer.length)%openers.length];
+  return opener+answer;
+}
+
+function astroSpeak(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(text||""));
+  utterance.rate=1.02;
+  utterance.pitch=.92;
+  utterance.volume=.9;
+  window.speechSynthesis.speak(utterance);
+}
+function astroStartListening(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    astroMessages.push({role:"astro",text:"This browser doesn’t expose speech recognition. Try the latest Safari or use the keyboard, boss."});
+    render(); return;
+  }
+  if(astroRecognition){try{astroRecognition.stop();}catch(error){}}
+  astroRecognition=new SpeechRecognition();
+  astroRecognition.lang="en-US";
+  astroRecognition.interimResults=false;
+  astroRecognition.maxAlternatives=1;
+  astroRecognition.onresult=event=>{
+    const transcript=event.results?.[0]?.[0]?.transcript||"";
+    const field=document.getElementById("astroQuestion");
+    if(field) field.value=transcript;
+    if(transcript) askAstro(transcript);
+  };
+  astroRecognition.onerror=()=>{astroMessages.push({role:"astro",text:"I couldn’t catch that. Check microphone permission and give it another shot."});render();};
+  astroRecognition.start();
+}
 function askAstro(question){
   const value=String(question||"").trim();
   if(!value || !isAuthorizedOwner()) return;
-  astroMessages.push({role:"you",text:value},{role:"astro",text:astroReply(value)});
-  astroMessages=astroMessages.slice(-12);
+  const rememberMatch=value.match(/^(?:remember|save note|remember this)[: ,]+(.+)/i);
+  let answer;
+  if(rememberMatch){
+    answer=astroSaveMemory(rememberMatch[1])
+      ? "Locked in, boss. I’ve saved that note on this device. Ask me “what do you remember?” whenever you need it."
+      : "I need an actual note to save, boss.";
+  }else{
+    answer=astroReply(value);
+  }
+  astroMessages.push({role:"you",text:value},{role:"astro",text:answer});
+  astroMessages=astroMessages.slice(-20);
   render();
+  if(astroVoiceEnabled) astroSpeak(answer);
 }
 
 /* OWNER COMMAND CENTER */
@@ -1276,6 +1376,15 @@ function ownerOverview(){
       <button type="button" data-astro-prompt="What’s coming up this week?">This week</button>
       <button type="button" data-astro-prompt="What needs attention?">Needs attention</button>
     </div>
+    <div class="astro-tools">
+      <button type="button" id="astroListenButton">🎙 TALK TO ASTRO</button>
+      <button type="button" id="astroVoiceButton" aria-pressed="false">🔊 VOICE OFF</button>
+      <span class="astro-status" id="astroStatus">LOCAL SYSTEMS READY</span>
+    </div>
+    <div class="astro-memory-form">
+      <input id="astroMemoryInput" type="text" maxlength="220" placeholder="Save a note for Astro…">
+      <button type="button" id="astroSaveMemory">SAVE TO MEMORY</button>
+    </div>
     <div class="astro-chat-log" id="astroChatLog" aria-live="polite">
       ${astroMessages.length?astroMessages.map(m=>'<div class="astro-message '+(m.role==="you"?"you":"bot")+'"><b>'+(m.role==="you"?"YOU":"ASTRO")+'</b><span>'+astroEscape(m.text)+'</span></div>').join(""):'<div class="astro-empty">I’m online. Ask me about reservations, fleet availability, upcoming pickups, or items needing attention.</div>'}
     </div>
@@ -1283,7 +1392,7 @@ function ownerOverview(){
       <input id="astroQuestion" type="text" aria-label="Ask Astro" placeholder="Ask Astro about your business…" maxlength="240" autocomplete="off" required>
       <button type="submit">ASK ASTRO ↗</button>
     </form>
-    <p class="manuel-ai-note">Astro’s current answers are rule-based summaries of synced Supabase data, not generative AI. Payments, customer CRM, pricing negotiation, and GPS are not connected yet.</p>
+    <p class="manuel-ai-note">Astro can summarize synced operations, save notes locally, and use browser voice features where supported. Open-ended AI, payment records, customer CRM, pricing negotiation, GPS, and direct booking actions are not connected yet. Saved notes stay in this browser on this device.</p>
   </section>
   ${databaseLoading?'<div class="notice">Syncing fleet and reservations from Supabase…</div>':""}
   ${databaseError?`<div class="notice">${databaseError}</div>`:""}
@@ -1832,6 +1941,26 @@ function render(){
   app.querySelectorAll("[data-astro-prompt]").forEach(button=>{
     button.onclick=()=>askAstro(button.dataset.astroPrompt);
   });
+  const listenButton=document.getElementById("astroListenButton");
+  if(listenButton) listenButton.onclick=astroStartListening;
+  const voiceButton=document.getElementById("astroVoiceButton");
+  if(voiceButton){
+    voiceButton.setAttribute("aria-pressed",String(astroVoiceEnabled));
+    voiceButton.textContent=astroVoiceEnabled?"🔊 VOICE ON":"🔊 VOICE OFF";
+    voiceButton.onclick=()=>{
+      astroVoiceEnabled=!astroVoiceEnabled;
+      if(!astroVoiceEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      render();
+    };
+  }
+  const saveMemoryButton=document.getElementById("astroSaveMemory");
+  if(saveMemoryButton) saveMemoryButton.onclick=()=>{
+    const field=document.getElementById("astroMemoryInput");
+    if(!field || !field.value.trim()) return;
+    const saved=astroSaveMemory(field.value);
+    astroMessages.push({role:"astro",text:saved?"Saved to my local memory, boss. I’ll keep it available in this browser.":"I couldn’t save that note."});
+    render();
+  };
   const astroLog=document.getElementById("astroChatLog");
   if(astroLog) astroLog.scrollTop=astroLog.scrollHeight;
 
