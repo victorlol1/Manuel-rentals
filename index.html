@@ -1070,6 +1070,8 @@ function vehicleFromDatabase(v){
     make:v.make || "",
     model:v.model || "",
     year:v.year || "",
+    photoPath:v.photo_path || "",
+    photoUrl:vehiclePhotoUrl(v.photo_path),
     name:[v.year,v.make,v.model].filter(Boolean).join(" ") || v.model || v.make || "Vehicle",
     plate:v.license_plate || "—",
     color:v.color || "",
@@ -1085,10 +1087,11 @@ function carCard(c){
   return `
   <div class="card section">
     <div class="vehicle">
-      <div class="caricon">🚘</div>
+      ${c.photoUrl
+        ? `<img src="${c.photoUrl}" alt="${c.name} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`
+        : `<div class="caricon">🚘</div>`}
       <div style="flex:1;min-width:0">
         <div class="row">
-          ${c.photoUrl ? `<img src="${c.photoUrl}" alt="${c.name} vehicle" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a">` : `<div class="caricon">🚘</div>`}
           <h3>${c.name}</h3>
           <span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span>
         </div>
