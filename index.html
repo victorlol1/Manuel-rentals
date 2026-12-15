@@ -324,57 +324,129 @@ body.owner-mode .login-foot strong{color:#315d48}
 
 
 
+
 /* =========================================
-   MANUEL RENTALS — AFTER DARK / OWNER EDITION
+   MANUEL RENTALS — HYBRID AUTOMOTIVE EDITION
+   Inspiration: Porsche editorial + premium rental UX
    ========================================= */
 body.owner-mode{
-  --bg:#0b1512;--panel:#f8f6ef;--panel2:#eae9df;--line:#d8ddd3;
-  --text:#202820;--muted:#707b70;--red:#315e49;--red2:#214432;
-  color:#f4f2e9!important;
-  background:#0b1512!important;
-  background-image:
-    radial-gradient(ellipse 62% 48% at 12% 0%,rgba(46,105,73,.48),transparent 72%),
-    radial-gradient(ellipse 52% 58% at 100% 32%,rgba(27,75,57,.42),transparent 72%),
-    radial-gradient(ellipse 55% 45% at 50% 100%,rgba(77,87,57,.24),transparent 75%),
-    linear-gradient(145deg,#0b1512 0%,#12231b 48%,#0a1411 100%)!important;
-  background-attachment:fixed!important;
+  --bg:#efeee9;--panel:#ffffff;--panel2:#f4f3ee;--line:#deded7;
+  --text:#202321;--muted:#747872;--red:#a66a43;--red2:#805033;
+  background:#efeee9!important;color:#202321!important;
+  background-image:linear-gradient(180deg,#e8e8e1 0,#f2f1ec 420px,#efeee9 100%)!important;
+  background-attachment:scroll!important;
 }
-body.owner-mode:before{
-  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.22;
-  background:repeating-linear-gradient(128deg,transparent 0 72px,rgba(218,231,208,.12) 73px,transparent 74px 146px);
-  mask-image:linear-gradient(115deg,black,transparent 78%);
+body.owner-mode:before,body.owner-mode:after{content:none!important;display:none!important}
+body.owner-mode .shell{max-width:1440px;padding:24px 26px 112px}
+body.owner-mode .top{
+  border-bottom:1px solid #d5d5cd;padding:10px 0 19px;
 }
-body.owner-mode:after{
-  content:"M / R";position:fixed;right:-.04em;bottom:-.31em;z-index:0;pointer-events:none;
-  color:rgba(224,234,216,.035);font:italic 500 clamp(180px,38vw,480px)/.8 Georgia,serif;
-  letter-spacing:-.12em;white-space:nowrap;
+body.owner-mode .brand{color:#202321!important;font-size:13px;letter-spacing:.2em}
+body.owner-mode .brand span{color:#a66a43!important}
+body.owner-mode .pill{
+  background:#fff;border:1px solid #d9d9d1;color:#59615a;
+  border-radius:3px;letter-spacing:.1em;font-size:10px;
 }
-body.owner-mode .shell{position:relative;z-index:1}
-body.owner-mode .top{border-bottom-color:rgba(224,234,216,.2)}
-body.owner-mode .brand{color:#f4f2e9!important}
-body.owner-mode .brand span{color:#a9c5a9!important}
-body.owner-mode .pill{background:rgba(236,243,230,.09);border-color:rgba(236,243,230,.22);color:#dce8d8}
 body.owner-mode .cc-welcome{
-  border:1px solid rgba(204,220,199,.42)!important;
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:280px;padding:clamp(25px,4vw,48px);
+  border:0!important;border-radius:3px!important;
   background:
-    radial-gradient(ellipse at 86% 8%,rgba(115,155,117,.24),transparent 38%),
-    linear-gradient(118deg,#fbfaf4 0%,#f0f0e7 58%,#dce7d9 100%)!important;
-  box-shadow:0 28px 85px rgba(0,0,0,.28),0 0 70px rgba(85,137,94,.12),inset 0 1px #fff!important;
+    radial-gradient(ellipse at 88% 20%,rgba(190,139,99,.22),transparent 30%),
+    linear-gradient(105deg,#171c1a 0%,#222a26 56%,#303a33 100%)!important;
+  box-shadow:0 24px 60px rgba(22,29,24,.16)!important;
 }
-body.owner-mode .cc-kpi,
-body.owner-mode .cc-panel,
-body.owner-mode .cc-card,
-body.owner-mode .panel{
-  border:1px solid rgba(211,222,207,.75);
-  box-shadow:0 18px 50px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.9);
+body.owner-mode .cc-welcome:before{
+  content:"";position:absolute;z-index:-1;right:-7%;bottom:-54%;width:64%;height:112%;
+  border:1px solid rgba(238,226,207,.13);border-radius:50%;
+  box-shadow:0 0 0 26px rgba(238,226,207,.025),0 0 0 58px rgba(238,226,207,.02);
+  transform:rotate(-16deg);
 }
+body.owner-mode .cc-welcome:after{
+  content:"";position:absolute;z-index:-1;right:12%;bottom:-1px;width:34%;height:44%;
+  background:linear-gradient(155deg,transparent 35%,rgba(224,216,199,.09) 36%,rgba(224,216,199,.09) 37%,transparent 38%);
+  border-bottom:1px solid rgba(224,216,199,.12);pointer-events:none;
+}
+body.owner-mode .cc-welcome>div{position:relative;z-index:2}
+body.owner-mode .cc-welcome .eyebrow{color:#c7a17e;letter-spacing:.22em}
+body.owner-mode .cc-welcome h1{
+  color:#f5f3ed!important;font-family:Arial,sans-serif;font-weight:500;
+  font-size:clamp(38px,5.5vw,66px);letter-spacing:-.065em;line-height:1.02;
+}
+body.owner-mode .cc-welcome h1 span{color:#c58d62!important}
+body.owner-mode .cc-welcome p{color:#c4c9c1!important;max-width:510px}
+body.owner-mode .cc-live{
+  background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;
+  border-radius:3px!important;backdrop-filter:blur(12px);
+}
+body.owner-mode .cc-live span{color:#c8b49e!important}
+body.owner-mode .cc-live strong{color:#fff!important}
+body.owner-mode .cc-live i{background:#9ac49d!important}
+body.owner-mode .cc-actions .btn{
+  background:#b47b52!important;color:#fff!important;border:1px solid #b47b52!important;
+  border-radius:2px!important;box-shadow:none!important;
+}
+body.owner-mode .cc-actions .btn.secondary{
+  background:transparent!important;color:#f3f0e8!important;border-color:rgba(255,255,255,.34)!important;
+}
+body.owner-mode .cc-heading{margin-top:34px}
+body.owner-mode .cc-heading h2,
+body.owner-mode .cc-panel h2{color:#242925!important;font-weight:550;letter-spacing:-.035em}
+body.owner-mode .cc-heading .eyebrow,
+body.owner-mode .cc-panel .eyebrow{color:#9a704f!important;letter-spacing:.17em}
+body.owner-mode .cc-tag{
+  background:#e5e6df!important;color:#606a5e!important;border:1px solid #d5d8ce!important;
+  border-radius:2px!important;letter-spacing:.09em;
+}
+body.owner-mode .cc-kpis{gap:12px}
+body.owner-mode .cc-kpi{
+  background:#fff!important;border:1px solid #deded7!important;border-radius:3px!important;
+  box-shadow:0 8px 24px rgba(31,38,32,.045)!important;padding:20px;
+}
+body.owner-mode .cc-kpi.primary{
+  background:#e7e9e1!important;border-color:#d8ddd2!important;
+}
+body.owner-mode .cc-kpi span{color:#727970!important}
+body.owner-mode .cc-kpi strong{color:#202722!important;font-weight:550;letter-spacing:-.06em}
+body.owner-mode .cc-kpi small{color:#92968e!important}
+body.owner-mode .cc-grid{gap:14px}
+body.owner-mode .cc-panel{
+  background:#fff!important;border:1px solid #deded7!important;border-radius:3px!important;
+  box-shadow:0 8px 26px rgba(31,38,32,.045)!important;padding:22px;
+}
+body.owner-mode .cc-feature{
+  background:#f2f1eb!important;border:1px solid #e2e1d9!important;border-left:3px solid #b47b52!important;
+  border-radius:2px!important;
+}
+body.owner-mode .cc-feature>span{color:#a66a43!important}
+body.owner-mode .cc-feature strong{color:#343b34!important}
+body.owner-mode .cc-feature p,body.owner-mode .cc-feature em{color:#7b8178!important}
+body.owner-mode .cc-vehicle{border-bottom:1px solid #ecece6!important}
+body.owner-mode .cc-car{background:#eceee8!important;color:#536b57!important;border-radius:2px!important}
+body.owner-mode .cc-pricing .cc-rate-grid>div{
+  background:#f4f3ee!important;border:1px solid #e4e3dc!important;border-radius:2px!important;
+}
+body.owner-mode .cc-pricing .cc-rate-grid b{color:#b17a53!important}
+body.owner-mode .cc-service{border-bottom:1px solid #ecece6!important}
+body.owner-mode .cc-bottom{color:#989d94!important;border-top:1px solid #d8d9d1!important}
 body.owner-mode .nav{
-  border:1px solid rgba(220,233,215,.2);
-  box-shadow:0 16px 50px rgba(0,0,0,.32);
+  background:rgba(255,255,255,.94)!important;border:1px solid #dcdcd4!important;
+  border-radius:4px!important;box-shadow:0 12px 35px rgba(24,31,26,.12)!important;
+  backdrop-filter:blur(16px);
+}
+body.owner-mode .nav button{color:#737970!important}
+body.owner-mode .nav button.active{color:#a66a43!important}
+body.owner-mode .nav button.active b{color:#a66a43!important}
+body.owner-mode .card,body.owner-mode .section{
+  border-radius:3px!important;box-shadow:0 8px 24px rgba(31,38,32,.045)!important;
 }
 @media(max-width:700px){
-  body.owner-mode{background-attachment:scroll!important}
-  body.owner-mode:after{font-size:180px;right:-.05em;bottom:-.16em}
+  body.owner-mode .shell{padding:14px 13px 100px}
+  body.owner-mode .cc-welcome{min-height:300px;padding:25px 21px}
+  body.owner-mode .cc-welcome:before{right:-32%;width:85%;bottom:-46%}
+  body.owner-mode .cc-kpi{padding:15px 13px}
+  body.owner-mode .cc-panel{padding:17px}
+  body.owner-mode .cc-heading{margin-top:27px}
 }
 
 </style>
