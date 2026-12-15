@@ -1250,10 +1250,7 @@ function isAuthorizedOwner(){
   );
 }
 
-function go(p){
-  page = p;
-  render();
-}
+function go(p){const aliases={fleetops:"fleet",analytics:"profit",alerts:"operations",inbox:"communications",notifications:"settings"};page=aliases[p]||p;render();}
 
 function urlBase64ToUint8Array(base64String){
   const padding="=".repeat((4-base64String.length%4)%4);
@@ -1546,23 +1543,19 @@ function tabs(){
       ["overview","▦","Overview"],
       ["operations","◫","Operations HQ"],
       ["fleet","🚘","Fleet"],
-      ["fleetops","⇄","Fleet Ops"],
-      ["lifecycle","◈","Lifecycle HQ"],
-      ["availability","▦","Availability"],
+      ["lifecycle","◈","Asset Portfolio"],
+      ["availability","▦","Availability & Pricing"],
       ["maintenance","🔧","Vehicle Health"],
       ["bookings","▤","Bookings"],
-      ["handoffs","📸","Handoffs"],
+      ["handoffs","📸","Digital Handoffs"],
       ["customers","◉","Clients"],
-      ["inbox","✉","Inbox"],
-      ["communications","✉","Communications"],
+      ["communications","✉","Client Communications"],
       ["contracts","▣","Contracts & Payments"],
-      ["profit","$","Financial HQ"],
-      ["analytics","▥","Analytics"],
+      ["profit","$","Financial Intelligence"],
       ["documents","▤","Document Vault"],
-      ["alerts","⚑","Alerts"],
-      ["notifications","♧","Notifications"],
+      ["operations","◫","Operations HQ"],
       ["astrohq","✦","Astro"],
-      ["security","⌑","Security"],
+      ["security","⌑","Security & Audit"],
       ["settings","⚙","Settings"]
     ]
     : [
