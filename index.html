@@ -1303,7 +1303,7 @@ function bookingFromDatabase(b){
   return {
     id:b.id,
     vehicleId:b.vehicle_id,
-    name:vehicle?.name || "Vehicle reservation",
+    name:b.vehicle_name_snapshot || vehicle?.name || "Vehicle reservation",
     customer:b.customer_name || "Customer",
     phone:b.customer_phone || "",
     email:b.customer_email || "",
@@ -3964,7 +3964,7 @@ function confirmVehicleDeletion(vehicle){
     heading.style.cssText = "margin:0 0 10px;font-size:22px;font-weight:800;";
 
     const message = document.createElement("p");
-    message.textContent = "Are you sure you want to delete " + vehicle.name + "? This will permanently remove the vehicle from your fleet. This action cannot be undone.";
+    message.textContent = "Are you sure you want to delete " + vehicle.name + "? This permanently removes the vehicle from your fleet and client listings. Existing reservation history is kept. This action cannot be undone.";
     message.style.cssText = "margin:0 0 22px;color:#b9bec8;font-size:14px;line-height:1.55;";
 
     const actions = document.createElement("div");
@@ -4051,7 +4051,10 @@ async function deleteVehicle(id){
     }
     vehicleMessage = "✓ " + vehicle.name + " was deleted from your fleet.";
   }catch(error){
-    vehicleMessage = "Vehicle was not deleted: " + (error?.message || "Unknown database error.");
+    const deleteError = error?.message || "Unknown database error.";
+    vehicleMessage = /foreign key constraint|violates foreign key/i.test(deleteError)
+      ? "Vehicle was not deleted because it still has linked maintenance, inspection, document, or handoff records. Those records are protected and must be retained."
+      : "Vehicle was not deleted: " + deleteError;
   }finally{
     vehicleDeletingId = null;
     render();
