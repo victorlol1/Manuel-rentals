@@ -1127,7 +1127,7 @@ let customerBookings = (() => {
 try{localStorage.setItem("mr_customer_bookings",JSON.stringify(customerBookings));}catch(_){}
 
 let mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
-let page = mode === "owner" ? "login" : "browse";
+let page = mode === "owner" ? "login" : "home";
 let currentSession = null;
 let authReady = false;
 let loginError = "";
@@ -1442,7 +1442,7 @@ window.addEventListener("hashchange",()=>{
     }
   }else{
     mode = "customer";
-    page = "browse";
+    page = "home";
     accessGranted = false;
     loginError = "";
   }
@@ -3450,7 +3450,7 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
     databaseError = "";
     accessGranted = false;
     mode = window.location.hash === OWNER_ACCESS_HASH ? "owner" : "customer";
-    page = mode === "owner" ? "login" : "browse";
+    page = mode === "owner" ? "login" : "home";
   }
 
   if(session && session.user?.email &&
@@ -4335,8 +4335,8 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
     return d.toISOString().slice(0,10);
   };
   const customerNav = [
-    ["home","⌂","Home"],["browse","⌕","Browse fleet"],["mybookings","▤","My rentals"],
-    ["payments","$","Payments"],["documents","▧","Documents"],["handoff","↔","Pickup & return"],
+    ["home","⌂","Dashboard"],["browse","⌕","Browse fleet"],["mybookings","▤","My rentals"],
+    ["handoff","↔","Pickup & return"],["payments","$","Payments"],["documents","▧","Documents"],
     ["account","◉","My account"],["contact","✉","Support"],["faq","?","FAQs"],["policies","§","Policies"]
   ];
   tabs = function(){
@@ -4346,17 +4346,46 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
     ).join("");
     nav.querySelectorAll("[data-page]").forEach(button => button.onclick = () => go(button.dataset.page));
   };
+  let mrRentalPeriod = "daily";
   function dashboard(){
     const requests = Array.isArray(customerBookings) ? customerBookings.slice().reverse() : [];
     const active = requests.find(x => ["confirmed","active"].includes(String(x.status).toLowerCase()));
-    const featured = (customerFleet||[]).filter(x=>x.status==="Available").slice(0,3);
-    return '<section class="mr-welcome"><div class="mr-welcome-copy"><div class="mr-overline"><span></span> YOUR MANUEL RENTALS ACCOUNT</div><h1>Your next drive<br><em>starts here.</em></h1><p>Explore the fleet, send a rental request, and keep your trip details together in one place.</p><button class="mr-primary-cta" data-go="browse">Explore the fleet ↗</button><div class="mr-trust-row"><span>✦ Private rentals</span><span>✦ Owner-confirmed bookings</span></div></div><div class="mr-welcome-art" aria-hidden="true"><div class="mr-art-glow"></div><div class="mr-art-ring"></div><div class="mr-art-word">MR<span>.</span></div><div class="mr-art-caption">YOUR DRIVE. YOUR WAY.</div><div class="mr-art-line"></div></div><div class="mr-hero-index"><span>01</span> / CUSTOMER PORTAL</div></section>'+
-    '<section class="mr-promise-strip"><div><b>01</b><span>Choose a vehicle</span></div><div><b>02</b><span>Request your dates</span></div><div><b>03</b><span>Receive confirmation</span></div></section>'+
-    '<section class="mr-portal-grid"><article class="mr-portal-card"><small>YOUR RENTAL ACTIVITY</small><strong>'+requests.length+'</strong><span>Requests saved on this device</span><button data-go="mybookings">View my rentals ↗</button></article><article class="mr-portal-card"><small>YOUR CURRENT TRIP</small><strong class="mr-portal-word">'+(active?safe(active.name):"No active rental")+'</strong><span>'+(active?"Check your request status and trip dates.":"Your confirmed rentals will appear in your request history.")+'</span><button data-go="mybookings">Manage requests ↗</button></article><article class="mr-portal-card"><small>NEED A HAND?</small><strong class="mr-portal-word">We are here.</strong><span>Ask about a vehicle, booking, pickup, or return.</span><button data-go="contact">Contact support ↗</button></article></section>'+
-    '<section class="mr-fleet-section"><div class="mr-section-heading"><div><div class="mr-overline">THE COLLECTION</div><h2>Explore the <em>fleet.</em></h2><p>Vehicles currently listed as available to request.</p></div><button class="mr-text-btn" data-go="browse">View all ↗</button></div>'+
-    (featured.length?'<div class="mr-car-grid">'+featured.map(c=>'<article class="mr-car-card"><div class="mr-car-photo">'+(c.photoUrl?'<img src="'+safe(c.photoUrl)+'" alt="'+safe(c.name)+'" loading="lazy">':'<div class="mr-car-placeholder"><span>✦</span><small>MANUEL RENTALS</small></div>')+'<span class="mr-available"><i></i> Available to request</span></div><div class="mr-car-info"><div class="mr-car-kicker">'+safe(c.year||"")+' '+safe(c.make||"")+'</div><h3>'+safe(c.name)+'</h3><div class="mr-car-bottom"><div class="mr-price"><strong>'+money(c.rate)+'</strong><span>/ day</span></div><div class="mr-car-actions"><button class="mr-details-btn" data-details="'+safe(c.id)+'">Details</button><button class="mr-book-btn" data-book="'+safe(c.id)+'">Request ↗</button></div></div></div></article>').join("")+'</div>':'<div class="mr-empty"><h3>Fleet listings are loading.</h3><p>Check back shortly for available vehicles.</p></div>')+'</section>'+
-    '<section class="mr-portal-info"><div><div class="mr-overline">A CLEAR RENTAL PROCESS</div><h2>Good trips start with clear details.</h2><p>Every request is reviewed by the MANUEL RENTALS team. Your dates and vehicle are not confirmed until the owner approves the request and shares the final terms.</p><div class="actions"><button class="mr-details-btn" data-go="rentalinfo">How rentals work</button><button class="mr-details-btn" data-go="policies">Read policies</button></div></div></section>'+
-    '<footer class="mr-footer"><div class="mr-footer-brand">MANUEL <span>RENTALS</span></div><p>Private vehicle rentals · Philadelphia, Pennsylvania</p><div class="mr-footer-nav"><button data-go="faq">FAQs</button><button data-go="policies">Terms & privacy</button><button data-go="contact">Support</button></div></footer>';
+    const featured = (customerFleet||[]).filter(x=>x.status==="Available").slice(0,1);
+    const car = featured[0];
+    const vehiclePhoto = car && car.photoUrl
+      ? '<img src="'+safe(car.photoUrl)+'" alt="'+safe(car.name)+'" loading="lazy">'
+      : '<div class="mr-home-car-placeholder"><span>MR.</span><small>YOUR NEXT DRIVE</small></div>';
+    return '<div class="mr-home-layout">'+
+      '<aside class="mr-home-sidebar"><div class="mr-home-brand"><span class="mr-home-brand-mark">M</span><span>MANUEL <b>RENTALS</b></span></div>'+
+      '<div class="mr-home-side-label">MENU</div><nav class="mr-home-side-nav">'+
+      '<button class="active" data-go="home"><b>▦</b>Dashboard</button>'+
+      '<button data-go="browse"><b>⌕</b>Browse fleet</button>'+
+      '<button data-go="mybookings"><b>▤</b>My rentals</button>'+
+      '<button data-go="handoff"><b>↔</b>Pickup & return</button>'+
+      '<button data-go="payments"><b>$</b>Payments</button>'+
+      '<button data-go="documents"><b>▧</b>Documents</button>'+
+      '</nav><div class="mr-home-side-label mr-home-side-secondary">ACCOUNT</div><nav class="mr-home-side-nav">'+
+      '<button data-go="account"><b>◉</b>My account</button><button data-go="contact"><b>✉</b>Support</button>'+
+      '</nav><div class="mr-home-side-foot"><span class="mr-home-status-dot"></span> PRIVATE RENTAL SERVICE</div></aside>'+
+      '<div class="mr-home-main">'+
+      '<div class="mr-home-topbar"><div class="mr-home-rent-pill"><span></span> RENT</div><div class="mr-home-top-links"><button data-go="browse">Browse vehicles</button><button data-go="mybookings">My reservations</button><button data-go="contact">Get help</button></div><button class="mr-home-profile" data-go="account" aria-label="My account">◉</button></div>'+
+      '<section class="mr-home-search-assist"><div class="mr-home-search-card"><div class="mr-overline">FIND YOUR NEXT RIDE</div><h1>Where are you <em>headed?</em></h1><p class="mr-home-subtitle">Choose your dates and explore vehicles available for your next trip.</p>'+
+      '<div class="mr-home-periods"><span>RENTAL PERIOD</span><div class="mr-period-switch">'+
+      '<button type="button" data-period="daily" class="'+(mrRentalPeriod==="daily"?"active":"")+'">Daily</button>'+
+      '<button type="button" data-period="weekly" class="'+(mrRentalPeriod==="weekly"?"active":"")+'">Weekly</button>'+
+      '<button type="button" data-period="monthly" class="'+(mrRentalPeriod==="monthly"?"active":"")+'">Monthly</button></div></div>'+
+      '<form id="mrHomeSearchForm" class="mr-home-search-form"><label><span>⌖ PICKUP LOCATION</span><strong>Philadelphia, PA</strong><small>Pickup details confirmed with your booking</small></label>'+
+      '<label><span>↗ RETURN LOCATION</span><strong>Philadelphia, PA</strong><small>Return location confirmed by the team</small></label>'+
+      '<label><span>▦ PICKUP DATE</span><input type="date" name="pickup" min="'+todayISO()+'" value="'+safe(mrSelectedPickup)+'" required></label>'+
+      '<label><span>▦ RETURN DATE</span><input type="date" name="returned" min="'+todayISO()+'" value="'+safe(mrSelectedReturn)+'" required></label>'+
+      '<button class="mr-home-search-submit" type="submit">Search vehicles <b>↗</b></button></form>'+
+      '<div class="mr-home-search-note">Availability is confirmed by MANUEL RENTALS after your request.</div></div>'+
+      '<aside class="mr-home-concierge"><div class="mr-home-concierge-top"><span>RENTAL CONCIERGE</span><b>MANUEL RENTALS</b></div><div class="mr-home-concierge-orb">✦</div><h2>Need a hand<br>choosing a ride?</h2><p>Tell us what you need. Our team can help with vehicle options, rental dates, and pickup details.</p><div class="mr-home-concierge-prompts"><button data-go="faq">What do I need to rent?</button><button data-go="contact">Ask about a vehicle ↗</button></div></aside></section>'+
+      '<section class="mr-home-lower"><article class="mr-home-featured"><div class="mr-home-featured-head"><div><span>THE COLLECTION</span><h2>Featured <em>vehicle</em></h2></div><button data-go="browse">View full fleet ↗</button></div>'+
+      (car?'<div class="mr-home-car-content"><div class="mr-home-car-copy"><div class="mr-home-car-kicker">'+safe(car.year||"")+' '+safe(car.make||"")+'</div><h3>'+safe(car.name)+'</h3><p>A great option for your next trip. Send a request and our team will confirm availability.</p><div class="mr-home-car-specs"><span><small>DAILY RATE</small><b>'+money(car.rate)+'</b></span><span><small>STATUS</small><b class="mr-home-available">Available to request</b></span></div><button class="mr-home-car-cta" data-book="'+safe(car.id)+'">View vehicle & request ↗</button></div><div class="mr-home-car-image">'+vehiclePhoto+'</div></div>':'<div class="mr-home-no-car"><h3>Your next ride is waiting.</h3><p>Browse the fleet to see vehicles currently listed by MANUEL RENTALS.</p><button data-go="browse">Explore the fleet ↗</button></div>')+
+      '</article><aside class="mr-home-pickup-card"><div class="mr-home-pickup-kicker">YOUR RENTAL, MADE SIMPLE</div><h2>Pickup &<br><em>return.</em></h2><p>We will confirm your handoff details directly after your rental request is reviewed.</p><div class="mr-home-pickup-steps"><span><b>01</b> Choose your vehicle</span><span><b>02</b> Confirm your dates</span><span><b>03</b> Arrange pickup</span></div><button data-go="handoff">View pickup guide ↗</button></aside></section>'+
+      '<section class="mr-home-activity"><div><span>YOUR ACCOUNT</span><h2>Rental activity</h2><p>'+(active?'You have a '+safe(active.status)+' rental request.':'Keep track of your requests and upcoming rentals here.')+'</p></div><div class="mr-home-activity-stat"><b>'+requests.length+'</b><span>REQUESTS</span></div><button data-go="mybookings">View my rentals ↗</button></section>'+
+      '<footer class="mr-home-footer"><span>MANUEL RENTALS · PHILADELPHIA, PA</span><span>PRIVATE VEHICLE RENTALS</span></footer></div></div>';
   }
   function paymentsPage(){
     return '<section class="mr-subpage-head"><div class="mr-overline">PAYMENTS & BILLING</div><h1>Clear terms.<br><em>No surprises.</em></h1><p>Review the payment process for your rental. This portal does not collect or store payment card details.</p></section>'+
@@ -4400,6 +4429,19 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   }
   function attachCustomerActions(){
     app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+    app.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{
+      mrRentalPeriod=b.dataset.period;
+      app.querySelectorAll("[data-period]").forEach(x=>x.classList.toggle("active",x===b));
+    });
+    const homeSearch=document.getElementById("mrHomeSearchForm");
+    if(homeSearch) homeSearch.onsubmit=e=>{
+      e.preventDefault();
+      const pickup=homeSearch.elements.pickup.value, returned=homeSearch.elements.returned.value;
+      if(!pickup||!returned||returned<=pickup){homeSearch.elements.returned.setCustomValidity("Choose a return date after pickup.");homeSearch.reportValidity();homeSearch.elements.returned.setCustomValidity("");return;}
+      mrSelectedPickup=pickup;mrSelectedReturn=returned;go("browse");
+    };
+    const homePickup=homeSearch?.elements.pickup, homeReturn=homeSearch?.elements.returned;
+    if(homePickup&&homeReturn) homePickup.onchange=()=>{homeReturn.min=homePickup.value||todayISO();};
     app.querySelectorAll("[data-details]").forEach(b=>b.onclick=()=>createVehicleDetails(b.dataset.details));
     app.querySelectorAll("[data-book]").forEach(b=>b.onclick=()=>createPreviewBooking(b.dataset.book));
     const form=document.getElementById("mrCustomerAccountForm");
@@ -4440,6 +4482,108 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   const style=document.createElement("style");
   style.textContent='.mr-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}.mr-portal-card,.mr-portal-info{border:1px solid #44372f;border-radius:14px;background:linear-gradient(145deg,#191615,#101216);padding:19px;min-width:0}.mr-portal-card small,.mr-portal-card strong,.mr-portal-card span{display:block}.mr-portal-card small{font-size:9px;letter-spacing:.14em;color:#c9a27d}.mr-portal-card strong{font-size:26px;margin:12px 0 5px;overflow-wrap:anywhere}.mr-portal-card .mr-portal-word{font-size:17px}.mr-portal-card span{font-size:11px;color:#aaa1a0;min-height:32px}.mr-portal-card button{margin-top:12px;border:0;background:transparent;color:#e4bd96;padding:0;font-size:10px;font-weight:800}.mr-portal-info{margin:18px 0;color:#e9e3dc;line-height:1.7}.mr-portal-info h2{font-size:22px;margin:8px 0}.mr-portal-info p,.mr-portal-info li{font-size:12px;color:#b9b0aa}.mr-portal-info ul{padding-left:19px}.mr-date-search{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:end;margin:14px 0 17px;padding:17px;border:1px solid #554333;border-radius:13px;background:linear-gradient(130deg,#1b1715,#111317)}.mr-date-search h2{font-size:18px;margin:5px 0}.mr-date-search p,.mr-date-search>small{font-size:10px;color:#a99d94}.mr-date-search form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.mr-date-search label{display:grid;gap:5px;color:#d2c2b4;font-size:9px}.mr-date-search input{min-width:0;width:100%;min-height:42px;padding:9px;border:1px solid #55483e;border-radius:6px;background:#0b0d10;color:#f5f2ed}.mr-date-search form button{min-height:42px;border:0;border-radius:6px;padding:9px 12px;background:#d2a578;color:#17110c;font-size:10px;font-weight:850}.mr-date-search>small{grid-column:1/-1}.mr-portal-info .mr-submit-btn{display:inline-block;width:auto;text-decoration:none}@media(max-width:760px){.mr-portal-grid{grid-template-columns:1fr}.mr-date-search{grid-template-columns:1fr}.mr-date-search form{grid-template-columns:1fr 1fr}.mr-date-search form button{grid-column:1/-1}.mr-date-search>small{grid-column:auto}}';
   document.head.appendChild(style);
+  const homeStyle=document.createElement("style");
+  homeStyle.textContent=`
+  body.customer-mode{background:#090b0d;color:#f2f2f2}
+  body.customer-mode .shell{max-width:1600px;width:calc(100% - 30px);padding:12px 0 30px}
+  body.customer-mode header{background:#111315;border:1px solid #24282a;border-radius:15px;padding:13px 18px;margin-bottom:12px}
+  body.customer-mode .brand{letter-spacing:.02em}
+  body.customer-mode .brand span{color:#32d6a0}
+  body.customer-mode .nav{display:none}
+  .mr-home-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:14px;min-height:calc(100vh - 112px)}
+  .mr-home-sidebar{background:#111315;border:1px solid #24282a;border-radius:17px;padding:20px 14px;display:flex;flex-direction:column;min-height:680px}
+  .mr-home-brand{display:flex;align-items:center;gap:10px;padding:5px 4px 24px;border-bottom:1px solid #292d2f;font-size:13px;letter-spacing:.02em}
+  .mr-home-brand b{font-weight:500;color:#32d6a0}
+  .mr-home-brand-mark{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#32d6a0;color:#06130f;font-weight:900;font-size:16px}
+  .mr-home-side-label{font-size:9px;letter-spacing:.17em;color:#747d7d;margin:23px 7px 10px}
+  .mr-home-side-nav{display:grid;gap:5px}
+  .mr-home-side-nav button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 10px;border:0;border-radius:9px;background:transparent;color:#aab0b0;text-align:left;font-size:12px}
+  .mr-home-side-nav button b{width:17px;color:#7f8b88;font-size:15px;text-align:center}
+  .mr-home-side-nav button.active,.mr-home-side-nav button:hover{background:#202725;color:#f6f8f7}
+  .mr-home-side-nav button.active b{color:#32d6a0}
+  .mr-home-side-secondary{margin-top:26px}
+  .mr-home-side-foot{margin-top:auto;padding:18px 5px 2px;border-top:1px solid #292d2f;color:#828b89;font-size:9px;letter-spacing:.12em}
+  .mr-home-status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#32d6a0;margin-right:7px}
+  .mr-home-main{min-width:0;display:grid;align-content:start;gap:14px}
+  .mr-home-topbar{min-height:66px;border:1px solid #24282a;border-radius:16px;background:#111315;display:flex;align-items:center;gap:20px;padding:10px 16px}
+  .mr-home-rent-pill{display:flex;align-items:center;gap:8px;background:#32d6a0;color:#06140f;border-radius:30px;padding:10px 18px;font-size:11px;font-weight:900;letter-spacing:.09em}
+  .mr-home-rent-pill span{width:6px;height:6px;border-radius:50%;background:#06140f}
+  .mr-home-top-links{display:flex;align-items:center;gap:20px;margin-left:6px}
+  .mr-home-top-links button,.mr-home-profile{border:0;background:transparent;color:#b8c0bd;font-size:11px}
+  .mr-home-top-links button:hover{color:#32d6a0}
+  .mr-home-profile{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#202624;color:#32d6a0;font-size:17px}
+  .mr-home-search-assist{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.85fr);gap:14px}
+  .mr-home-search-card,.mr-home-concierge,.mr-home-featured,.mr-home-pickup-card,.mr-home-activity{background:#111315;border:1px solid #24282a;border-radius:17px;min-width:0}
+  .mr-home-search-card{padding:23px}
+  .mr-home-search-card h1{font-size:clamp(27px,3vw,39px);letter-spacing:-.055em;margin:9px 0 5px}
+  .mr-home-search-card h1 em,.mr-home-featured h2 em,.mr-home-pickup-card h2 em{color:#32d6a0;font-style:normal}
+  .mr-home-subtitle{font-size:11px;color:#89918f;margin:0 0 20px}
+  .mr-home-periods{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+  .mr-home-periods>span,.mr-home-featured-head>div>span,.mr-home-activity>div>span{font-size:9px;letter-spacing:.15em;color:#8b9692}
+  .mr-period-switch{display:flex;gap:4px;padding:4px;background:#202426;border-radius:30px}
+  .mr-period-switch button{border:0;border-radius:25px;background:transparent;color:#aeb7b3;padding:7px 13px;font-size:10px}
+  .mr-period-switch button.active{background:#32d6a0;color:#06140f;font-weight:800}
+  .mr-home-search-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mr-home-search-form label{display:grid;gap:6px;min-width:0;padding:11px 12px;border-radius:10px;background:#202426;color:#8c9692}
+  .mr-home-search-form label>span{font-size:8px;letter-spacing:.11em}
+  .mr-home-search-form label strong{font-size:12px;color:#f0f3f1;font-weight:550}
+  .mr-home-search-form label small{font-size:9px;color:#78827e}
+  .mr-home-search-form input{width:100%;min-width:0;background:transparent;border:0;color:#f1f5f2;font-size:12px;outline:none}
+  .mr-home-search-form input::-webkit-calendar-picker-indicator{filter:invert(1)}
+  .mr-home-search-submit{grid-column:1/-1;border:0;border-radius:30px;background:#32d6a0;color:#06140f;min-height:42px;font-size:11px;font-weight:850}
+  .mr-home-search-submit b{margin-left:7px}
+  .mr-home-search-note{font-size:9px;color:#77817d;margin-top:10px}
+  .mr-home-concierge{padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(circle at 50% 45%,#16382e 0%,#111b18 42%,#111315 76%)}
+  .mr-home-concierge-top{width:100%;display:flex;justify-content:space-between;gap:8px;color:#aeb8b3;font-size:8px;letter-spacing:.1em}
+  .mr-home-concierge-top b{font-weight:500;color:#32d6a0}
+  .mr-home-concierge-orb{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:26px 0 13px;background:radial-gradient(circle at 35% 30%,#b5ffe7,#32d6a0 52%,#0c5b43);box-shadow:0 0 34px #32d6a044;color:#063e2c;font-size:22px}
+  .mr-home-concierge h2{font-size:21px;line-height:1.15;margin:0 0 9px}
+  .mr-home-concierge p{font-size:10px;line-height:1.65;color:#a2aca7;max-width:260px}
+  .mr-home-concierge-prompts{display:grid;gap:7px;width:100%;margin-top:auto}
+  .mr-home-concierge-prompts button{border:1px solid #315247;border-radius:8px;padding:10px;background:#17231f;color:#dce9e3;text-align:left;font-size:10px}
+  .mr-home-lower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.7fr);gap:14px}
+  .mr-home-featured{padding:20px}
+  .mr-home-featured-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .mr-home-featured h2{font-size:23px;margin:5px 0 0}
+  .mr-home-featured-head>button{border:0;background:transparent;color:#32d6a0;font-size:10px}
+  .mr-home-car-content{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.25fr);align-items:center;gap:10px;min-height:235px}
+  .mr-home-car-copy{padding:12px 0}
+  .mr-home-car-kicker{font-size:9px;color:#8c9691;letter-spacing:.12em}
+  .mr-home-car-copy h3{font-size:25px;margin:8px 0}
+  .mr-home-car-copy p{font-size:10px;line-height:1.6;color:#98a29d;max-width:260px}
+  .mr-home-car-specs{display:flex;gap:18px;margin:18px 0}
+  .mr-home-car-specs span{display:grid;gap:5px}
+  .mr-home-car-specs small{font-size:8px;color:#77827d;letter-spacing:.1em}
+  .mr-home-car-specs b{font-size:12px}
+  .mr-home-available{color:#32d6a0}
+  .mr-home-car-cta,.mr-home-no-car button{border:0;border-radius:8px;background:#32d6a0;color:#06140f;padding:11px 14px;font-size:10px;font-weight:850}
+  .mr-home-car-image{height:220px;display:grid;place-items:center;overflow:hidden}
+  .mr-home-car-image img{width:100%;height:100%;object-fit:contain}
+  .mr-home-car-placeholder{width:100%;height:100%;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse,#25342e,#111315 68%)}
+  .mr-home-car-placeholder span{font-size:65px;font-weight:900;color:#32d6a0;letter-spacing:-.08em}
+  .mr-home-car-placeholder small{font-size:9px;letter-spacing:.18em;color:#8b9691}
+  .mr-home-no-car{padding:38px 0;text-align:center}
+  .mr-home-no-car p{font-size:11px;color:#8e9994}
+  .mr-home-pickup-card{padding:22px;background:linear-gradient(145deg,#17241f,#111315 70%)}
+  .mr-home-pickup-kicker{font-size:9px;letter-spacing:.15em;color:#32d6a0}
+  .mr-home-pickup-card h2{font-size:27px;line-height:1.05;margin:18px 0 10px}
+  .mr-home-pickup-card p{font-size:10px;line-height:1.6;color:#9da8a2}
+  .mr-home-pickup-steps{display:grid;gap:13px;margin:23px 0}
+  .mr-home-pickup-steps span{font-size:10px;color:#d4ddd8}
+  .mr-home-pickup-steps b{color:#32d6a0;margin-right:9px}
+  .mr-home-pickup-card>button{border:1px solid #37604f;background:transparent;color:#32d6a0;border-radius:8px;padding:10px 12px;font-size:10px}
+  .mr-home-activity{padding:15px 18px;display:flex;align-items:center;gap:20px}
+  .mr-home-activity h2{font-size:16px;margin:4px 0}
+  .mr-home-activity p{font-size:10px;color:#909b95;margin:0}
+  .mr-home-activity-stat{margin-left:auto;display:grid;text-align:center}
+  .mr-home-activity-stat b{font-size:22px}
+  .mr-home-activity-stat span{font-size:8px;color:#8a9690;letter-spacing:.12em}
+  .mr-home-activity>button{border:0;background:transparent;color:#32d6a0;font-size:10px}
+  .mr-home-footer{display:flex;justify-content:space-between;gap:10px;padding:7px 3px;color:#69736e;font-size:8px;letter-spacing:.1em}
+  @media(max-width:1050px){.mr-home-layout{grid-template-columns:190px minmax(0,1fr)}.mr-home-search-assist{grid-template-columns:1fr}.mr-home-concierge{min-height:240px}.mr-home-lower{grid-template-columns:1fr}.mr-home-pickup-card{min-height:220px}}
+  @media(max-width:700px){body.customer-mode .shell{width:calc(100% - 16px);padding-top:7px}.mr-home-layout{grid-template-columns:1fr;gap:9px}.mr-home-sidebar{min-height:0;padding:12px}.mr-home-brand{padding:2px 3px 10px;border-bottom:0}.mr-home-side-label,.mr-home-side-foot{display:none}.mr-home-side-nav{display:flex;overflow-x:auto;gap:5px;padding-top:8px}.mr-home-side-nav button{flex:0 0 auto;width:auto;padding:9px 10px;font-size:10px;white-space:nowrap}.mr-home-side-nav button b{width:auto}.mr-home-side-secondary{display:none}.mr-home-topbar{min-height:53px;padding:8px 10px;gap:9px}.mr-home-top-links{gap:10px;margin-left:0}.mr-home-top-links button{font-size:9px}.mr-home-search-card,.mr-home-featured,.mr-home-concierge,.mr-home-pickup-card{padding:15px}.mr-home-search-card h1{font-size:29px}.mr-home-periods{align-items:flex-start;flex-direction:column}.mr-period-switch{width:100%}.mr-period-switch button{flex:1}.mr-home-search-form{grid-template-columns:1fr 1fr}.mr-home-search-form label{padding:9px}.mr-home-search-form label small{display:none}.mr-home-car-content{grid-template-columns:1fr}.mr-home-car-image{height:180px;grid-row:1}.mr-home-car-copy h3{font-size:22px}.mr-home-activity{gap:10px;flex-wrap:wrap}.mr-home-activity>button{margin-left:auto}.mr-home-footer{font-size:7px}}
+  `;
+  document.head.appendChild(homeStyle);
   // Re-render after installing the customer presentation overrides.
   // The original page bootstraps before this final script executes.
   render();
