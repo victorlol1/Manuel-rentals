@@ -4612,27 +4612,6 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   @media(max-width:700px){body.customer-mode .shell{width:calc(100% - 16px);padding-top:7px}.mr-home-layout{grid-template-columns:1fr;gap:9px}.mr-home-sidebar{min-height:0;padding:12px}.mr-home-brand{padding:2px 3px 10px;border-bottom:0}.mr-home-side-label,.mr-home-side-foot{display:none}.mr-home-side-nav{display:flex;overflow-x:auto;gap:5px;padding-top:8px}.mr-home-side-nav button{flex:0 0 auto;width:auto;padding:9px 10px;font-size:10px;white-space:nowrap}.mr-home-side-nav button b{width:auto}.mr-home-side-secondary{display:none}.mr-home-topbar{min-height:53px;padding:8px 10px;gap:9px}.mr-home-top-links{gap:10px;margin-left:0}.mr-home-top-links button{font-size:9px}.mr-home-search-card,.mr-home-featured,.mr-home-concierge,.mr-home-pickup-card{padding:15px}.mr-home-search-card h1{font-size:29px}.mr-home-periods{align-items:flex-start;flex-direction:column}.mr-period-switch{width:100%}.mr-period-switch button{flex:1}.mr-home-search-form{grid-template-columns:1fr 1fr}.mr-home-search-form label{padding:9px}.mr-home-search-form label small{display:none}.mr-home-car-content{grid-template-columns:1fr}.mr-home-car-image{height:180px;grid-row:1}.mr-home-car-copy h3{font-size:22px}.mr-home-activity{gap:10px;flex-wrap:wrap}.mr-home-activity>button{margin-left:auto}.mr-home-footer{font-size:7px}}
   `;
 
-  .mr-home-astro{padding:20px;background:radial-gradient(ellipse at 80% 0%,#18392e 0%,#111a17 42%,#111315 78%);border:1px solid #273a32;border-radius:17px;display:flex;flex-direction:column;min-width:0;min-height:100%}
-  .mr-home-astro-head{display:flex;align-items:center;gap:10px}
-  .mr-home-astro-avatar{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b7ffe5,#31d69f 65%,#08704d);color:#073d2c;box-shadow:0 0 22px #32d6a044;font-size:19px}
-  .mr-home-astro-head>div:nth-child(2){min-width:0}
-  .mr-home-astro-head span{font-size:8px;letter-spacing:.14em;color:#91a69b}
-  .mr-home-astro-head h2{font-size:21px;line-height:1.1;margin:3px 0 0}
-  .mr-home-astro-head i{margin-left:auto;font-style:normal;color:#4ce0aa;font-size:8px;letter-spacing:.12em}
-  .mr-home-astro-intro{font-size:10px;line-height:1.6;color:#a5b1aa;margin:15px 0}
-  .mr-home-astro-prompts{display:flex;flex-wrap:wrap;gap:6px}
-  .mr-home-astro-prompts button{border:1px solid #385347;background:#1b2923;color:#dce9e1;border-radius:30px;padding:7px 9px;font-size:9px}
-  .mr-home-astro-log{display:grid;gap:8px;max-height:145px;overflow:auto;margin:14px 0 10px;padding-right:3px}
-  .mr-home-astro-bubble{display:grid;gap:4px;padding:9px 10px;border:1px solid #ffffff14;background:#ffffff08;border-radius:10px;font-size:10px;line-height:1.5;color:#e5ece7}
-  .mr-home-astro-bubble b{font-size:8px;letter-spacing:.12em;color:#59dcae}
-  .mr-home-astro-bubble.you{background:#17372b;border-color:#285b45}
-  .mr-home-astro-bubble.you b{color:#b9e9d2}
-  .mr-home-astro-compose{display:flex;gap:7px;margin-top:auto;padding:5px;border:1px solid #365246;border-radius:30px;background:#0d1712}
-  .mr-home-astro-compose input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f2f6f3;padding:7px 8px;font:inherit;font-size:10px}
-  .mr-home-astro-compose input::placeholder{color:#82928a}
-  .mr-home-astro-compose button{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#32d6a0;color:#062017;font-size:14px}
-  .mr-home-astro-note{margin-top:9px;color:#7f9187;font-size:8px;line-height:1.5}
-  @media(max-width:700px){.mr-home-astro{padding:15px}.mr-home-astro-log{max-height:125px}}
   document.head.appendChild(homeStyle);
   const cleanStyle=document.createElement("style");
   cleanStyle.textContent=`
@@ -4666,6 +4645,27 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   @media(max-width:1050px){.mr-home-layout{grid-template-columns:180px minmax(0,1fr)}.mr-home-search-assist{grid-template-columns:1fr}.mr-home-astro{min-height:260px}.mr-home-lower{grid-template-columns:1fr}}
   @media(max-width:700px){body.customer-mode.mr-home-active .shell{width:calc(100% - 18px);padding:8px 0 20px}.mr-home-layout{grid-template-columns:1fr;gap:9px}.mr-home-sidebar{padding:11px 10px}.mr-home-brand{padding:2px 3px 8px}.mr-home-topbar{min-height:49px}.mr-home-top-links{gap:8px}.mr-home-top-links button{font-size:8px}.mr-home-search-card{padding:16px}.mr-home-search-card h1{font-size:29px}.mr-home-astro{min-height:0}.mr-home-lower{gap:9px}.mr-home-featured,.mr-home-pickup-card{padding:15px}.mr-home-car-image{height:175px}.mr-home-footer{font-size:7px}}
   @media(prefers-reduced-motion:reduce){.mr-home-side-nav button,.mr-home-search-submit,.mr-home-car-cta{transition:none}}
+  .mr-home-astro{padding:20px;background:radial-gradient(ellipse at 80% 0%,#18392e 0%,#111a17 42%,#111315 78%);border:1px solid #273a32;border-radius:17px;display:flex;flex-direction:column;min-width:0;min-height:100%}
+  .mr-home-astro-head{display:flex;align-items:center;gap:10px}
+  .mr-home-astro-avatar{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b7ffe5,#31d69f 65%,#08704d);color:#073d2c;box-shadow:0 0 22px #32d6a044;font-size:19px}
+  .mr-home-astro-head>div:nth-child(2){min-width:0}
+  .mr-home-astro-head span{font-size:8px;letter-spacing:.14em;color:#91a69b}
+  .mr-home-astro-head h2{font-size:21px;line-height:1.1;margin:3px 0 0}
+  .mr-home-astro-head i{margin-left:auto;font-style:normal;color:#4ce0aa;font-size:8px;letter-spacing:.12em}
+  .mr-home-astro-intro{font-size:10px;line-height:1.6;color:#a5b1aa;margin:15px 0}
+  .mr-home-astro-prompts{display:flex;flex-wrap:wrap;gap:6px}
+  .mr-home-astro-prompts button{border:1px solid #385347;background:#1b2923;color:#dce9e1;border-radius:30px;padding:7px 9px;font-size:9px}
+  .mr-home-astro-log{display:grid;gap:8px;max-height:145px;overflow:auto;margin:14px 0 10px;padding-right:3px}
+  .mr-home-astro-bubble{display:grid;gap:4px;padding:9px 10px;border:1px solid #ffffff14;background:#ffffff08;border-radius:10px;font-size:10px;line-height:1.5;color:#e5ece7}
+  .mr-home-astro-bubble b{font-size:8px;letter-spacing:.12em;color:#59dcae}
+  .mr-home-astro-bubble.you{background:#17372b;border-color:#285b45}
+  .mr-home-astro-bubble.you b{color:#b9e9d2}
+  .mr-home-astro-compose{display:flex;gap:7px;margin-top:auto;padding:5px;border:1px solid #365246;border-radius:30px;background:#0d1712}
+  .mr-home-astro-compose input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f2f6f3;padding:7px 8px;font:inherit;font-size:10px}
+  .mr-home-astro-compose input::placeholder{color:#82928a}
+  .mr-home-astro-compose button{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#32d6a0;color:#062017;font-size:14px}
+  .mr-home-astro-note{margin-top:9px;color:#7f9187;font-size:8px;line-height:1.5}
+  @media(max-width:700px){.mr-home-astro{padding:15px}.mr-home-astro-log{max-height:125px}}
   `;
   document.head.appendChild(cleanStyle);
   // Re-render after installing the customer presentation overrides.
