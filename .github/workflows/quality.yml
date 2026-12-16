@@ -22,3 +22,5 @@ jobs:
           node-version: 22
       - name: Validate customer site, owner gate, PWA and inline JavaScript
         run: node scripts/validate-site.mjs
+      - name: Check customer portal extension JavaScript
+        run: node --check customer-portal.js
