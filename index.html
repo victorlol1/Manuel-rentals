@@ -4347,6 +4347,30 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
     nav.querySelectorAll("[data-page]").forEach(button => button.onclick = () => go(button.dataset.page));
   };
   let mrRentalPeriod = "daily";
+  let mrCustomerAstroMessages = [];
+  function mrCustomerAstroReply(question){
+    const q=String(question||"").toLowerCase();
+    if(/require|need to rent|requirements|license|age/.test(q)) return "To get started, you’ll generally need a valid driver’s license and contact details. Age, deposit, insurance, and any additional requirements depend on the vehicle and rental terms. Our team will confirm the exact requirements before approving your request.";
+    if(/reservation|book|booking|reserve|how.*work/.test(q)) return "Choose a vehicle, select your pickup and return dates, then submit a rental request. A request is not a confirmed reservation. MANUEL RENTALS will review it and contact you with availability, final pricing, and next steps.";
+    if(/extend|extension|longer|more time/.test(q)) return "Need more time with your vehicle? Send an extension request to our team before your scheduled return. Extensions depend on vehicle availability and must be approved.";
+    if(/payment|pay|deposit|refund|price|cost|fee/.test(q)) return "Vehicle listings show base rates. Your final quote may include a deposit, taxes, or other disclosed charges. We’ll confirm the full amount and accepted payment method before you agree. Astro can’t take payments or view billing details.";
+    if(/available|availability|dates|fleet|vehicle|car/.test(q)) return "You can browse the current fleet and send a request for your dates. Availability is only confirmed after our team reviews your request. Tap Browse fleet to see the vehicles currently listed.";
+    if(/pickup|return|drop.?off|location/.test(q)) return "Pickup and return arrangements are confirmed directly with you after your request is reviewed. Open Pickup & return for the current handoff guidance.";
+    if(/cancel|change|modify/.test(q)) return "For a cancellation or change, contact MANUEL RENTALS directly with your reservation details. Any applicable terms will be confirmed in your rental agreement.";
+    if(/human|person|contact|support|help/.test(q)) return "Absolutely. Use the Support section and send our team a message. Include your reservation reference if you already have one.";
+    if(/hello|hi|hey|good morning|good afternoon/.test(q)) return "Hey! Good to have you here. Are you looking for a vehicle, checking rental requirements, or sorting out an existing reservation?";
+    return "I can help with general questions about rental requirements, reservations, availability, payments, extensions, and pickup. For account-specific or confirmed booking information, our MANUEL RENTALS team can help through Support.";
+  }
+  function mrCustomerAstroAsk(question){
+    const value=String(question||"").trim(); if(!value)return;
+    mrCustomerAstroMessages.push({role:"you",text:value});
+    mrCustomerAstroMessages.push({role:"astro",text:mrCustomerAstroReply(value)});
+    mrCustomerAstroMessages=mrCustomerAstroMessages.slice(-8);
+    const log=document.getElementById("mrCustomerAstroLog");
+    if(log) log.innerHTML=mrCustomerAstroMessages.map(m=>'<div class="mr-home-astro-bubble '+(m.role==="you"?"you":"")+'"><b>'+(m.role==="you"?"YOU":"ASTRO")+'</b><span>'+safe(m.text)+'</span></div>').join("");
+    if(log)log.scrollTop=log.scrollHeight;
+    const field=document.getElementById("mrCustomerAstroQuestion");if(field)field.value="";
+  }
   function dashboard(){
     const requests = Array.isArray(customerBookings) ? customerBookings.slice().reverse() : [];
     const active = requests.find(x => ["confirmed","active"].includes(String(x.status).toLowerCase()));
@@ -4380,7 +4404,7 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
       '<label><span>▦ RETURN DATE</span><input type="date" name="returned" min="'+todayISO()+'" value="'+safe(mrSelectedReturn)+'" required></label>'+
       '<button class="mr-home-search-submit" type="submit">Search vehicles <b>↗</b></button></form>'+
       '<div class="mr-home-search-note">Availability is confirmed by MANUEL RENTALS after your request.</div></div>'+
-      '<aside class="mr-home-concierge"><div class="mr-home-concierge-top"><span>RENTAL CONCIERGE</span><b>MANUEL RENTALS</b></div><div class="mr-home-concierge-orb">✦</div><h2>Need a hand<br>choosing a ride?</h2><p>Tell us what you need. Our team can help with vehicle options, rental dates, and pickup details.</p><div class="mr-home-concierge-prompts"><button data-go="faq">What do I need to rent?</button><button data-go="contact">Ask about a vehicle ↗</button></div></aside></section>'+
+      '<aside class="mr-home-astro"><div class="mr-home-astro-head"><div class="mr-home-astro-avatar">✦</div><div><span>YOUR RENTAL ASSISTANT</span><h2>Meet Astro.</h2></div><i>ONLINE</i></div><p class="mr-home-astro-intro">Questions about renting? I can help you find your way around MANUEL RENTALS.</p><div class="mr-home-astro-prompts"><button type="button" data-customer-astro="What do I need to rent a vehicle?">What do I need to rent?</button><button type="button" data-customer-astro="How do reservations work?">How do reservations work?</button><button type="button" data-customer-astro="Can I extend my rental?">Can I extend my rental?</button></div><div class="mr-home-astro-log" id="mrCustomerAstroLog" aria-live="polite"><div class="mr-home-astro-bubble"><b>ASTRO</b><span>Hey there. I’m Astro, your MANUEL RENTALS assistant. What can I help you with?</span></div></div><form class="mr-home-astro-compose" id="mrCustomerAstroForm"><input id="mrCustomerAstroQuestion" maxlength="240" placeholder="Ask Astro a question…" aria-label="Ask Astro" autocomplete="off" required><button type="submit" aria-label="Send message">➤</button></form><small class="mr-home-astro-note">Astro can answer general rental questions. For booking-specific help, contact our team.</small></aside></section>'+
       '<section class="mr-home-lower"><article class="mr-home-featured"><div class="mr-home-featured-head"><div><span>THE COLLECTION</span><h2>Featured <em>vehicle</em></h2></div><button data-go="browse">View full fleet ↗</button></div>'+
       (car?'<div class="mr-home-car-content"><div class="mr-home-car-copy"><div class="mr-home-car-kicker">'+safe(car.year||"")+' '+safe(car.make||"")+'</div><h3>'+safe(car.name)+'</h3><p>A great option for your next trip. Send a request and our team will confirm availability.</p><div class="mr-home-car-specs"><span><small>DAILY RATE</small><b>'+money(car.rate)+'</b></span><span><small>STATUS</small><b class="mr-home-available">Available to request</b></span></div><button class="mr-home-car-cta" data-book="'+safe(car.id)+'">View vehicle & request ↗</button></div><div class="mr-home-car-image">'+vehiclePhoto+'</div></div>':'<div class="mr-home-no-car"><h3>Your next ride is waiting.</h3><p>Browse the fleet to see vehicles currently listed by MANUEL RENTALS.</p><button data-go="browse">Explore the fleet ↗</button></div>')+
       '</article><aside class="mr-home-pickup-card"><div class="mr-home-pickup-kicker">YOUR RENTAL, MADE SIMPLE</div><h2>Pickup &<br><em>return.</em></h2><p>We will confirm your handoff details directly after your rental request is reviewed.</p><div class="mr-home-pickup-steps"><span><b>01</b> Choose your vehicle</span><span><b>02</b> Confirm your dates</span><span><b>03</b> Arrange pickup</span></div><button data-go="handoff">View pickup guide ↗</button></aside></section>'+
@@ -4429,6 +4453,9 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   }
   function attachCustomerActions(){
     app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+    const customerAstroForm=document.getElementById("mrCustomerAstroForm");
+    if(customerAstroForm) customerAstroForm.onsubmit=e=>{e.preventDefault();mrCustomerAstroAsk(document.getElementById("mrCustomerAstroQuestion")?.value||"");};
+    app.querySelectorAll("[data-customer-astro]").forEach(b=>b.onclick=()=>mrCustomerAstroAsk(b.dataset.customerAstro));
     app.querySelectorAll("[data-period]").forEach(b=>b.onclick=()=>{
       mrRentalPeriod=b.dataset.period;
       app.querySelectorAll("[data-period]").forEach(x=>x.classList.toggle("active",x===b));
@@ -4584,6 +4611,28 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   @media(max-width:1050px){.mr-home-layout{grid-template-columns:190px minmax(0,1fr)}.mr-home-search-assist{grid-template-columns:1fr}.mr-home-concierge{min-height:240px}.mr-home-lower{grid-template-columns:1fr}.mr-home-pickup-card{min-height:220px}}
   @media(max-width:700px){body.customer-mode .shell{width:calc(100% - 16px);padding-top:7px}.mr-home-layout{grid-template-columns:1fr;gap:9px}.mr-home-sidebar{min-height:0;padding:12px}.mr-home-brand{padding:2px 3px 10px;border-bottom:0}.mr-home-side-label,.mr-home-side-foot{display:none}.mr-home-side-nav{display:flex;overflow-x:auto;gap:5px;padding-top:8px}.mr-home-side-nav button{flex:0 0 auto;width:auto;padding:9px 10px;font-size:10px;white-space:nowrap}.mr-home-side-nav button b{width:auto}.mr-home-side-secondary{display:none}.mr-home-topbar{min-height:53px;padding:8px 10px;gap:9px}.mr-home-top-links{gap:10px;margin-left:0}.mr-home-top-links button{font-size:9px}.mr-home-search-card,.mr-home-featured,.mr-home-concierge,.mr-home-pickup-card{padding:15px}.mr-home-search-card h1{font-size:29px}.mr-home-periods{align-items:flex-start;flex-direction:column}.mr-period-switch{width:100%}.mr-period-switch button{flex:1}.mr-home-search-form{grid-template-columns:1fr 1fr}.mr-home-search-form label{padding:9px}.mr-home-search-form label small{display:none}.mr-home-car-content{grid-template-columns:1fr}.mr-home-car-image{height:180px;grid-row:1}.mr-home-car-copy h3{font-size:22px}.mr-home-activity{gap:10px;flex-wrap:wrap}.mr-home-activity>button{margin-left:auto}.mr-home-footer{font-size:7px}}
   `;
+
+  .mr-home-astro{padding:20px;background:radial-gradient(ellipse at 80% 0%,#18392e 0%,#111a17 42%,#111315 78%);border:1px solid #273a32;border-radius:17px;display:flex;flex-direction:column;min-width:0;min-height:100%}
+  .mr-home-astro-head{display:flex;align-items:center;gap:10px}
+  .mr-home-astro-avatar{width:39px;height:39px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b7ffe5,#31d69f 65%,#08704d);color:#073d2c;box-shadow:0 0 22px #32d6a044;font-size:19px}
+  .mr-home-astro-head>div:nth-child(2){min-width:0}
+  .mr-home-astro-head span{font-size:8px;letter-spacing:.14em;color:#91a69b}
+  .mr-home-astro-head h2{font-size:21px;line-height:1.1;margin:3px 0 0}
+  .mr-home-astro-head i{margin-left:auto;font-style:normal;color:#4ce0aa;font-size:8px;letter-spacing:.12em}
+  .mr-home-astro-intro{font-size:10px;line-height:1.6;color:#a5b1aa;margin:15px 0}
+  .mr-home-astro-prompts{display:flex;flex-wrap:wrap;gap:6px}
+  .mr-home-astro-prompts button{border:1px solid #385347;background:#1b2923;color:#dce9e1;border-radius:30px;padding:7px 9px;font-size:9px}
+  .mr-home-astro-log{display:grid;gap:8px;max-height:145px;overflow:auto;margin:14px 0 10px;padding-right:3px}
+  .mr-home-astro-bubble{display:grid;gap:4px;padding:9px 10px;border:1px solid #ffffff14;background:#ffffff08;border-radius:10px;font-size:10px;line-height:1.5;color:#e5ece7}
+  .mr-home-astro-bubble b{font-size:8px;letter-spacing:.12em;color:#59dcae}
+  .mr-home-astro-bubble.you{background:#17372b;border-color:#285b45}
+  .mr-home-astro-bubble.you b{color:#b9e9d2}
+  .mr-home-astro-compose{display:flex;gap:7px;margin-top:auto;padding:5px;border:1px solid #365246;border-radius:30px;background:#0d1712}
+  .mr-home-astro-compose input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f2f6f3;padding:7px 8px;font:inherit;font-size:10px}
+  .mr-home-astro-compose input::placeholder{color:#82928a}
+  .mr-home-astro-compose button{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:#32d6a0;color:#062017;font-size:14px}
+  .mr-home-astro-note{margin-top:9px;color:#7f9187;font-size:8px;line-height:1.5}
+  @media(max-width:700px){.mr-home-astro{padding:15px}.mr-home-astro-log{max-height:125px}}
   document.head.appendChild(homeStyle);
   // Re-render after installing the customer presentation overrides.
   // The original page bootstraps before this final script executes.
