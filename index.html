@@ -4454,6 +4454,7 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
     };
   }
   render = function(){
+    document.body.classList.toggle("mr-home-active",mode==="customer" && page==="home");
     if(mode!=="customer" || !portalPages.includes(page)){baseRender();return;}
     document.body.classList.remove("owner-mode");
     document.body.classList.add("customer-mode");
@@ -4489,7 +4490,7 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   body.customer-mode header{background:#111315;border:1px solid #24282a;border-radius:15px;padding:13px 18px;margin-bottom:12px}
   body.customer-mode .brand{letter-spacing:.02em}
   body.customer-mode .brand span{color:#32d6a0}
-  body.customer-mode .nav{display:none}
+  body.customer-mode.mr-home-active .nav{display:none}
   .mr-home-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:14px;min-height:calc(100vh - 112px)}
   .mr-home-sidebar{background:#111315;border:1px solid #24282a;border-radius:17px;padding:20px 14px;display:flex;flex-direction:column;min-height:680px}
   .mr-home-brand{display:flex;align-items:center;gap:10px;padding:5px 4px 24px;border-bottom:1px solid #292d2f;font-size:13px;letter-spacing:.02em}
