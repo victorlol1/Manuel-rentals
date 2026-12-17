@@ -190,6 +190,18 @@ body.owner-mode .nav button.active b{text-shadow:0 0 12px #ff354b}
 .cc-expense-row small{font-size:9px;color:#9297a2;margin-top:3px}
 .cc-expense-row>b{font-size:12px;white-space:nowrap}
 
+
+/* FLEET INVENTORY / FLEET OPS SEPARATION */
+.fleet-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}
+.fleet-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:9px;margin-top:17px}
+.fleet-search{display:flex;align-items:center;gap:9px;min-width:0;padding:0 12px;border:1px solid #363944;border-radius:9px;background:#0b0d12;color:#9297a2}
+.fleet-search input{width:100%;min-width:0;min-height:43px;border:0;outline:0;background:transparent;color:#f5f6f8;font:inherit;font-size:11px}
+.fleet-toolbar select{width:100%;min-width:0;min-height:43px;padding:9px;border:1px solid #363944;border-radius:9px;background:#0b0d12;color:#f5f6f8;font:inherit;font-size:11px}
+.fleet-vehicle-card{padding:14px}
+.fleet-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid #292b33}
+.fleet-card-actions .btn{min-height:36px;padding:8px 11px;font-size:10px}
+@media(max-width:760px){.fleet-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fleet-toolbar{grid-template-columns:1fr}}
+
 /* VEHICLE HEALTH OPERATIONS */
 .vh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
 .vh-doc-panel{grid-column:1/-1}
@@ -1573,7 +1585,7 @@ function tabs(){
       ["fleet","🚘","Fleet"],
       ["lifecycle","◈","Asset Portfolio"],
       ["availability","▦","Availability & Pricing"],
-      ["maintenance","🔧","Vehicle Health"],
+      ["maintenance","🔧","Fleet Ops"],
       ["bookings","▤","Bookings"],
       ["handoffs","📸","Digital Handoffs"],
       ["customers","◉","Clients"],
@@ -2244,34 +2256,48 @@ function ownerOverview(){
 
 /* CUSTOMER AND OWNER PAGES */
 function carCard(c){
+  const statusKey=String(c.status||"Inactive").toLowerCase();
+  const searchable=[c.name,c.plate,c.color,c.location].filter(Boolean).join(" ");
   return `
-  <div class="card section">
+  <article class="card section fleet-vehicle-card" data-vehicle-status="${astroEscape(statusKey)}" data-vehicle-search="${astroEscape(searchable)}">
     <div class="vehicle">
       ${c.photoUrl
-        ? `<img src="${c.photoUrl}" alt="${c.name} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`
+        ? `<img src="${c.photoUrl}" alt="${astroEscape(c.name)} vehicle photo" loading="lazy" style="width:112px;height:84px;object-fit:cover;border-radius:12px;background:#20232a;flex-shrink:0">`
         : `<div class="caricon">🚘</div>`}
       <div style="flex:1;min-width:0">
-        <div class="row"><h3>${c.name}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${c.status}</span></div>
-        <div class="muted">${c.plate} · ${Number(c.miles).toLocaleString()} mi</div>
-        ${c.color?`<div class="muted">Color: ${c.color}</div>`:""}
-        <div class="muted">${c.location} · ${money(c.rate)}/day</div>
+        <div class="row"><h3>${astroEscape(c.name)}</h3><span class="status ${c.status==="Available"?"":c.status==="Rented"?"warn":"off"}">${astroEscape(c.status)}</span></div>
+        <div class="muted">${astroEscape(c.plate)} · ${Number(c.miles).toLocaleString()} mi</div>
+        ${c.color?`<div class="muted">Color: ${astroEscape(c.color)}</div>`:""}
+        <div class="muted">${astroEscape(c.location)} · ${money(c.rate)}/day</div>
       </div>
     </div>
-  </div>`;
+    <div class="fleet-card-actions">
+      <button class="btn secondary" type="button" data-edit="${astroEscape(c.id)}">Edit vehicle</button>
+      <button class="btn ghost" type="button" data-delete="${astroEscape(c.id)}">Remove</button>
+    </div>
+  </article>`;
 }
 
 /* UPDATED FLEET PAGE WITH REAL VEHICLE FORM */
 function fleet(){
+  const countStatus=(status)=>cars.filter(c=>String(c.status||"").toLowerCase()===status).length;
   return `
-  <div class="eyebrow">Asset management</div>
-  <h1>Your fleet.</h1>
-  <p class="sub">Manage your registered vehicles.</p>
-
-  ${databaseError?`<div class="notice">${databaseError}</div>`:""}
-  ${vehicleMessage?`<div class="notice">${vehicleMessage}</div>`:""}
-
+  <div class="command-head"><div><div class="eyebrow">Asset management / vehicle inventory</div><h1>Fleet.</h1><p class="sub">Your vehicle records live here. Add each vehicle once; Fleet Ops uses these same records for inspections, maintenance and readiness.</p></div><span class="live-chip"><i class="live-dot"></i> OWNER INVENTORY</span></div>
+  <div class="fleet-stats">
+    <div class="command-stat accent"><div class="kicker">TOTAL VEHICLES</div><div class="value">${cars.length}</div><div class="delta">Registered fleet assets</div></div>
+    <div class="command-stat"><div class="kicker">AVAILABLE</div><div class="value">${countStatus("available")}</div><div class="delta">Ready for booking</div></div>
+    <div class="command-stat"><div class="kicker">RENTED</div><div class="value">${countStatus("rented")}</div><div class="delta">Currently assigned</div></div>
+    <div class="command-stat"><div class="kicker">NEEDS ATTENTION</div><div class="value">${countStatus("maintenance")+countStatus("inactive")}</div><div class="delta">Maintenance or inactive</div></div>
+  </div>
+  ${databaseError?`<div class="notice">${astroEscape(databaseError)}</div>`:""}
+  ${vehicleMessage?`<div class="notice">${astroEscape(vehicleMessage)}</div>`:""}
+  <div class="fleet-toolbar">
+    <label class="fleet-search"><span>⌕</span><input id="fleetSearch" type="search" placeholder="Search make, model, plate or color" autocomplete="off"></label>
+    <select id="fleetStatusFilter" aria-label="Filter vehicles by status"><option value="all">All statuses</option><option value="available">Available</option><option value="rented">Rented</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>
+  </div>
   <div class="actions">
     <button class="btn" id="addCar" type="button" ${databaseLoading||vehicleSaving?"disabled":""}>＋ Add vehicle</button>
+    <button class="btn secondary" type="button" data-go="maintenance">Open Fleet Ops ↗</button>
   </div>
 
   <form id="vehicleForm" class="card section hidden">
@@ -2459,8 +2485,8 @@ function maintenancePage(){
   const attention=vehicleInspections.filter(r=>r.condition!=="good").length;
   return `
   <div class="eyebrow">Fleet operations / asset protection</div>
-  <h1>Vehicle Health<span>.</span></h1>
-  <p class="sub">Service history, rental inspections and critical document deadlines — all tied to each vehicle.</p>
+  <h1>Fleet Ops<span>.</span></h1>
+  <p class="sub">Manage the day-to-day condition of every vehicle: maintenance, inspections, damage reports and document deadlines. All records connect to your Fleet inventory.</p>
   ${maintenanceMessage?`<div class="notice">${astroEscape(maintenanceMessage)}</div>`:""}
   ${maintenanceSaving?'<div class="vh-saving">Saving vehicle health record…</div>':""}
   <div class="vh-stats">
@@ -3378,6 +3404,19 @@ function render(){
   const add = document.getElementById("addCar");
   const vehicleForm = document.getElementById("vehicleForm");
   const cancelVehicle = document.getElementById("cancelVehicle");
+  const fleetSearch=document.getElementById("fleetSearch");
+  const fleetStatusFilter=document.getElementById("fleetStatusFilter");
+  const applyFleetFilters=()=>{
+    const term=(fleetSearch?.value||"").trim().toLowerCase();
+    const status=fleetStatusFilter?.value||"all";
+    app.querySelectorAll(".fleet-vehicle-card").forEach(card=>{
+      const matchesText=(card.dataset.vehicleSearch||"").toLowerCase().includes(term);
+      const matchesStatus=status==="all"||card.dataset.vehicleStatus===status;
+      card.classList.toggle("hidden",!(matchesText&&matchesStatus));
+    });
+  };
+  if(fleetSearch)fleetSearch.addEventListener("input",applyFleetFilters);
+  if(fleetStatusFilter)fleetStatusFilter.addEventListener("change",applyFleetFilters);
 
   app.querySelectorAll("[data-edit]").forEach(button => {
     button.onclick = () => openVehicleEditor(button.dataset.edit);
