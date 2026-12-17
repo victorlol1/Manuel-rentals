@@ -1166,6 +1166,47 @@ body.owner-mode .notice{background:#211a16;border-color:#68513a;color:#e7d0ad}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="astro-neural-redesign">
+body.owner-mode .manuel-ai{position:relative;overflow:hidden;border:1px solid #244d73!important;border-radius:18px!important;background:radial-gradient(ellipse at 12% 38%,rgba(43,129,220,.19),transparent 38%),radial-gradient(ellipse at 88% 0%,rgba(130,83,230,.13),transparent 35%),linear-gradient(135deg,#071321,#0b1b2d 52%,#101629)!important;box-shadow:0 18px 48px #0007,inset 0 1px #ffffff0d!important}
+body.owner-mode .manuel-ai:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#73b4eb20 1px,transparent 1px),linear-gradient(90deg,#73b4eb20 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,#000,transparent 75%)}
+body.owner-mode .manuel-ai-head{position:relative;z-index:1;gap:18px;align-items:center}
+body.owner-mode .astro-neural-avatar{position:relative;display:grid;place-items:center;width:104px;height:104px;flex:none;border-radius:50%;isolation:isolate;background:radial-gradient(circle,#418feb3d,#0f264d4d 55%,transparent 72%);filter:drop-shadow(0 0 16px #419cff3d)}
+body.owner-mode .astro-neural-avatar svg{position:relative;z-index:2;width:82px;height:82px;overflow:visible;animation:astroBrainFloat 5s ease-in-out infinite}
+body.owner-mode .astro-neural-orbit{position:absolute;inset:7px;border:1px solid #69beff4d;border-radius:50%;box-shadow:0 0 18px #469cff1f,inset 0 0 18px #469cff14}
+body.owner-mode .astro-neural-orbit-a{transform:rotateX(68deg) rotateZ(-22deg);animation:astroOrbit 12s linear infinite}
+body.owner-mode .astro-neural-orbit-b{inset:15px;transform:rotateY(68deg) rotateZ(28deg);border-color:#ad81ff61;animation:astroOrbitReverse 15s linear infinite}
+body.owner-mode .astro-brain-shell{animation:astroBrainGlow 3.2s ease-in-out infinite alternate}
+body.owner-mode .astro-neural-nodes circle{animation:astroNodeBlink 2.6s ease-in-out infinite alternate}
+body.owner-mode .astro-neural-nodes circle:nth-child(3n){animation-delay:.7s}
+body.owner-mode .astro-neural-nodes circle:nth-child(2n){animation-delay:1.3s}
+body.owner-mode .astro-brain-pulse{transform-origin:60px 59px;animation:astroCorePulse 2.2s ease-in-out infinite}
+body.owner-mode .manuel-ai-title{font-size:clamp(25px,3vw,32px)!important;letter-spacing:-.055em!important}
+body.owner-mode .manuel-ai-kicker{color:#80caff!important;letter-spacing:.22em!important}
+body.owner-mode .manuel-ai-status{border-color:#32658d!important;border-radius:20px;color:#a8d8ff!important;background:#15426747;padding:7px 10px}
+body.owner-mode .manuel-ai-copy{position:relative;z-index:1;color:#a9bdd0!important}
+body.owner-mode .manuel-ai-prompts,body.owner-mode .astro-tools,body.owner-mode .astro-memory-form,body.owner-mode .astro-saved-memory,body.owner-mode .astro-chat-log,body.owner-mode .manuel-ai-compose,body.owner-mode .manuel-ai-note{position:relative;z-index:1}
+body.owner-mode .manuel-ai-prompts button{border:1px solid #294b6b!important;border-radius:9px;background:#0d273fba!important;color:#cce7ff!important}
+body.owner-mode .manuel-ai-prompts button:hover{border-color:#63b9ff!important;background:#123452!important}
+body.owner-mode .astro-chat-log{border:1px solid #203a53;border-radius:12px;padding:10px;background:#040d1794}
+body.owner-mode .astro-message.bot{border-left:2px solid #65baff;background:#1b436357}
+body.owner-mode .astro-message b{color:#83caff!important}
+body.owner-mode .manuel-ai-compose{border:1px solid #315878!important;border-radius:12px;background:#040f1bcc!important}
+body.owner-mode .manuel-ai-compose button{border-radius:8px;background:linear-gradient(135deg,#63baff,#8b8aff)!important;color:#061323!important}
+body.owner-mode .astro-memory-form input{border-color:#29445e;background:#071321}
+body.owner-mode .astro-memory-form button,body.owner-mode .astro-tools button{border-color:#294b6b;background:#102943;color:#cce7ff}
+body.owner-mode .mr-ref-astro-orb{position:relative;background:radial-gradient(circle at 50% 48%,#d8f4ff 0 5%,#70c9ff 7%,#287cdb 26%,#5b4db4 48%,#071a35 70%)!important;box-shadow:0 0 0 7px #328bff16,0 0 32px #328bff9c!important;animation:astroOrbBreathe 3s ease-in-out infinite}
+body.owner-mode .mr-ref-astro-orb:before,body.owner-mode .mr-ref-astro-orb:after{content:"";position:absolute;inset:9px;border:1px solid #c6eaff9c;border-radius:44% 56% 48% 52%;transform:rotate(35deg);box-shadow:inset 0 0 9px #a8deff55}
+body.owner-mode .mr-ref-astro-orb:after{inset:16px;transform:rotate(-38deg);border-color:#c1a6ffb0}
+@keyframes astroBrainFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes astroOrbit{to{transform:rotateX(68deg) rotateZ(338deg)}}
+@keyframes astroOrbitReverse{to{transform:rotateY(68deg) rotateZ(-332deg)}}
+@keyframes astroBrainGlow{from{filter:drop-shadow(0 0 3px #50acff59)}to{filter:drop-shadow(0 0 9px #7588ffbf)}}
+@keyframes astroNodeBlink{from{opacity:.48}to{opacity:1}}
+@keyframes astroCorePulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+@keyframes astroOrbBreathe{0%,100%{filter:brightness(.9)}50%{filter:brightness(1.25)}}
+@media(max-width:600px){body.owner-mode .astro-neural-avatar{width:78px;height:78px}body.owner-mode .astro-neural-avatar svg{width:65px;height:65px}body.owner-mode .manuel-ai-head{gap:12px;flex-wrap:wrap}body.owner-mode .manuel-ai-status{margin-left:0}body.owner-mode .manuel-ai{padding:17px!important}}
+@media(prefers-reduced-motion:reduce){body.owner-mode .astro-neural-avatar svg,body.owner-mode .astro-neural-orbit,body.owner-mode .astro-brain-shell,body.owner-mode .astro-neural-nodes circle,body.owner-mode .astro-brain-pulse,body.owner-mode .mr-ref-astro-orb{animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -2168,7 +2209,7 @@ function ownerOverview(){
   </section>
   <section class="manuel-ai" aria-label="Astro operations assistant">
     <div class="manuel-ai-head">
-      <div class="manuel-ai-mark" aria-hidden="true">✦</div>
+      <div class="astro-neural-avatar" role="img" aria-label="Astro neural intelligence core"><span class="astro-neural-orbit astro-neural-orbit-a"></span><span class="astro-neural-orbit astro-neural-orbit-b"></span><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><defs><linearGradient id="astroBrainFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7e7ff"/><stop offset=".5" stop-color="#5a9eff"/><stop offset="1" stop-color="#9a76ff"/></linearGradient><filter id="astroBrainGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path class="astro-brain-shell" d="M59 17c-8-9-22-5-25 5-11-2-20 8-17 19-10 8-8 23 2 29-4 12 5 23 17 22 5 11 18 13 26 4 8 9 22 7 26-4 12 1 21-10 17-22 10-7 12-21 2-29 3-11-6-21-17-19-3-10-17-14-25-5z" fill="url(#astroBrainFill)" fill-opacity=".13" stroke="url(#astroBrainFill)" stroke-width="2.2" filter="url(#astroBrainGlow)"/><path d="M59 19c-5 9-2 15 3 19-8 5-8 13-2 18-7 7-7 16-1 24-4 6-4 11 1 17M34 23c8 2 11 9 8 16-8 1-12 7-9 14-8 5-8 14-1 19-4 7-1 15 6 18M85 23c-8 2-11 9-8 16 8 1 12 7 9 14 8 5 8 14 1 19 4 7 1 15-6 18" fill="none" stroke="#a8dfff" stroke-width="1.5" stroke-linecap="round"/><g class="astro-neural-lines" fill="none" stroke="#8bd8ff" stroke-width="1.35" stroke-linecap="round"><path d="M27 43l15 7 10-11 8 7 14-10 13 8M25 69l17-4 10 12 8-9 13 8 17-10M42 28l8 11M77 28l-3 8M42 89l10-12M78 88l-5-12"/></g><g class="astro-neural-nodes" fill="#e5f8ff" filter="url(#astroBrainGlow)"><circle cx="27" cy="43" r="2.6"/><circle cx="42" cy="50" r="2.4"/><circle cx="52" cy="39" r="2.7"/><circle cx="60" cy="46" r="2.4"/><circle cx="74" cy="36" r="2.7"/><circle cx="87" cy="44" r="2.5"/><circle cx="25" cy="69" r="2.5"/><circle cx="42" cy="65" r="2.7"/><circle cx="52" cy="77" r="2.4"/><circle cx="60" cy="68" r="3"/><circle cx="73" cy="76" r="2.6"/><circle cx="90" cy="66" r="2.5"/><circle cx="42" cy="89" r="2.3"/><circle cx="78" cy="88" r="2.4"/></g><circle class="astro-brain-pulse" cx="60" cy="59" r="5" fill="#f3fbff"/></svg></div>
       <div><div class="manuel-ai-kicker">MANUEL RENTALS / ASTRO INTELLIGENCE</div><h2 class="manuel-ai-title">Astro.</h2></div>
       <span class="manuel-ai-status">OWNER OPERATIONS · LIVE DATA</span>
     </div>
