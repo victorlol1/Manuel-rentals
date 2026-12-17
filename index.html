@@ -4217,6 +4217,7 @@ function mrFleet(){const rows=cars.map(c=>'<div class="hq-record"><div><b>'+mrEs
 function astroBuildProactiveInsights(){
  const now=new Date(),soon24=new Date(now.getTime()+24*3600000),soon7=new Date(now.getTime()+7*86400000),today=now.toISOString().slice(0,10),in30=new Date(now.getTime()+30*86400000).toISOString().slice(0,10),items=[];
  const add=(rank,title,detail,target,action)=>items.push({rank,title,detail,target,action});
+ if(typeof mrRecoveryCandidates==="function")mrRecoveryCandidates().filter(c=>c.lateCount>=2).forEach(c=>add(0,"Repeat late-return pattern detected",c.name+" · "+c.lateCount+" late rental events · "+c.currentOverdueCount+" currently overdue. Open an owner-led recovery review; no vehicle controls are available.","recovery","Review case"));
  const pending=bookings.filter(b=>String(b.status).toLowerCase()==="pending");
  if(pending.length){
   const oldest=pending.reduce((best,b)=>!best||new Date(b.createdAt||now)<new Date(best.createdAt||now)?b:best,null);
