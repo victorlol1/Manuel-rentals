@@ -3382,7 +3382,7 @@ async function paLoadLaunchItems(){
   paLaunchLoading=true;
   const {data,error}=await supabaseClient.from("launch_readiness_items").select("*").order("category").order("title");
   paLaunchLoading=false;
-  if(error){paLaunchMessage="Could not load checklist: "+error.message;return;}
+  if(error){paLaunchMessage="Could not load checklist: "+error.message;paLaunchLoaded=true;return;}
   paLaunchItems=data||[];paLaunchLoaded=true;
 }
 /* RENDER APPLICATION */
