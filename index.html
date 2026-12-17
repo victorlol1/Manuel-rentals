@@ -4921,5 +4921,26 @@ body.owner-mode .vh-status.bad{border-color:#71313c;color:#ff8996}
 }
 </style>
 
+
+<style id="mr-owner-mobile-cockpit">
+/* Clear owner-only cockpit identity on compact screens */
+@media(max-width:760px){
+  body.owner-mode{background:#080d13!important;background-image:radial-gradient(ellipse at 90% 0%,#19334a 0,transparent 44%),linear-gradient(180deg,#0a1119,#080c12 70%)!important}
+  body.owner-mode .top{border-bottom:1px solid #2b4054!important;padding:13px 0 12px!important}
+  body.owner-mode .top .brand{display:flex!important;align-items:center;gap:8px;color:#f0f6fc!important;font-size:12px!important;letter-spacing:.16em!important}
+  body.owner-mode .top .brand:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#8db9e3;box-shadow:0 0 13px #8db9e3}
+  body.owner-mode .top .pill{font-size:8px!important;padding:6px 8px!important}
+  body.owner-mode #app:before{content:"FLEET CONTROL  /  OWNER OPERATIONS";display:flex;align-items:center;gap:9px;margin:15px 0 3px;padding:10px 12px;border:1px solid #30485f;border-radius:9px;background:linear-gradient(100deg,#14283a,#0d1722);color:#b9d7f2;font-size:9px;font-weight:900;letter-spacing:.15em}
+  body.owner-mode #app:after{content:"LIVE SYSTEM  •  MANUEL RENTALS";display:block;margin:18px 0 8px;padding-top:10px;border-top:1px solid #26394b;color:#71869a;font-size:8px;font-weight:800;letter-spacing:.14em}
+  body.owner-mode .command-head{align-items:flex-start!important;flex-direction:column!important;gap:9px!important;margin:16px 0 15px!important}
+  body.owner-mode .command-head h1{font-size:31px!important;letter-spacing:-.045em!important}
+  body.owner-mode .command-stat,body.owner-mode .command-panel,body.owner-mode .cc-priority-panel,body.owner-mode .cc-intel-card{background:linear-gradient(145deg,#131f2b,#0e151e)!important;border-color:#2d4358!important;box-shadow:0 8px 24px #0003}
+  body.owner-mode .nav{background:#09121cf5!important;border-top:1px solid #36516a!important}
+  body.owner-mode .nav button{color:#9aafc3!important}
+  body.owner-mode .nav button.active{background:#172b3e!important;color:#f0f7ff!important;border:1px solid #456783!important}
+  body.owner-mode .nav button.active b{background:#294660!important;border-color:#6e9bc2!important;color:#e4f2ff!important}
+}
+</style>
+
 </body>
 </html>
