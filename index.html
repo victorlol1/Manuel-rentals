@@ -1042,6 +1042,105 @@ body.customer-mode .nav button{flex:0 0 auto;min-width:72px;padding:8px 10px;whi
 @media(max-width:700px){body.customer-mode .shell{padding:14px 13px 105px}.mr-welcome{min-height:unset;grid-template-columns:1fr;padding:28px 23px 24px}.mr-welcome-art{min-height:130px;margin-top:10px}.mr-art-ring{width:120px;height:120px}.mr-art-word{font-size:78px}.mr-art-caption{bottom:7px}.mr-welcome h1{font-size:53px}.mr-hero-index{top:14px;right:14px;font-size:7px}.mr-promise-strip{margin-bottom:48px}.mr-promise-strip>div{padding:13px 9px;gap:7px;display:grid}.mr-promise-strip b{font-size:14px}.mr-promise-strip span{font-size:9px;line-height:1.4}.mr-section-heading{align-items:flex-end}.mr-fleet-count strong{font-size:21px}.mr-fleet-count span{font-size:7px}.mr-filter-row{align-items:flex-start;flex-direction:column}.mr-sort{align-self:flex-end}.mr-car-grid{grid-template-columns:1fr;gap:13px}.mr-car-photo{height:220px}.mr-car-info{padding:15px}.mr-bottom-promo{margin-top:48px}.mr-promo-mark{font-size:44px}.mr-how-grid{grid-template-columns:1fr}.mr-request-card{align-items:flex-start;padding:13px;gap:10px}.mr-request-price{display:none}.mr-booking-modal h2{font-size:29px}}
 @media(max-width:380px){.mr-filters button{padding:7px 8px;font-size:9px}.mr-welcome h1{font-size:47px}.mr-trust-row{gap:9px;font-size:8px}.mr-booking-form{grid-template-columns:1fr}.mr-form-wide{grid-column:auto}.mr-fleet-count{display:none}}
 @media(prefers-reduced-motion:reduce){.mr-car-card,.mr-car-photo img{transition:none}.mr-loader{animation:none}}
+
+
+/* MANUEL RENTALS — OWNER COMMAND CENTER VISUAL REFINEMENT */
+body.owner-mode{
+  --mr-accent:#78a9d8;--mr-accent-soft:#b7d3ee;--mr-accent-deep:#315779;
+  --mr-ink:#080b10;--mr-surface:#10151d;--mr-surface-2:#151c26;
+  --mr-stroke:#263342;--mr-muted:#8998a9;
+  background:#080b10!important;
+  background-image:radial-gradient(ellipse at 78% -8%,#1b3148 0,transparent 34%),linear-gradient(145deg,#090d13,#080b10 68%)!important;
+  color:#edf3f9;
+}
+body.owner-mode .shell{max-width:1540px;padding:26px 24px 34px}
+body.owner-mode .top{border-bottom:1px solid #263342;padding:9px 2px 19px}
+body.owner-mode .brand{font-size:13px;letter-spacing:.19em;color:#f1f5fa}
+body.owner-mode .brand span{color:#8db9e3!important;text-shadow:0 0 18px #78a9d844!important}
+body.owner-mode .pill{background:#101923;border:1px solid #31465b;color:#b5c7d9;border-radius:7px;letter-spacing:.08em}
+body.owner-mode .nav{position:sticky;top:10px;bottom:auto;z-index:20;margin:14px 0 24px;padding:7px;background:#0d131bf2;border:1px solid #263647;border-radius:12px;box-shadow:0 12px 35px #0005;backdrop-filter:blur(18px)}
+body.owner-mode .navinner{max-width:none;justify-content:flex-start;gap:5px;overflow-x:auto;scrollbar-width:thin}
+body.owner-mode .nav button{min-width:82px;padding:9px 11px;border-radius:8px;color:#8e9dad;font-size:10px;letter-spacing:.025em;transition:background .18s,color .18s}
+body.owner-mode .nav button:hover{background:#182331;color:#e8f2fc}
+body.owner-mode .nav button.active{background:linear-gradient(145deg,#1b2c3e,#152232);color:#dcecff;box-shadow:inset 0 0 0 1px #42617e}
+body.owner-mode .nav button.active b{color:#9bc4eb;text-shadow:none}
+body.owner-mode .nav b{font-size:15px;margin-bottom:4px}
+body.owner-mode .command-head{align-items:center;margin:28px 0 22px}
+body.owner-mode .command-head h1{font-size:clamp(30px,4vw,43px);font-weight:680;letter-spacing:-.055em;color:#f0f5fa}
+body.owner-mode .command-head h1 span{color:#8eb9e1}
+body.owner-mode .command-head .sub{color:#93a1b1;font-size:13px;line-height:1.65}
+body.owner-mode .eyebrow{color:#8db9e3;letter-spacing:.17em;font-size:9px}
+body.owner-mode .live-chip{background:#101b27;border:1px solid #344e68;color:#b6d4f1;border-radius:7px}
+body.owner-mode .live-dot{background:#80b7e8;box-shadow:0 0 12px #80b7e8}
+body.owner-mode .command-grid{gap:14px}
+body.owner-mode .command-stat,
+body.owner-mode .command-panel,
+body.owner-mode .cc-priority-panel{
+  background:linear-gradient(150deg,#141c26,#0e141d)!important;
+  border:1px solid #29394a!important;border-radius:12px!important;
+  box-shadow:0 8px 24px #0002!important;
+}
+body.owner-mode .command-stat{min-height:118px;padding:18px}
+body.owner-mode .command-stat:after{border-color:#8db9e311;box-shadow:0 0 0 14px #8db9e308,0 0 0 28px #8db9e304}
+body.owner-mode .command-stat .kicker{color:#94a6b8;font-size:9px;letter-spacing:.15em}
+body.owner-mode .command-stat .value{color:#f0f5fa;font-size:29px;font-weight:680}
+body.owner-mode .command-stat .delta{color:#8797a8;font-size:10px}
+body.owner-mode .command-stat.accent{border-color:#45617e!important;box-shadow:inset 0 1px #a8d2f51a,0 8px 24px #0002!important}
+body.owner-mode .command-stat.accent .value{color:#a9cdec}
+body.owner-mode .command-columns{gap:14px;margin-top:16px}
+body.owner-mode .command-panel{padding:19px}
+body.owner-mode .command-panel h2{color:#e5edf5;font-size:11px;letter-spacing:.14em}
+body.owner-mode .panel-top{margin-bottom:17px}
+body.owner-mode .mini-tag{background:#142131;border-color:#344e68;color:#b5d3ef;border-radius:5px}
+body.owner-mode .section{margin-top:17px}
+body.owner-mode .card{background:#111923;border-color:#2a3948;border-radius:12px}
+body.owner-mode .btn{background:linear-gradient(135deg,#8bb8e2,#5e8ebc);color:#07111c;border-radius:8px;font-weight:750;box-shadow:0 5px 15px #5b91c522}
+body.owner-mode .btn.secondary{background:#182330;border:1px solid #35495e;color:#dce8f4;box-shadow:none}
+body.owner-mode .btn.ghost{background:transparent;border:1px solid #34465a;color:#aab9c9;box-shadow:none}
+body.owner-mode button:not(.nav button):focus-visible,
+body.owner-mode input:focus-visible,body.owner-mode select:focus-visible,body.owner-mode textarea:focus-visible{outline:2px solid #8db9e3;outline-offset:2px}
+body.owner-mode input,body.owner-mode select,body.owner-mode textarea,
+body.owner-mode .field input,body.owner-mode .field select{
+  background:#0b1119;border:1px solid #2c3d4f;color:#e9f1f8;border-radius:8px;
+}
+body.owner-mode input::placeholder,body.owner-mode textarea::placeholder{color:#718195}
+body.owner-mode .field label{color:#9aabbd}
+body.owner-mode .muted,body.owner-mode .label,body.owner-mode .tiny{color:#91a0b1}
+body.owner-mode .divider{border-color:#293746}
+body.owner-mode .status{background:#17352d;color:#8ed4b4}
+body.owner-mode .status.warn{background:#352c1b;color:#e7c27b}
+body.owner-mode .status.off{background:#382128;color:#e99aa4}
+body.owner-mode .command-vehicle{border-color:#293746}
+body.owner-mode .command-vehicle strong{color:#e8eff6}
+body.owner-mode .command-vehicle small{color:#8e9daf}
+body.owner-mode .command-note{background:#151d27;border-color:#34475b;color:#b7c7d7}
+body.owner-mode .ai-box{background:linear-gradient(145deg,#142333,#101923);border-color:#3b5874}
+body.owner-mode .ai-title{color:#e5f0fa}
+body.owner-mode .ai-orb{border-color:#9bc6ed;background:radial-gradient(circle,#d4eaff,#76a9d6 58%,#284a69);box-shadow:0 0 18px #78a9d844}
+body.owner-mode .ai-box p{color:#a9b9c9}
+body.owner-mode .cc-priority-mark{background:#9eb8d2;box-shadow:0 0 10px #9eb8d244}
+body.owner-mode .cc-priority-mark.rank-0{background:#e3a0a6;box-shadow:0 0 10px #e3a0a644}
+body.owner-mode .cc-priority-mark.rank-1{background:#d7b887;box-shadow:0 0 10px #d7b88744}
+body.owner-mode .cc-priority-copy strong{color:#e9f0f7}
+body.owner-mode .cc-priority-copy small{color:#91a0b1}
+body.owner-mode .cc-priority-action{border-color:#3c5873;background:#142131;color:#c2d9ee;border-radius:7px}
+body.owner-mode table{border-color:#2b3b4c}
+body.owner-mode th{color:#a8bacb;background:#121c27}
+body.owner-mode td{color:#d7e1eb;border-color:#263646}
+body.owner-mode .notice{background:#211a16;border-color:#68513a;color:#e7d0ad}
+@media(max-width:760px){
+ body.owner-mode .shell{padding:16px 12px 24px}
+ body.owner-mode .nav{position:sticky;top:5px;margin:10px 0 19px;padding:5px}
+ body.owner-mode .nav button{min-width:68px;padding:8px 7px;font-size:9px}
+ body.owner-mode .command-head{align-items:flex-start;flex-direction:column;margin:22px 0 16px}
+ body.owner-mode .command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.owner-mode .command-stat{min-height:100px;padding:13px}
+ body.owner-mode .command-stat .value{font-size:25px}
+ body.owner-mode .command-columns{grid-template-columns:1fr}
+ body.owner-mode .command-panel{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){body.owner-mode *{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
