@@ -1582,6 +1582,7 @@ function tabs(){
       ["profit","$","Financial Intelligence"],
       ["documents","▤","Document Vault"],
       ["astrohq","✦","Astro"],
+      ["recovery","↗","Recovery Review"],
       ["security","⌑","Security & Audit"],
       ["settings","⚙","Settings"]
     ]
@@ -4232,6 +4233,93 @@ function astroBuildProactiveInsights(){
  items.sort((a,b)=>a.rank-b.rank);
  return items.slice(0,10);
 }
+/* VEHICLE RECOVERY REVIEW — DETECTION + HUMAN-LED CASE MANAGEMENT */
+let mrRecoveryCases=[],mrRecoveryEvents=[],mrRecoveryLoaded=false,mrRecoveryBusy=false,mrRecoveryMessage="";
+async function mrLoadRecoveryCases(){
+  if(!isAuthorizedOwner()||mrRecoveryBusy)return false;
+  mrRecoveryBusy=true;
+  const [casesResult,eventsResult]=await Promise.all([
+    supabaseClient.from("vehicle_recovery_cases").select("*").order("updated_at",{ascending:false}).limit(150),
+    supabaseClient.from("vehicle_recovery_case_events").select("*").order("created_at",{ascending:false}).limit(300)
+  ]);
+  mrRecoveryBusy=false;
+  if(casesResult.error){mrRecoveryMessage="Recovery review data could not load: "+casesResult.error.message;mrRecoveryLoaded=false;return false;}
+  mrRecoveryCases=casesResult.data||[];
+  mrRecoveryEvents=eventsResult.error?[]:(eventsResult.data||[]);
+  mrRecoveryMessage=eventsResult.error?"Case history is temporarily unavailable: "+eventsResult.error.message:"";
+  mrRecoveryLoaded=true;
+  return true;
+}
+function mrRecoveryCandidates(){
+  const now=Date.now(),groups=new Map();
+  bookings.forEach(b=>{
+    const due=b.returnISO?new Date(b.returnISO):null;
+    if(!due||!Number.isFinite(due.getTime()))return;
+    const status=String(b.status||"").toLowerCase();
+    const actual=b.actualReturnDate?new Date(b.actualReturnDate):null;
+    const currentlyOverdue=!actual&&due.getTime()<now&&["confirmed","active","rented","in_progress","in progress"].includes(status);
+    const returnedLate=!!(actual&&Number.isFinite(actual.getTime())&&actual.getTime()>due.getTime());
+    if(!currentlyOverdue&&!returnedLate)return;
+    const email=String(b.email||"").trim().toLowerCase();
+    const phone=String(b.phone||"").replace(/\D/g,"");
+    const name=String(b.customer||"Customer").trim();
+    const key=email?"email:"+email:phone?"phone:"+phone:"name:"+name.toLowerCase()+"|vehicle:"+String(b.vehicleId||"");
+    if(!groups.has(key))groups.set(key,{key,name,email:b.email||"",phone:b.phone||"",lateCount:0,currentOverdueCount:0,lastOverdueAt:null,latestReservationId:null,latestVehicleId:null,vehicles:new Set()});
+    const g=groups.get(key);g.lateCount++;if(currentlyOverdue)g.currentOverdueCount++;
+    const eventDate=currentlyOverdue?due:actual;
+    if(!g.lastOverdueAt||eventDate.getTime()>new Date(g.lastOverdueAt).getTime()){g.lastOverdueAt=eventDate.toISOString();g.latestReservationId=b.id;g.latestVehicleId=b.vehicleId;}
+    g.vehicles.add(b.name||"Vehicle");
+  });
+  return [...groups.values()].filter(g=>g.lateCount>=2||g.currentOverdueCount>0).sort((a,b)=>b.lateCount-a.lateCount||b.currentOverdueCount-a.currentOverdueCount);
+}
+async function mrOpenRecoveryCase(key){
+  if(!isAuthorizedOwner()||mrRecoveryBusy)return;
+  const candidate=mrRecoveryCandidates().find(x=>x.key===key);if(!candidate)return;
+  const duplicate=mrRecoveryCases.find(c=>!["resolved","closed"].includes(c.status)&&((candidate.email&&String(c.customer_email||"").toLowerCase()===candidate.email.toLowerCase())||(!candidate.email&&candidate.phone&&String(c.customer_phone||"").replace(/\D/g,"")===candidate.phone)));
+  if(duplicate){mrRecoveryMessage="An active review already exists for this customer.";return render();}
+  mrRecoveryBusy=true;
+  const payload={owner_id:currentSession.user.id,customer_name:candidate.name,customer_email:candidate.email||null,customer_phone:candidate.phone||null,vehicle_id:candidate.latestVehicleId||null,reservation_id:candidate.latestReservationId||null,late_rental_count:candidate.lateCount,status:"review",reason:candidate.currentOverdueCount+" currently overdue rental(s); "+candidate.lateCount+" late rental event(s) identified from reservation history.",last_overdue_at:candidate.lastOverdueAt};
+  const {data,error}=await supabaseClient.from("vehicle_recovery_cases").insert(payload).select().single();
+  if(error){mrRecoveryBusy=false;mrRecoveryMessage="Could not open recovery review: "+error.message;return render();}
+  const eventResult=await supabaseClient.from("vehicle_recovery_case_events").insert({case_id:data.id,owner_id:currentSession.user.id,event_type:"case_opened",details:"Recovery review created from reservation history. No vehicle controls were activated."});
+  mrRecoveryBusy=false;mrRecoveryMessage=eventResult.error?"Review opened; event history could not be appended: "+eventResult.error.message:"Recovery review opened. No vehicle action was taken.";
+  await mrLoadRecoveryCases();render();
+}
+async function mrUpdateRecoveryCase(caseId,status){
+  if(!isAuthorizedOwner()||mrRecoveryBusy)return;
+  if(!["review","open","monitoring","resolved","closed"].includes(status))return;
+  const row=mrRecoveryCases.find(x=>x.id===caseId);if(!row)return;
+  const note=document.querySelector('[data-recovery-note="'+caseId+'"]')?.value.trim()||"";
+  const patch={status,updated_at:new Date().toISOString(),owner_notes:note||row.owner_notes,reviewed_at:row.reviewed_at||(status!=="review"?new Date().toISOString():null),closed_at:["resolved","closed"].includes(status)?new Date().toISOString():null};
+  mrRecoveryBusy=true;
+  const {error}=await supabaseClient.from("vehicle_recovery_cases").update(patch).eq("id",caseId).select().single();
+  if(error){mrRecoveryBusy=false;mrRecoveryMessage="Case update failed: "+error.message;return render();}
+  const eventResult=await supabaseClient.from("vehicle_recovery_case_events").insert({case_id:caseId,owner_id:currentSession.user.id,event_type:"status_"+status,details:(note?"Owner note: "+note+" · ":"")+"Status changed to "+status+"."});
+  mrRecoveryBusy=false;mrRecoveryMessage=eventResult.error?"Case updated; event history could not be appended: "+eventResult.error.message:"Case updated and logged.";
+  await mrLoadRecoveryCases();render();
+}
+function vehicleRecoveryPage(){
+  if(!mrRecoveryLoaded&&!mrRecoveryBusy)mrLoadRecoveryCases().then(()=>{if(page==="recovery"&&isAuthorizedOwner())render();});
+  const candidates=mrRecoveryCandidates(),openCases=mrRecoveryCases.filter(c=>!["resolved","closed"].includes(c.status));
+  const currentOverdue=bookings.filter(b=>!b.actualReturnDate&&b.returnISO&&new Date(b.returnISO).getTime()<Date.now()&&["confirmed","active","rented","in_progress","in progress"].includes(String(b.status||"").toLowerCase())).length;
+  const candidateRows=candidates.map(c=>{
+    const existing=mrRecoveryCases.some(x=>!["resolved","closed"].includes(x.status)&&((c.email&&String(x.customer_email||"").toLowerCase()===c.email.toLowerCase())||(!c.email&&c.phone&&String(x.customer_phone||"").replace(/\D/g,"")===c.phone)));
+    return '<div class="vr-row"><div class="vr-copy"><strong>'+astroEscape(c.name)+'</strong><small>'+astroEscape(c.email||c.phone||"No contact details")+'</small><small>'+c.lateCount+' late rental event(s) · '+c.currentOverdueCount+' currently overdue · '+astroEscape([...c.vehicles].join(", "))+'</small><small>Latest overdue record: '+(c.lastOverdueAt?new Date(c.lastOverdueAt).toLocaleString():"—")+'</small></div><button class="vr-action" data-recovery-open="'+astroEscape(c.key)+'" '+(existing?'disabled':'')+'>'+(existing?'Review exists':'Open review')+'</button></div>';
+  }).join("")||'<div class="vr-empty"><b>No repeat-overdue patterns detected.</b><small>Astro checks reservation history for late returns and currently overdue rentals.</small></div>';
+  const caseRows=mrRecoveryCases.map(c=>{
+    const vehicle=cars.find(v=>String(v.id)===String(c.vehicle_id));
+    const events=mrRecoveryEvents.filter(e=>e.case_id===c.id).slice(0,3).map(e=>'<small class="vr-event">'+astroEscape(e.event_type.replaceAll("_"," "))+' · '+new Date(e.created_at).toLocaleString()+' — '+astroEscape(e.details)+'</small>').join("");
+    return '<article class="vr-case"><div class="vr-case-top"><div><strong>'+astroEscape(c.customer_name)+'</strong><small>'+astroEscape(vehicle?.name||"Vehicle not linked")+' · '+astroEscape(c.customer_email||c.customer_phone||"No contact")+'</small></div><span class="vr-status '+(["resolved","closed"].includes(c.status)?"done":c.status==="open"?"active":"")+'">'+astroEscape(c.status)+'</span></div><p>'+astroEscape(c.reason)+'</p><small class="vr-muted">Late rentals identified: '+Number(c.late_rental_count||0)+' · Opened '+new Date(c.created_at).toLocaleDateString()+'</small><label class="vr-note-label">Owner review notes<textarea data-recovery-note="'+c.id+'" rows="2" placeholder="Document contact attempts, contract review, and next steps…">'+astroEscape(c.owner_notes||"")+'</textarea></label><div class="vr-actions"><button data-recovery-status="monitoring" data-recovery-id="'+c.id+'">Monitor</button><button data-recovery-status="open" data-recovery-id="'+c.id+'">Escalate review</button><button data-recovery-status="resolved" data-recovery-id="'+c.id+'">Resolve</button></div><div class="vr-events">'+(events||'<small class="vr-event">No case events recorded yet.</small>')+'</div></article>';
+  }).join("")||'<div class="vr-empty"><b>No recovery reviews opened.</b><small>Open a review from a repeat-overdue customer above. This creates an owner-side case only.</small></div>';
+  return mrHead("FLEET RISK & CUSTOMER FOLLOW-UP","Vehicle Recovery Review","Astro identifies repeat late returns and organizes owner-led follow-up. All actions remain review-only.")
+    +'<div class="vr-stats"><div><small>Repeat-risk customers</small><b>'+candidates.filter(c=>c.lateCount>=2).length+'</b></div><div><small>Currently overdue rentals</small><b>'+currentOverdue+'</b></div><div><small>Open recovery reviews</small><b>'+openCases.length+'</b></div></div>'
+    +'<div class="vr-safety"><b>REVIEW-ONLY MODE · NO IMMOBILIZATION</b><p>No engine-disable controls, remote commands, GPS claims, or vehicle-state assumptions are active. Parked/stationary verification is not available until compatible telematics are installed and validated.</p></div>'
+    +'<section class="vr-panel"><div class="vr-head"><h2>Astro repeat-overdue detection</h2><span>LIVE RESERVATION HISTORY</span></div>'+candidateRows+'</section>'
+    +'<section class="vr-panel"><div class="vr-head"><h2>Owner recovery cases</h2><span>'+mrRecoveryCases.length+' TOTAL</span></div>'+caseRows+'</section>'
+    +(mrRecoveryMessage?'<p class="vr-message">'+astroEscape(mrRecoveryMessage)+'</p>':"")+(mrRecoveryBusy?'<p class="vr-message">Saving recovery review…</p>':"")
+    +'<p class="vr-foot">A late rental event is counted when a reservation was returned after its scheduled return date, or is currently past due and still marked active/confirmed. Duplicate history is grouped by customer email or phone where available. Review the signed rental agreement, applicable law, customer communication, and recovery-provider process before taking any external action.</p>';
+}
+
 function mrAstro(){
  if(!mrTasksLoaded&&!mrTasksBusy)mrLoadTasks().then(()=>{if(page==="astrohq"&&isAuthorizedOwner())render();});
  const notes=astroGetMemory().map(n=>'<div class="hq-record"><div><b>Saved owner note</b><small>'+mrEsc(n.text)+'</small><small>'+(n.createdAt?new Date(n.createdAt).toLocaleString():"")+"</small></div></div>").join("")||'<p class="hq-footnote">No saved notes yet. Save notes for Astro from the Overview assistant.</p>';
@@ -4450,9 +4538,9 @@ function mrLifecycleLauncher(){
 const mrOriginalOwnerOverview=ownerOverview;
 ownerOverview=function(){return mrOriginalOwnerOverview()+mrLifecycleLauncher();};
 const mrRender=render;
-render=function(){if(mode==="owner"&&isAuthorizedOwner()&&["operations","communications","profit","fleetops","lifecycle","astrohq","security","analytics","documents","availability","notifications"].includes(page)){document.body.classList.add("owner-mode");document.getElementById("modeLabel").textContent="OWNER SESSION ACTIVE";tabs();const map={operations:mrOperations,communications:mrComms,profit:mrProfit,fleetops:mrFleet,lifecycle:mrLifecycle,astrohq:mrAstro,security:mrSecurity,analytics:mrAnalytics,documents:mrDocuments,availability:mrAvailability,notifications:mrNotifications};app.innerHTML=map[page]();app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));const taskForm=document.getElementById("mrTaskForm");if(taskForm)taskForm.onsubmit=mrSaveTask;app.querySelectorAll("[data-task-status]").forEach(b=>b.onclick=()=>mrTaskStatus(b.dataset.taskStatus,b.dataset.status));app.querySelectorAll("[data-task-delete]").forEach(b=>b.onclick=()=>mrTaskDelete(b.dataset.taskDelete));
+render=function(){if(mode==="owner"&&isAuthorizedOwner()&&["operations","communications","profit","fleetops","lifecycle","astrohq","recovery","security","analytics","documents","availability","notifications"].includes(page)){document.body.classList.add("owner-mode");document.getElementById("modeLabel").textContent="OWNER SESSION ACTIVE";tabs();const map={operations:mrOperations,communications:mrComms,profit:mrProfit,fleetops:mrFleet,lifecycle:mrLifecycle,astrohq:mrAstro,recovery:vehicleRecoveryPage,security:mrSecurity,analytics:mrAnalytics,documents:mrDocuments,availability:mrAvailability,notifications:mrNotifications};app.innerHTML=map[page]();app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));const taskForm=document.getElementById("mrTaskForm");if(taskForm)taskForm.onsubmit=mrSaveTask;app.querySelectorAll("[data-task-status]").forEach(b=>b.onclick=()=>mrTaskStatus(b.dataset.taskStatus,b.dataset.status));app.querySelectorAll("[data-task-delete]").forEach(b=>b.onclick=()=>mrTaskDelete(b.dataset.taskDelete));
 app.querySelectorAll("[data-task-filter]").forEach(b=>b.onclick=()=>{mrTaskFilter=b.dataset.taskFilter;render();});
-const taskSearch=document.getElementById("mrTaskSearch");if(taskSearch)taskSearch.oninput=()=>{const q=taskSearch.value.trim().toLowerCase();app.querySelectorAll("#mrTaskList .ops-task").forEach(row=>{row.hidden=!!q&&!row.dataset.taskText.includes(q);});};app.querySelectorAll("[data-inquiry-status]").forEach(b=>b.onclick=()=>updateCustomerInquiryStatus(b.dataset.inquiryId,b.dataset.inquiryStatus));const f=document.getElementById("mrCommForm");if(f)f.onsubmit=mrSaveComm;const res=document.getElementById("mrRes"),ch=document.getElementById("mrChannel");const fill=()=>{const b=bookings.find(x=>String(x.id)===String(res.value));if(!b)return;document.getElementById("mrClient").value=b.customer||"";document.getElementById("mrDest").value=ch.value==="email"?(b.email||""):(b.phone||"");};if(res)res.onchange=fill;if(ch)ch.onchange=fill;const tp=document.getElementById("mrTemplate");if(tp)tp.onchange=()=>{const t=mrTemplates.find(x=>x.id===tp.value);if(!t)return;const b=bookings.find(x=>String(x.id)===String(res.value));ch.value=t.channel;fill();document.getElementById("mrBody").value=t.body.replaceAll("{client}",b?.customer||"there").replaceAll("{vehicle}",b?.name||"your vehicle").replaceAll("{pickup}",b?.start||"the scheduled pickup").replaceAll("{return}",b?.end||"the scheduled return").replaceAll("{total}",money(b?.totalPrice||0));};const cp=document.getElementById("mrCopy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById("mrBody").value);mrNote="Copied; not sent.";render();}catch(e){mrNote="Clipboard unavailable; copy manually.";render();}};app.querySelectorAll("[data-mr-sent]").forEach(b=>b.onclick=()=>mrMarkSent(b.dataset.mrSent));app.querySelectorAll("[data-mr-fleet]").forEach(b=>b.onclick=()=>mrFleetSet(b.dataset.mrFleet,b.dataset.status));app.querySelectorAll("[data-security-unban]").forEach(b=>b.onclick=()=>mrUnban(b.dataset.securityUnban));const sr=app.querySelector("[data-security-refresh]");if(sr)sr.onclick=()=>{mrSecurityData=null;mrLoadSecurity();};const af=document.getElementById("astroAskForm");if(af)af.onsubmit=e=>{e.preventDefault();askAstro(document.getElementById("astroQuestion").value);};app.querySelectorAll("[data-astro-prompt]").forEach(b=>b.onclick=()=>askAstro(b.dataset.astroPrompt));return;}mrRender();};
+const taskSearch=document.getElementById("mrTaskSearch");if(taskSearch)taskSearch.oninput=()=>{const q=taskSearch.value.trim().toLowerCase();app.querySelectorAll("#mrTaskList .ops-task").forEach(row=>{row.hidden=!!q&&!row.dataset.taskText.includes(q);});};app.querySelectorAll("[data-inquiry-status]").forEach(b=>b.onclick=()=>updateCustomerInquiryStatus(b.dataset.inquiryId,b.dataset.inquiryStatus));const f=document.getElementById("mrCommForm");if(f)f.onsubmit=mrSaveComm;const res=document.getElementById("mrRes"),ch=document.getElementById("mrChannel");const fill=()=>{const b=bookings.find(x=>String(x.id)===String(res.value));if(!b)return;document.getElementById("mrClient").value=b.customer||"";document.getElementById("mrDest").value=ch.value==="email"?(b.email||""):(b.phone||"");};if(res)res.onchange=fill;if(ch)ch.onchange=fill;const tp=document.getElementById("mrTemplate");if(tp)tp.onchange=()=>{const t=mrTemplates.find(x=>x.id===tp.value);if(!t)return;const b=bookings.find(x=>String(x.id)===String(res.value));ch.value=t.channel;fill();document.getElementById("mrBody").value=t.body.replaceAll("{client}",b?.customer||"there").replaceAll("{vehicle}",b?.name||"your vehicle").replaceAll("{pickup}",b?.start||"the scheduled pickup").replaceAll("{return}",b?.end||"the scheduled return").replaceAll("{total}",money(b?.totalPrice||0));};const cp=document.getElementById("mrCopy");if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById("mrBody").value);mrNote="Copied; not sent.";render();}catch(e){mrNote="Clipboard unavailable; copy manually.";render();}};app.querySelectorAll("[data-mr-sent]").forEach(b=>b.onclick=()=>mrMarkSent(b.dataset.mrSent));app.querySelectorAll("[data-mr-fleet]").forEach(b=>b.onclick=()=>mrFleetSet(b.dataset.mrFleet,b.dataset.status));app.querySelectorAll("[data-security-unban]").forEach(b=>b.onclick=()=>mrUnban(b.dataset.securityUnban));app.querySelectorAll("[data-recovery-open]").forEach(b=>b.onclick=()=>mrOpenRecoveryCase(b.dataset.recoveryOpen));app.querySelectorAll("[data-recovery-status]").forEach(b=>b.onclick=()=>mrUpdateRecoveryCase(b.dataset.recoveryId,b.dataset.recoveryStatus));const sr=app.querySelector("[data-security-refresh]");if(sr)sr.onclick=()=>{mrSecurityData=null;mrLoadSecurity();};const af=document.getElementById("astroAskForm");if(af)af.onsubmit=e=>{e.preventDefault();askAstro(document.getElementById("astroQuestion").value);};app.querySelectorAll("[data-astro-prompt]").forEach(b=>b.onclick=()=>askAstro(b.dataset.astroPrompt));return;}mrRender();};
 const mrOpsCss=document.createElement("style");mrOpsCss.textContent=".ops-filter-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ops-filter{border:1px solid #3b3d47;background:#11131a;color:#c9cbd2;border-radius:7px;padding:7px 9px;font-size:9px}.ops-filter.active{border-color:#a43a4a;background:#291219;color:#ffb0ba}.ops-filter b{margin-left:4px}.ops-task-search{width:100%;min-height:40px;margin:4px 0 8px;padding:9px 11px;border:1px solid #363944;border-radius:8px;background:#0b0d12;color:#f5f6f8;font:inherit;font-size:11px}.ops-task[hidden]{display:none!important}.ops-task-overdue{color:#ff7181!important;font-weight:800}.ops-task-copy{overflow-wrap:anywhere}.ops-task-actions{flex-wrap:wrap}.ops-task-actions .btn{white-space:nowrap}.ops-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.9fr);gap:13px;margin-top:14px}.ops-event-list{display:grid}.ops-event{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #2c2d35;min-width:0}.ops-event-date{width:56px;flex:none}.ops-event-date b,.ops-event-date small,.ops-event-copy b,.ops-event-copy small{display:block}.ops-event-date b{font-size:13px}.ops-event-date small,.ops-event-copy small{font-size:9px;color:#969ba6;margin-top:3px}.ops-event-copy{flex:1;min-width:0}.ops-event-copy b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ops-event-kind{font-size:8px;font-weight:850;letter-spacing:.08em;padding:5px 6px;border-radius:5px;border:1px solid #59404a;color:#ff9daa}.ops-event-kind.return{border-color:#3e5548;color:#8bd5a8}.ops-event .btn{padding:7px 9px;min-height:32px;font-size:9px}.ops-fleet-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2c2d35}.ops-fleet-row>div{flex:1;min-width:0}.ops-fleet-row b,.ops-fleet-row small{display:block}.ops-fleet-row b{font-size:11px}.ops-fleet-row small{font-size:9px;color:#969ba6;margin-top:3px}.ops-fleet-status{font-size:8px;text-transform:uppercase;color:#8bd5a8}.ops-fleet-status.maintenance{color:#f0c071}.ops-fleet-status.rented{color:#ff9daa}.ops-task{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid #2c2d35}.ops-task-priority{width:7px;height:36px;border-radius:8px;background:#7f8794;flex:none}.ops-task-priority.high{background:#ed9865}.ops-task-priority.urgent{background:#ff5368;box-shadow:0 0 12px #ff536855}.ops-task-copy{flex:1;min-width:0}.ops-task-copy b,.ops-task-copy small{display:block;overflow-wrap:anywhere}.ops-task-copy b{font-size:11px}.ops-task-copy small{font-size:9px;color:#969ba6;margin-top:4px}.ops-task-copy .ops-task-state{color:#ffabb5;text-transform:uppercase;letter-spacing:.08em}.ops-task-actions{display:flex;gap:5px;flex:none}.ops-task-actions .btn{padding:7px 8px;min-height:32px;font-size:9px}.ops-task-summary{display:flex;gap:12px;flex-wrap:wrap;color:#aeb2bd;font-size:9px;margin-bottom:8px}.ops-shortcuts{display:flex;flex-wrap:wrap;gap:7px}.ops-shortcuts button{border:1px solid #343640;background:#101218;color:#d2d4da;border-radius:7px;padding:9px 10px;font-size:10px}@media(max-width:820px){.ops-layout{grid-template-columns:1fr}}@media(max-width:430px){.ops-event{gap:6px}.ops-event-date{width:48px}.ops-event .btn{padding:6px}.ops-task{align-items:flex-start;flex-wrap:wrap}.ops-task-actions{margin-left:16px}}";document.head.appendChild(mrOpsCss);
 const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=".lc-launcher{margin:16px 0 26px;padding:17px;border:1px solid #44303a;border-radius:15px;background:linear-gradient(145deg,#17151c,#0b0d12)}.lc-launcher-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.lc-launcher-head h2{font-size:18px;margin:5px 0}.lc-launcher-head p{margin:0;color:#969ba6;font-size:10px}.lc-launcher-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.lc-launcher-grid button{min-width:0;text-align:left;border:1px solid #35333d;border-radius:10px;padding:12px;background:#101218;color:#f4f2f4;display:flex;flex-direction:column;align-items:flex-start;gap:6px}.lc-launcher-grid button:active{border-color:#b84455;transform:translateY(1px)}.lc-launcher-grid button>span{font-size:20px;color:#ff7b89}.lc-launcher-grid button b{font-size:11px}.lc-launcher-grid button small{font-size:9px;color:#969ba6;line-height:1.4;min-height:25px}.lc-launcher-grid button i{font-size:8px;color:#ff9ba7;font-style:normal;font-weight:800;letter-spacing:.1em;margin-top:auto}.lc-metrics{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.lc-metrics span{font-size:8px;border:1px solid #41404a;border-radius:5px;padding:4px 6px;color:#bfc2ca;white-space:nowrap}@media(max-width:760px){.lc-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-launcher{padding:13px}.lc-launcher-grid button{min-height:112px}}";document.head.appendChild(mrLifecycleCss);const mrHeadCss=document.createElement("style");mrHeadCss.textContent=".hq-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.hq-head-actions .btn{white-space:nowrap}@media(max-width:600px){.hq-head-actions{width:100%;justify-content:space-between}.command-head{gap:10px}}";document.head.appendChild(mrHeadCss);const mrCss=document.createElement("style");mrCss.textContent=".an-row{padding:12px 0;border-bottom:1px solid #30323b}.an-row-head{display:flex;justify-content:space-between;gap:10px;font-size:11px}.an-row small{display:block;color:#969ba6;font-size:9px;margin-top:5px}.an-track,.av-track{height:6px;background:#292c34;border-radius:8px;overflow:hidden;margin-top:8px}.an-track i,.av-track i{display:block;height:100%;background:linear-gradient(90deg,#9d2636,#ff5367);border-radius:8px}.an-defs{font-size:11px;color:#c4c7cf;line-height:1.65}.an-defs p{margin:7px 0}.hq-status.bad{background:#4b2029;color:#ff9ba7}.hq-status.warn{background:#493718;color:#f0c16d}.av-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #30323b}.av-main{flex:1;min-width:0}.av-main b,.av-main small{display:block}.av-main b{font-size:12px}.av-main small{font-size:9px;color:#969ba6;margin-top:4px}.av-row .btn{white-space:nowrap}@media(max-width:430px){.av-row{align-items:flex-start;flex-wrap:wrap}.av-row .btn{margin-left:auto}}.hq-actions .btn{cursor:pointer}.hq-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.hq-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hq-form label{display:grid;gap:6px;color:#758074;font-size:11px}.hq-form input,.hq-form select,.hq-form textarea{width:100%;min-width:0;background:#f7f8f4;border:1px solid #d7ddd3;border-radius:7px;padding:12px;color:#1c2b22}.hq-full{grid-column:1/-1}.hq-actions{display:flex;gap:8px;flex-wrap:wrap}.hq-record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #dce2d9;color:#25372c}.hq-record small{display:block;color:#78847a;font-size:10px;margin-top:4px}.hq-record p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.hq-status{font-size:10px;padding:5px 8px;background:#e6eee6;color:#38654b}.hq-footnote{font-size:10px;line-height:1.6;color:#79847b;margin:13px 0}body.owner-mode .navinner{overflow-x:auto;justify-content:flex-start}body.owner-mode .nav button{flex:0 0 auto;min-width:64px}@media(max-width:700px){.hq-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hq-form{grid-template-columns:1fr}.hq-full{grid-column:auto}.hq-record{gap:7px;flex-wrap:wrap}}@media(min-width:900px){body.owner-mode .shell{max-width:1600px;padding-left:28px;padding-right:28px}.hq-form{grid-template-columns:repeat(3,minmax(0,1fr))}}";document.head.appendChild(mrCss);
 </script>
@@ -5228,6 +5316,45 @@ body.owner-mode .mr-ref-profile-name{font-size:10px;font-weight:800;letter-spaci
 body.owner-mode .mr-ref-profile-caret{font-size:13px;color:#91abc2}
 body.owner-mode .mr-ref-account-actions button:focus-visible{outline:2px solid #8fcaff;outline-offset:3px}
 @media(max-width:760px){body.owner-mode .mr-ref-top{align-items:center;flex-wrap:wrap}body.owner-mode .mr-ref-top>strong{flex:1 1 100%}body.owner-mode .mr-ref-account-actions{margin-left:auto}}
+</style>
+<style id="vehicle-recovery-review-style">
+body.owner-mode .vr-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:15px 0}
+body.owner-mode .vr-stats>div,.vr-panel,.vr-case{background:linear-gradient(145deg,#111d2b,#0a1420);border:1px solid #24415e;border-radius:12px;padding:15px;min-width:0}
+body.owner-mode .vr-stats small,.vr-case small{display:block;color:#93a9bf;font-size:10px}
+body.owner-mode .vr-stats b{display:block;font-size:27px;margin-top:5px;color:#eaf4ff}
+body.owner-mode .vr-panel{margin:13px 0}
+body.owner-mode .vr-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+body.owner-mode .vr-head h2{font-size:13px;margin:0;color:#e9f3ff}
+body.owner-mode .vr-head span{font-size:8px;letter-spacing:.1em;color:#64b4ff}
+body.owner-mode .vr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #1d344a}
+body.owner-mode .vr-copy{min-width:0;flex:1}
+body.owner-mode .vr-copy strong,.vr-case-top strong{display:block;font-size:12px;color:#f2f7fc}
+body.owner-mode .vr-copy small{display:block;font-size:9px;color:#9aafc4;margin-top:4px;overflow-wrap:anywhere}
+body.owner-mode .vr-action,.vr-actions button{border:1px solid #2869a5;background:#0b3157;color:#d9edff;border-radius:7px;padding:9px 10px;font-size:9px;font-weight:800;white-space:nowrap}
+body.owner-mode .vr-action:disabled{opacity:.45}
+body.owner-mode .vr-safety{margin:14px 0;padding:14px;border:1px solid #66502c;border-radius:11px;background:#211b10;color:#f0c87d}
+body.owner-mode .vr-safety b{font-size:10px;letter-spacing:.1em}
+body.owner-mode .vr-safety p,.vr-foot{font-size:10px;line-height:1.55;color:#c2b28f;margin:7px 0 0}
+body.owner-mode .vr-case{margin:10px 0;padding:14px}
+body.owner-mode .vr-case-top{display:flex;justify-content:space-between;gap:10px}
+body.owner-mode .vr-case-top small{margin-top:4px}
+body.owner-mode .vr-status{border:1px solid #72552c;border-radius:5px;padding:5px 7px;height:max-content;color:#f1c778;font-size:9px;text-transform:uppercase}
+body.owner-mode .vr-status.active{border-color:#2869a5;color:#78c2ff}
+body.owner-mode .vr-status.done{border-color:#286346;color:#85d9a8}
+body.owner-mode .vr-case p{font-size:10px;color:#c3d1df;line-height:1.5}
+body.owner-mode .vr-muted{color:#879db2!important}
+body.owner-mode .vr-note-label{display:grid;gap:6px;margin:12px 0;color:#a8bfd5;font-size:9px}
+body.owner-mode .vr-note-label textarea{width:100%;background:#07111c;border:1px solid #2b4761;border-radius:8px;color:#edf6ff;padding:10px;font:inherit;font-size:10px;resize:vertical}
+body.owner-mode .vr-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+body.owner-mode .vr-actions button{background:#0d1d2d;border-color:#35516d}
+body.owner-mode .vr-events{border-top:1px solid #1d344a;padding-top:8px;display:grid;gap:5px}
+body.owner-mode .vr-event{color:#8299ae!important;font-size:9px!important;line-height:1.45}
+body.owner-mode .vr-empty{padding:17px 3px;color:#dcecff}
+body.owner-mode .vr-empty b{font-size:11px}
+body.owner-mode .vr-empty small{display:block;margin-top:5px;color:#91a6bb;font-size:9px}
+body.owner-mode .vr-message{padding:10px;border:1px solid #315577;border-radius:8px;color:#a9d7ff;font-size:10px}
+body.owner-mode .vr-foot{color:#8296aa;margin:12px 3px}
+@media(max-width:600px){body.owner-mode .vr-stats{grid-template-columns:1fr 1fr}body.owner-mode .vr-stats>div:last-child{grid-column:1/-1}body.owner-mode .vr-row{align-items:flex-start}body.owner-mode .vr-action{white-space:normal;max-width:105px}}
 </style>
 </body>
 </html>
