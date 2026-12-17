@@ -4369,6 +4369,14 @@ function mrAvailability(){
 }
 
 
+async function mrSendTestPush(){
+  if(!isAuthorizedOwner()||!astroNotificationPrefs.push_enabled){astroNotificationMessage="Enable push on this device first.";render();return;}
+  astroNotificationMessage="Sending a test notification…";render();
+  const {data,error}=await supabaseClient.functions.invoke("astro-notifications",{body:{action:"send_test_push"}});
+  if(error||data?.error){astroNotificationMessage=data?.error||error.message||"Test notification failed.";render();return;}
+  astroNotificationMessage="Test notification sent to "+data.delivered+" device subscription(s). Check your iPhone notification banner.";
+  render();
+}
 function mrNotifications(){
   const push=!!astroNotificationPrefs.push_enabled,sms=!!astroNotificationPrefs.sms_enabled,verified=!!astroNotificationPrefs.sms_verified_at;
   const device=!!astroPushEnabledThisDevice;
@@ -4376,7 +4384,7 @@ function mrNotifications(){
   return mrHead("DELIVERY CONTROL","Notification HQ","Monitor Astro notification preferences and device delivery readiness.")
     +mrStats([["Push preference",push?"ON":"OFF","Account setting"],["This device",device?"READY":"NOT ENABLED","Browser permission + subscription"],["SMS alerts",sms?"ON":"OFF","Critical events only"],["SMS verification",verified?"VERIFIED":"NOT VERIFIED","Phone ownership check"]])
     +mrPanel("Delivery channels",row("Web push",push&&device?"READY":push?"ACCOUNT ENABLED":"DISABLED",push?"Saved preference is enabled. "+(device?"This device has an active push subscription.":"This device does not currently report an active subscription."):"Enable push in Settings on each device you want to receive notifications.",push&&device)+row("SMS",sms&&verified?"READY":verified?"VERIFIED · OFF":"NOT READY",astroNotificationPrefs.phone_e164?"Phone on file: "+astroNotificationPrefs.phone_e164:"No phone number saved. SMS remains unavailable until a phone is verified.",sms&&verified))
-    +mrPanel("Notification preferences",'<div class="an-defs"><p>SMS is configured for critical operational alerts only. Push delivery depends on device permission, a valid subscription and the notification service.</p><p>Notification readiness does not guarantee delivery. Test on the actual iPhone after enabling each channel.</p>'+(astroNotificationMessage?'<p>'+mrEsc(astroNotificationMessage)+'</p>':"")+'</div><div class="hq-actions"><button class="btn secondary" data-go="settings">Open notification settings</button><button class="btn secondary" data-go="astrohq">Open Astro</button></div>')
+    +mrPanel("Notification preferences",'<div class="an-defs"><p>SMS is configured for critical operational alerts only. Push delivery depends on device permission, a valid subscription and the notification service.</p><p>Notification readiness does not guarantee delivery. Test on the actual iPhone after enabling each channel.</p>'+(astroNotificationMessage?'<p>'+mrEsc(astroNotificationMessage)+'</p>':"")+'</div><div class="hq-actions"><button class="btn secondary" data-go="settings">Open notification settings</button><button class="btn" onclick="mrSendTestPush()" >Send Test Notification</button><button class="btn secondary" data-go="astrohq">Open Astro</button></div>')
     +'<p class="hq-footnote">No message is sent from this status page. The Communications HQ drafts are still copied and sent manually unless a delivery provider is separately configured.</p>';
 }
 
