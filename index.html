@@ -4942,5 +4942,70 @@ body.owner-mode .vh-status.bad{border-color:#71313c;color:#ff8996}
 }
 </style>
 
+
+
+<style id="mr-owner-hero-finish">
+/* Final owner Command Center pass: graphite + midnight steel, with restrained holiday detail. */
+body.owner-mode .cc-welcome{
+  position:relative!important;isolation:isolate;overflow:hidden;
+  align-items:flex-start!important;flex-direction:column!important;
+  gap:18px!important;padding:clamp(20px,3vw,34px)!important;
+  min-height:0!important;margin-top:22px!important;
+  border:1px solid #36516a!important;border-radius:16px!important;
+  background:radial-gradient(ellipse at 92% 8%,#25466466 0,transparent 42%),linear-gradient(125deg,#111c28 0%,#0d151f 58%,#101d2a 100%)!important;
+  box-shadow:inset 0 1px #c6e3ff12,0 18px 44px #0004!important;
+}
+body.owner-mode .cc-welcome:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(118deg,transparent 0 110px,#a9c9e508 111px,#a9c9e508 112px,transparent 113px 220px);
+}
+body.owner-mode .cc-welcome>div:first-child{position:relative;z-index:2;max-width:760px}
+body.owner-mode .cc-welcome .eyebrow{color:#a9c9e8!important;letter-spacing:.18em}
+body.owner-mode .cc-welcome h1{color:#f0f6fc!important}
+body.owner-mode .cc-welcome h1 span{color:#9bc7ee!important}
+body.owner-mode .cc-welcome p{color:#b4c2d0!important;line-height:1.65}
+body.owner-mode .cc-actions{gap:10px!important}
+body.owner-mode .cc-actions .btn{
+  min-height:46px!important;padding:12px 17px!important;border:1px solid #5c83a6!important;border-radius:9px!important;
+  background:linear-gradient(135deg,#294965,#1b344a)!important;color:#f3f8fd!important;box-shadow:0 8px 20px #0003!important;
+}
+body.owner-mode .cc-actions .btn.secondary{border-color:#47627a!important;background:#111e2b!important;color:#d4e6f5!important}
+body.owner-mode .cc-actions .btn:before{color:#b8d9f6!important}
+body.owner-mode .cc-live{position:relative;z-index:2;min-width:min(100%,280px)!important;border:1px solid #3b5872!important;border-radius:10px!important;background:#0b1420d9!important}
+body.owner-mode .cc-live span{color:#9bb7d0!important}
+body.owner-mode .cc-live strong{color:#d9ecfc!important}
+body.owner-mode .cc-holiday-tree{
+  right:22px!important;bottom:12px!important;width:clamp(118px,20%,220px)!important;
+  opacity:.48!important;filter:grayscale(.72) saturate(.58) brightness(.82)!important;
+}
+body.owner-mode .cc-holiday-tree>span{color:#a9c7e1!important;font-size:6px!important}
+body.owner-mode .cc-holiday-tree:before{background:radial-gradient(ellipse,#8db9e322,transparent 70%)!important}
+body.owner-mode .cc-tag{color:#b8d5ef!important;border-color:#38516a!important}
+body.owner-mode .cc-tag:before{color:#9bc7ee!important}
+@media(max-width:760px){
+  body.owner-mode .shell{padding-bottom:calc(148px + env(safe-area-inset-bottom))!important}
+  body.owner-mode #app{padding-bottom:28px!important}
+  body.owner-mode .cc-welcome{gap:17px!important;padding:22px 17px 20px!important;min-height:0!important;margin:17px 0 20px!important}
+  body.owner-mode .cc-welcome>div:first-child{width:100%;max-width:none}
+  body.owner-mode .cc-welcome h1{font-size:clamp(34px,9vw,46px)!important;line-height:1.05}
+  body.owner-mode .cc-welcome p{max-width:34ch;font-size:13px!important}
+  body.owner-mode .cc-actions{display:grid!important;grid-template-columns:1fr!important}
+  body.owner-mode .cc-actions .btn{width:100%!important;justify-content:center}
+  body.owner-mode .cc-live{width:100%;min-width:0!important}
+  body.owner-mode .cc-holiday-tree{position:relative!important;right:auto!important;bottom:auto!important;align-self:flex-end!important;width:112px!important;margin:-5px 2px -4px auto!important;opacity:.38!important}
+  body.owner-mode .cc-holiday-tree>span{font-size:5px!important}
+  body.owner-mode .nav{
+    bottom:0!important;min-height:70px!important;max-height:108px!important;
+    padding:7px 5px calc(9px + env(safe-area-inset-bottom))!important;
+    border-top:1px solid #456783!important;background:#09131ff7!important;box-shadow:0 -12px 35px #0008!important;
+  }
+  body.owner-mode .nav button{min-height:58px!important}
+}
+@media(min-width:761px){
+  body.owner-mode .cc-welcome{min-height:290px!important}
+  body.owner-mode .cc-welcome>div:first-child{padding-right:220px}
+}
+</style>
+
 </body>
 </html>
