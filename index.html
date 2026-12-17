@@ -1278,7 +1278,7 @@ function isAuthorizedOwner(){
   );
 }
 
-function go(p){const aliases={fleetops:"fleet",analytics:"profit",alerts:"operations",inbox:"communications",notifications:"settings"};page=aliases[p]||p;render();}
+function go(p){const aliases={fleetops:"fleet",analytics:"profit",alerts:"operations",inbox:"communications"};page=aliases[p]||p;render();}
 
 function urlBase64ToUint8Array(base64String){
   const padding="=".repeat((4-base64String.length%4)%4);
@@ -4189,7 +4189,7 @@ const mrOriginalLoad=loadOwnerDatabase;
 loadOwnerDatabase=async function(){const ok=await mrOriginalLoad();if(ok&&isAuthorizedOwner()){const [a,b]=await Promise.all([supabaseClient.from("client_communication_logs").select("*").order("created_at",{ascending:false}).limit(200),supabaseClient.from("owner_audit_events").select("*").order("created_at",{ascending:false}).limit(200)]);mrLogs=a.data||[];mrAudit=b.data||[];}return ok;};
 async function mrAuditAdd(action,type,summary,id){if(!isAuthorizedOwner())return null;const r=await supabaseClient.from("owner_audit_events").insert({owner_id:currentSession.user.id,action:action,entity_type:type,summary:summary,entity_id:id||null}).select().single();if(!r.error&&r.data)mrAudit.unshift(r.data);return r.data||null;}
 const mrTabs=tabs;
-tabs=function(){mrTabs();if(mode!=="owner"||!isAuthorizedOwner())return;[["operations","⌘","Operations"],["communications","✉","Comms"],["profit","＄","Profit"],["fleetops","🚘","Fleet Ops"],["astrohq","✦","Astro"],["security","◈","Security"],["analytics","▥","Analytics"],["documents","▤","Vault"],["availability","◷","Pricing"],["notifications","♧","Notify"]].forEach(x=>{if(nav.querySelector('[data-page="'+x[0]+'"]'))return;const b=document.createElement("button");b.dataset.page=x[0];b.className=page===x[0]?"active":"";b.innerHTML="<b>"+x[1]+"</b>"+x[2];b.onclick=()=>go(x[0]);nav.querySelector(".navinner")?.appendChild(b);});};
+tabs=function(){mrTabs();if(mode!=="owner"||!isAuthorizedOwner())return;[["operations","⌘","Operations"],["communications","✉","Comms"],["profit","＄","Profit"],["fleetops","🚘","Fleet Ops"],["astrohq","✦","Astro"],["security","◈","Security"],["analytics","▥","Analytics"],["documents","▤","Vault"],["availability","◷","Pricing"],["notifications","♧","Notify"]].forEach(x=>{if(nav.querySelector('[data-page="'+x[0]+'"]'))return;const b=document.createElement("button");b.dataset.page=x[0];b.className=page===x[0]?"active":"";b.innerHTML="<b>"+x[1]+"</b>"+x[2];b.onclick=()=>go(x[0]);nav.appendChild(b);});};
 function mrHead(k,t,d){return '<div class="command-head"><div><div class="eyebrow">'+k+'</div><h1>'+t+'<span>.</span></h1><p class="sub">'+d+'</p></div><div class="hq-head-actions"><span class="live-chip">OWNER ONLY</span><button class="btn secondary" type="button" data-go="overview">← Overview</button></div></div>';}
 function mrPanel(t,b){return '<section class="command-panel section"><div class="panel-top"><h2>'+t+'</h2></div>'+b+'</section>';}
 function mrStats(a){return '<div class="hq-stats">'+a.map(x=>'<div class="command-stat"><div class="kicker">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="delta">'+x[2]+'</div></div>').join("")+'</div>';}
@@ -5182,7 +5182,7 @@ body.owner-mode .mr-ref-foot{color:#7892ad;font-size:9px;margin-top:10px}
      return '<tr><td>'+when+'</td><td>'+astroEscape(b.customer||"Customer")+'</td><td>'+astroEscape(b.name||"Vehicle")+'</td><td><span class="mr-ref-status-pill '+status+'">'+astroEscape(status)+'</span></td></tr>';
    }).join("") || '<tr><td colspan="4">No reservation activity yet.</td></tr>';
    const total=bookings.length||0, confirmedPct=total?Math.round(confirmed/total*100):0, pendingPct=total?Math.round(pending/total*100):0;
-   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><span>🔔　 VM</span></div>'+
+   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ">♧<i></i></button><button class="mr-ref-profile" type="button" data-go="settings" aria-label="Owner profile and settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
    '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>One workspace for your fleet, reservations, pricing and client relationships.</p><div class="mr-ref-actions"><button data-go="bookings">▦　Review reservations →</button><button class="secondary" data-go="fleet">▰　Manage fleet →</button></div></div><div></div><aside class="mr-ref-status">●　Owner System<b>'+(databaseLoaded?"Connected":"Syncing…")+'</b>▤　Database<b>'+(databaseLoaded?"Online":"Connecting")+'</b><small>Live database snapshot</small></aside></section>'+
    '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰　Fleet Vehicles</small><strong>'+cars.length+'</strong></article><article class="mr-ref-kpi"><small>▦　Active Reservations</small><strong>'+(confirmed+pending)+'</strong><em>+'+pending+' pending</em></article><article class="mr-ref-kpi"><small>◉　Available Vehicles</small><strong>'+available+'</strong></article><article class="mr-ref-kpi"><small>＄　Confirmed Booking Value</small><strong>'+money(confirmedValue)+'</strong></article></section>'+
    '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▥　Fleet Activity</h2><button data-go="bookings">View All →</button></div><div style="overflow-x:auto"><table class="mr-ref-table"><thead><tr><th>Time</th><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="mr-ref-foot">Activity is derived from live reservation records.</p></article>'+
@@ -5193,5 +5193,18 @@ body.owner-mode .mr-ref-foot{color:#7892ad;font-size:9px;margin-top:10px}
  };
 })();
 </script>
+<style id="mr-ref-account-polish">
+body.owner-mode .mr-ref-top{gap:12px}
+body.owner-mode .mr-ref-account-actions{display:flex;align-items:center;gap:9px;flex:none}
+body.owner-mode .mr-ref-notify{position:relative;display:grid;place-items:center;width:40px;height:40px;border:1px solid #29445c;border-radius:12px;background:linear-gradient(145deg,#14283a,#0c1723);color:#c5e3ff;font-size:18px;cursor:pointer;box-shadow:inset 0 1px #ffffff12,0 5px 14px #0003}
+body.owner-mode .mr-ref-notify:active{transform:translateY(1px);border-color:#6da4d4}
+body.owner-mode .mr-ref-notify i{position:absolute;right:8px;top:7px;width:6px;height:6px;border-radius:50%;background:#6fc8ff;box-shadow:0 0 8px #6fc8ff}
+body.owner-mode .mr-ref-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:4px 11px 4px 5px;border:1px solid #2c4358;border-radius:13px;background:linear-gradient(145deg,#142231,#0d1721);color:#e8f2fc;cursor:pointer;box-shadow:inset 0 1px #ffffff0d,0 5px 14px #0003}
+body.owner-mode .mr-ref-avatar{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:linear-gradient(145deg,#3975a6,#183b5a);border:1px solid #6c9dc5;color:#f2f8ff;font-size:10px;font-weight:900;letter-spacing:.04em}
+body.owner-mode .mr-ref-profile-name{font-size:10px;font-weight:800;letter-spacing:.02em}
+body.owner-mode .mr-ref-profile-caret{font-size:13px;color:#91abc2}
+body.owner-mode .mr-ref-account-actions button:focus-visible{outline:2px solid #8fcaff;outline-offset:3px}
+@media(max-width:760px){body.owner-mode .mr-ref-top{align-items:center;flex-wrap:wrap}body.owner-mode .mr-ref-top>strong{flex:1 1 100%}body.owner-mode .mr-ref-account-actions{margin-left:auto}}
+</style>
 </body>
 </html>
