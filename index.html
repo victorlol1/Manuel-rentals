@@ -4781,6 +4781,21 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   // The original page bootstraps before this final script executes.
   render();
 })();
+document.addEventListener('DOMContentLoaded',function(){
+ const button=document.getElementById('mr-desktop-preview-toggle');
+ const viewport=document.querySelector('meta[name="viewport"]');
+ if(!button||!viewport)return;
+ let desktop=false;
+ button.addEventListener('click',function(){
+  desktop=!desktop;
+  document.body.classList.toggle('desktop-preview-active',desktop);
+  viewport.setAttribute('content',desktop?'width=1100, initial-scale=0.35, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover');
+  button.textContent=desktop?'▣  RETURN TO MOBILE':'▣  VIEW DESKTOP';
+  window.dispatchEvent(new Event('resize'));
+  window.scrollTo({top:0,behavior:'smooth'});
+ });
+});
+
 </script>
 
 <style id="mr-owner-automotive-shell">
@@ -5074,22 +5089,7 @@ body.owner-mode #mr-desktop-preview-toggle{display:block}
 body.owner-mode.desktop-preview-active #mr-desktop-preview-toggle{background:linear-gradient(135deg,#35516b,#172638);border-color:#a9c9e8}
 </style>
 <button id="mr-desktop-preview-toggle" type="button" aria-label="Toggle desktop preview">▣  VIEW DESKTOP</button>
-<script id="mr-desktop-preview-toggle">
-(function(){
- const button=document.getElementById('mr-desktop-preview-toggle');
- const viewport=document.querySelector('meta[name="viewport"]');
- if(!button||!viewport)return;
- let desktop=false;
- button.addEventListener('click',function(){
-  desktop=!desktop;
-  document.body.classList.toggle('desktop-preview-active',desktop);
-  viewport.setAttribute('content',desktop?'width=1100, initial-scale=0.35, viewport-fit=cover':'width=device-width, initial-scale=1, viewport-fit=cover');
-  button.textContent=desktop?'▣  RETURN TO MOBILE':'▣  VIEW DESKTOP';
-  window.dispatchEvent(new Event('resize'));
-  window.scrollTo({top:0,behavior:'smooth'});
- });
-})();
-</script>
+
 
 </body>
 </html>
