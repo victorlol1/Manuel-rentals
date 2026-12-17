@@ -4782,5 +4782,144 @@ const mrLifecycleCss=document.createElement("style");mrLifecycleCss.textContent=
   render();
 })();
 </script>
+
+<style id="mr-owner-automotive-shell">
+/* MANUEL RENTALS — AUTOMOTIVE OPERATIONS SHELL */
+body.owner-mode{
+  --red:#8db9e3;--red2:#526d88;--line:#293746;
+  background:#080c11;
+  background-image:radial-gradient(ellipse at 78% 0%,#172b3d 0,transparent 36%),linear-gradient(145deg,#080c11,#090d13 65%);
+}
+body.owner-mode .shell{
+  width:100%;max-width:none;min-height:100vh;margin:0;
+  padding:0 34px 42px 292px;
+}
+body.owner-mode .top{
+  min-height:76px;padding:13px 0 13px;border-bottom:1px solid #263442;
+  justify-content:flex-end;position:relative;
+}
+body.owner-mode .top .brand{display:none}
+body.owner-mode .pill{
+  border-color:#38516a;background:#101c29;color:#b8d5ef;
+  letter-spacing:.12em;font-size:9px;font-weight:800;
+}
+body.owner-mode .nav{
+  position:fixed;z-index:30;inset:0 auto 0 0;width:258px;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:0 13px 16px;border:0;border-right:1px solid #263747;border-radius:0;
+  background:linear-gradient(180deg,#101923 0%,#0b1119 58%,#090e15 100%);
+  box-shadow:18px 0 48px #0005;backdrop-filter:blur(18px);
+}
+body.owner-mode .nav:before{
+  content:"MANUEL RENTALS  /  FLEET CONTROL";
+  display:flex;align-items:center;min-height:88px;padding:18px 9px 15px 48px;
+  border-bottom:1px solid #293b4d;margin-bottom:15px;
+  color:#edf5fc;font-size:12px;font-weight:900;letter-spacing:.12em;
+  background:
+    radial-gradient(circle at 19px 43px,#b8d9f6 0 3px,transparent 4px),
+    radial-gradient(circle at 19px 43px,#8db9e344 0 14px,transparent 15px),
+    linear-gradient(135deg,transparent 0 78%,#8db9e30b 78% 79%,transparent 79%);
+}
+body.owner-mode .nav:after{
+  content:"●  SYSTEMS READY\A PRIVATE FLEET OPERATIONS";
+  white-space:pre;display:block;margin-top:auto;padding:17px 10px 5px;
+  border-top:1px solid #293b4d;color:#8db9e3;
+  font-size:9px;font-weight:800;letter-spacing:.12em;line-height:2;
+}
+body.owner-mode .navinner{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:4px;width:100%;max-width:none;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:2px 0 12px;scrollbar-width:thin;scrollbar-color:#344a60 transparent;
+}
+body.owner-mode .nav button{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;min-width:0;
+  min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:9px;
+  background:transparent;color:#98a8b8;text-align:left;font-size:11px;font-weight:650;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+body.owner-mode .nav button b{
+  display:grid;place-items:center;flex:none;width:22px;height:22px;margin:0;
+  border:1px solid #2d4052;border-radius:6px;background:#111e2a;
+  color:#a8c9e8;font-size:12px;
+}
+body.owner-mode .nav button:hover{
+  border-color:#30475d;background:#142231;color:#e4f0fb;
+}
+body.owner-mode .nav button.active{
+  border-color:#3a5874;background:linear-gradient(100deg,#1c3348,#142231);
+  color:#eff7ff;box-shadow:inset 3px 0 #8db9e3,0 5px 18px #0002;
+}
+body.owner-mode .nav button.active b{
+  border-color:#6386a7;background:#263f57;color:#d9edff;
+  text-shadow:0 0 12px #8db9e3;
+}
+body.owner-mode #app{
+  width:100%;max-width:1540px;margin:0 auto;padding:0 0 30px;min-width:0;
+}
+body.owner-mode .command-head{margin-top:23px}
+body.owner-mode .command-stat,
+body.owner-mode .command-panel,
+body.owner-mode .cc-priority-panel,
+body.owner-mode .cc-intel-card{
+  border-color:#2b3b4a;
+}
+body.owner-mode .command-stat.accent{border-color:#476785;box-shadow:inset 0 1px #8db9e322}
+body.owner-mode .command-stat.accent .value{color:#b6d7f4}
+body.owner-mode .mini-tag{color:#b8d5ef;border-color:#3b5872}
+body.owner-mode .live-chip{border-color:#3b5872;background:#101c29;color:#b8d5ef}
+body.owner-mode .live-dot{background:#8db9e3;box-shadow:0 0 12px #8db9e3}
+body.owner-mode .system-track span{background:linear-gradient(90deg,#526d88,#8db9e3)}
+body.owner-mode .ai-box{border-color:#38516a;background:linear-gradient(140deg,#132131,#0d141d)}
+body.owner-mode .ai-orb{border-color:#8db9e3;background:radial-gradient(circle,#d9edff,#6f9bc3 65%,#203c56);box-shadow:0 0 15px #8db9e344}
+body.owner-mode .ai-title{color:#dcecff}
+body.owner-mode .cc-priority-action,
+body.owner-mode .cc-priority-shortcuts button,
+body.owner-mode .cc-security-link{border-color:#38516a;background:#132131;color:#c6e0f8}
+body.owner-mode .cc-priority-mark.rank-0{background:#8db9e3;box-shadow:0 0 10px #8db9e355}
+body.owner-mode .cc-priority-mark.rank-1{background:#7298bb;box-shadow:0 0 10px #7298bb55}
+body.owner-mode .vh-list-head{color:#b8d5ef}
+body.owner-mode .cc-agenda-status{border-color:#526d88;color:#b8d5ef}
+body.owner-mode .cc-agenda-status.confirmed,
+body.owner-mode .cc-agenda-status.active{border-color:#24513c;color:#76d5a6}
+body.owner-mode .cc-expense-form button{border-color:#526d88;background:#29435b}
+body.owner-mode .cc-expense-message,
+body.owner-mode .vh-saving{color:#b8d5ef}
+body.owner-mode .vh-status.warn{border-color:#65502b;color:#efc16e}
+body.owner-mode .vh-status.bad{border-color:#71313c;color:#ff8996}
+@media(max-width:760px){
+  body.owner-mode .shell{padding:0 12px 94px;width:100%}
+  body.owner-mode .top{min-height:62px;padding:10px 0;justify-content:space-between}
+  body.owner-mode .top .brand{display:block;font-size:12px}
+  body.owner-mode .nav{
+    inset:auto 0 0;width:100%;height:auto;min-height:66px;max-height:104px;
+    padding:7px 5px calc(7px + env(safe-area-inset-bottom));
+    border:0;border-top:1px solid #293b4d;background:#0b1119f5;
+    box-shadow:0 -12px 35px #0006;
+  }
+  body.owner-mode .nav:before,body.owner-mode .nav:after{display:none}
+  body.owner-mode .navinner{
+    flex-direction:row;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;
+    padding:0 0 2px;scrollbar-width:none;
+  }
+  body.owner-mode .navinner::-webkit-scrollbar{display:none}
+  body.owner-mode .nav button{
+    flex:0 0 76px;display:flex;flex-direction:column;justify-content:center;gap:3px;
+    min-height:52px;padding:5px 3px;border-radius:8px;text-align:center;
+    font-size:8px;line-height:1.15;white-space:normal;
+  }
+  body.owner-mode .nav button b{width:21px;height:21px;font-size:11px}
+  body.owner-mode .nav button.active{box-shadow:inset 0 2px #8db9e3}
+  body.owner-mode #app{padding-bottom:8px}
+}
+@media(min-width:761px) and (max-width:1050px){
+  body.owner-mode .shell{padding-left:270px;padding-right:20px}
+  body.owner-mode .nav{width:238px}
+  body.owner-mode .nav button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.owner-mode .nav button{transition:none}
+}
+</style>
+
 </body>
 </html>
