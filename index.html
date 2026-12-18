@@ -6690,3 +6690,34 @@ body.owner-mode .mr-ref-top .mr-ref-account-actions{
  body.owner-mode .mr-ref-top .mr-ref-account-actions{right:10px!important;bottom:9px!important}
 }
 </style>
+
+
+<style id="mr-reference-header-search-preserved-v2">
+/* Keep the live global search available beneath the branded masthead. */
+body.owner-mode .mr-ref-top{margin-bottom:76px!important}
+body.owner-mode .mr-ref-top .mr-ref-search-wrap{
+ display:flex!important;position:absolute!important;
+ left:12px!important;right:12px!important;bottom:-62px!important;
+ width:auto!important;max-width:none!important;z-index:10025!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search{
+ display:flex!important;width:100%!important;min-height:44px!important;
+ border:1px solid rgba(113,151,187,.3)!important;border-radius:14px!important;
+ background:#091523!important;color:#a8bed5!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search input{
+ display:block!important;min-width:0!important;width:100%!important;
+ color:#edf5ff!important;pointer-events:auto!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-account-actions{bottom:10px!important;right:12px!important}
+body.owner-mode .mr-ref-top>strong{
+ position:absolute!important;left:194px!important;bottom:14px!important;
+ max-width:calc(100% - 280px)!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;
+}
+@media(max-width:520px){
+ body.owner-mode .mr-ref-top{margin-bottom:74px!important}
+ body.owner-mode .mr-ref-top .mr-ref-search-wrap{bottom:-61px!important}
+ body.owner-mode .mr-ref-top>strong{left:194px!important;bottom:13px!important}
+}
+</style>
