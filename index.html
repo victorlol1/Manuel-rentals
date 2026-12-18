@@ -5510,7 +5510,7 @@ body.owner-mode .mr-ref-foot{color:#7892ad;font-size:9px;margin-top:10px}
      return '<tr><td>'+when+'</td><td>'+astroEscape(b.customer||"Customer")+'</td><td>'+astroEscape(b.name||"Vehicle")+'</td><td><span class="mr-ref-status-pill '+status+'">'+astroEscape(status)+'</span></td></tr>';
    }).join("") || '<tr><td colspan="4">No reservation activity yet.</td></tr>';
    const total=bookings.length||0, confirmedPct=total?Math.round(confirmed/total*100):0, pendingPct=total?Math.round(pending/total*100):0;
-   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings" aria-label="Owner profile and settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search-wrap"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearch" type="search" placeholder="Search everything: fleet, bookings, clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" aria-expanded="false"></label><div id="mrCommandSearchResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings" aria-label="Owner profile and settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
    '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>One workspace for your fleet, reservations, pricing and client relationships.</p><div class="mr-ref-actions"><button data-go="bookings">▦　Review reservations →</button><button class="secondary" data-go="fleet">▰　Manage fleet →</button></div></div><div></div><aside class="mr-ref-status">●　Owner System<b>'+(databaseLoaded?"Connected":"Syncing…")+'</b>▤　Database<b>'+(databaseLoaded?"Online":"Connecting")+'</b><small>Live database snapshot</small></aside></section>'+
    '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰　Fleet Vehicles</small><strong>'+cars.length+'</strong></article><article class="mr-ref-kpi"><small>▦　Active Reservations</small><strong>'+(confirmed+pending)+'</strong><em>+'+pending+' pending</em></article><article class="mr-ref-kpi"><small>◉　Available Vehicles</small><strong>'+available+'</strong></article><article class="mr-ref-kpi"><small>＄　Confirmed Booking Value</small><strong>'+money(confirmedValue)+'</strong></article></section>'+
    '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▥　Fleet Activity</h2><button data-go="bookings">View All →</button></div><div style="overflow-x:auto"><table class="mr-ref-table"><thead><tr><th>Time</th><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="mr-ref-foot">Activity is derived from live reservation records.</p></article>'+
@@ -6191,5 +6191,116 @@ body.owner-mode .mr-v2-sidebar-astro{position:relative;z-index:1}
  body.owner-mode{background-attachment:fixed!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important}
 }
 </style>
+\n<style id="mr-command-center-global-search-style">
+body.owner-mode .mr-ref-search-wrap{position:relative;flex:1 1 280px;min-width:180px;max-width:510px;z-index:30}
+body.owner-mode .mr-ref-search{display:flex!important;align-items:center;gap:9px;min-height:42px;padding:0 13px;border:1px solid #29445f;border-radius:12px;background:linear-gradient(145deg,rgba(12,28,44,.96),rgba(5,14,24,.96));color:#8fb6d8;box-shadow:inset 0 1px #ffffff0a,0 6px 18px #0003}
+body.owner-mode .mr-ref-search:focus-within{border-color:#398bd0;box-shadow:0 0 0 3px #1689ef22,0 8px 22px #0005}
+body.owner-mode .mr-ref-search>span{font-size:20px;line-height:1}
+body.owner-mode .mr-ref-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#eaf4ff!important;font:inherit!important;font-size:11px!important;box-shadow:none!important;padding:0!important}
+body.owner-mode .mr-ref-search input::placeholder{color:#819bb4}
+body.owner-mode .mr-command-search-results{position:absolute;top:calc(100% + 9px);left:0;right:0;max-height:min(65vh,480px);overflow:auto;padding:7px;border:1px solid #315675;border-radius:13px;background:linear-gradient(155deg,rgba(8,23,38,.99),rgba(3,10,18,.99));box-shadow:0 18px 45px #000b;backdrop-filter:blur(20px);z-index:9999}
+body.owner-mode .mr-command-search-results[hidden]{display:none!important}
+body.owner-mode .mr-command-search-heading{padding:8px 10px 6px;color:#79bfff;font-size:9px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+body.owner-mode .mr-command-search-result{display:flex;width:100%;align-items:center;gap:10px;padding:10px;border:0;border-radius:8px;background:transparent;color:#e7f2fc;text-align:left;cursor:pointer}
+body.owner-mode .mr-command-search-result:hover,body.owner-mode .mr-command-search-result:focus-visible{outline:0;background:#15304a}
+body.owner-mode .mr-command-search-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid #294b69;border-radius:9px;background:#0c2033;color:#83c5ff;font-size:15px}
+body.owner-mode .mr-command-search-copy{min-width:0;flex:1}
+body.owner-mode .mr-command-search-copy strong{display:block;overflow:hidden;color:#edf6ff;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+body.owner-mode .mr-command-search-copy small{display:block;overflow:hidden;margin-top:3px;color:#91a9c0;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+body.owner-mode .mr-command-search-kind{flex:none;color:#75baff;font-size:8px;font-weight:800;text-transform:uppercase}
+body.owner-mode .mr-command-search-empty{padding:17px 12px;color:#a9bbce;font-size:11px;line-height:1.5}
+@media(max-width:760px){
+ body.owner-mode .mr-ref-search-wrap{display:block!important;order:3;flex:1 1 100%;max-width:none;min-width:0}
+ body.owner-mode .mr-ref-search{display:flex!important;min-height:43px}
+ body.owner-mode .mr-command-search-results{position:fixed;top:auto;left:10px;right:10px;max-height:55vh}
+}
+</style>
+<script id="mr-command-center-global-search-v1">
+(function(){
+ const searchModules=[
+  {label:"Fleet Overview",target:"fleet",icon:"🚘",terms:"fleet vehicles cars assets inventory plates registration"},
+  {label:"Reservations & Bookings",target:"bookings",icon:"▦",terms:"reservations bookings pickup return calendar requests"},
+  {label:"Clients & Customer Profiles",target:"customers",icon:"👤",terms:"clients customers profiles contact phone email"},
+  {label:"Maintenance & Vehicle Health",target:"maintenance",icon:"🔧",terms:"maintenance service inspections vehicle health repairs"},
+  {label:"Rental Contracts & Payments",target:"contracts",icon:"▤",terms:"contracts payments invoices receipts financial"},
+  {label:"Vehicle Handoffs",target:"handoffs",icon:"🔑",terms:"handoffs pickup return checklist condition"},
+  {label:"Notifications & Alerts",target:"alerts",icon:"🔔",terms:"notifications alerts messages"},
+  {label:"Owner Settings",target:"settings",icon:"⚙",terms:"settings account preferences security"},
+  {label:"Astro Operations",target:"operations",icon:"✦",terms:"astro assistant ai operations automation"}
+ ];
+ function plain(value){
+  if(value===null||value===undefined)return "";
+  if(typeof value==="object")return Array.isArray(value)?value.map(plain).join(" "):Object.values(value).map(plain).join(" ");
+  return String(value);
+ }
+ function first(obj,keys){
+  for(const key of keys){const v=obj&&obj[key];if(v!==undefined&&v!==null&&String(v).trim())return String(v);}
+  return "";
+ }
+ function renderSearchResults(query){
+  const box=document.getElementById("mrCommandSearchResults");
+  const input=document.getElementById("mrCommandSearch");
+  if(!box||!input)return;
+  const q=String(query||"").trim().toLowerCase();
+  if(!q){box.hidden=true;input.setAttribute("aria-expanded","false");box.innerHTML="";return;}
+  const found=[];
+  const groups=[
+   {kind:"Vehicle",icon:"🚘",target:"fleet",data:Array.isArray(cars)?cars:[],title:["name","vehicle_name","make","model"],detail:["plate","license_plate","status","color","location"]},
+   {kind:"Reservation",icon:"▦",target:"bookings",data:Array.isArray(bookings)?bookings:[],title:["customer","customer_name","name","reference","id"],detail:["status","pickupISO","returnISO","phone","email"]},
+   {kind:"Client",icon:"👤",target:"customers",data:Array.isArray(customerProfiles)?customerProfiles:[],title:["full_name","name","customer_name","email","phone"],detail:["email","phone","created_at","status"]},
+   {kind:"Contract",icon:"▤",target:"contracts",data:Array.isArray(rentalContracts)?rentalContracts:[],title:["contract_number","reference","customer_name","customer","id"],detail:["status","start_date","end_date","created_at"]},
+   {kind:"Payment",icon:"＄",target:"contracts",data:Array.isArray(reservationPayments)?reservationPayments:[],title:["reference","customer_name","customer","id"],detail:["amount","payment_status","status","created_at"]},
+   {kind:"Maintenance",icon:"🔧",target:"maintenance",data:Array.isArray(maintenanceRecords)?maintenanceRecords:[],title:["title","description","service_type","vehicle_name","id"],detail:["status","due_date","service_date","notes"]},
+   {kind:"Inspection",icon:"✓",target:"maintenance",data:Array.isArray(vehicleInspections)?vehicleInspections:[],title:["inspection_type","vehicle_name","id"],detail:["condition","status","notes","created_at"]},
+   {kind:"Handoff",icon:"🔑",target:"handoffs",data:Array.isArray(rentalHandoffs)?rentalHandoffs:[],title:["customer_name","customer","vehicle_name","id"],detail:["status","handoff_type","created_at","notes"]},
+   {kind:"Vehicle document",icon:"▧",target:"maintenance",data:Array.isArray(vehicleDocuments)?vehicleDocuments:[],title:["document_type","title","vehicle_name","id"],detail:["reference_number","expires_on","notes"]},
+   {kind:"Expense",icon:"＄",target:"contracts",data:Array.isArray(expenses)?expenses:[],title:["title","description","category","vendor","id"],detail:["amount","expense_date","notes"]}
+  ];
+  groups.forEach(group=>group.data.forEach(item=>{
+   const hay=plain(item).toLowerCase();
+   if(hay.includes(q)){
+    const title=first(item,group.title)||group.kind;
+    const detail=first(item,group.detail)||group.kind+" record";
+    found.push({kind:group.kind,icon:group.icon,target:group.target,title,detail});
+   }
+  }));
+  searchModules.forEach(m=>{if((m.label+" "+m.terms).toLowerCase().includes(q))found.push({kind:"Module",icon:m.icon,target:m.target,title:m.label,detail:"Open Command Center module"});});
+  const unique=[];
+  const seen=new Set();
+  found.forEach(item=>{const key=item.kind+"|"+item.title+"|"+item.target;if(!seen.has(key)&&unique.length<12){seen.add(key);unique.push(item);}});
+  const esc=value=>typeof astroEscape==="function"?astroEscape(String(value)):String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  box.innerHTML=unique.length?
+   '<div class="mr-command-search-heading">Search results · '+unique.length+'</div>'+unique.map((item,index)=>'<button type="button" class="mr-command-search-result" role="option" data-mr-search-target="'+esc(item.target)+'" data-mr-search-index="'+index+'"><span class="mr-command-search-icon">'+esc(item.icon)+'</span><span class="mr-command-search-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.detail)+'</small></span><span class="mr-command-search-kind">'+esc(item.kind)+'</span></button>').join("")
+   :'<div class="mr-command-search-empty">No matching records or modules. Try a vehicle name, plate, customer, booking status, payment, or maintenance term.</div>';
+  box.hidden=false;input.setAttribute("aria-expanded","true");
+  box.querySelectorAll("[data-mr-search-target]").forEach(button=>button.addEventListener("click",()=>{
+   const target=button.getAttribute("data-mr-search-target");
+   box.hidden=true;input.setAttribute("aria-expanded","false");input.value="";
+   if(typeof go==="function")go(target);
+  }));
+ }
+ document.addEventListener("input",event=>{
+  if(event.target&&event.target.id==="mrCommandSearch")renderSearchResults(event.target.value);
+ });
+ document.addEventListener("focusin",event=>{
+  if(event.target&&event.target.id==="mrCommandSearch"&&event.target.value)renderSearchResults(event.target.value);
+ });
+ document.addEventListener("keydown",event=>{
+  if(event.target&&event.target.id==="mrCommandSearch"&&event.key==="Escape"){
+   const box=document.getElementById("mrCommandSearchResults");if(box)box.hidden=true;
+   event.target.setAttribute("aria-expanded","false");
+  }
+  if(event.target&&event.target.id==="mrCommandSearch"&&event.key==="Enter"){
+   const firstResult=document.querySelector("#mrCommandSearchResults [data-mr-search-target]");
+   if(firstResult){event.preventDefault();firstResult.click();}
+  }
+ });
+ document.addEventListener("click",event=>{
+  if(event.target&&event.target.closest&&event.target.closest(".mr-ref-search-wrap"))return;
+  const box=document.getElementById("mrCommandSearchResults");const input=document.getElementById("mrCommandSearch");
+  if(box)box.hidden=true;if(input)input.setAttribute("aria-expanded","false");
+ });
+})();
+</script>
 \n</body>
 </html>
