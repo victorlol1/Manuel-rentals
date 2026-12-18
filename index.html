@@ -5982,10 +5982,14 @@ body.owner-mode .mr-ref-top{position:relative!important;padding-right:58px!impor
    document.addEventListener("keydown",function(e){if(e.key==="Escape"){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}});
   }
   const list=wrap.querySelector(".mr-menu-list");
+  const originals=Array.from(nav.querySelectorAll("button"));
+  const signature=originals.map(function(b){return (b.innerText||b.textContent||"").replace(/\\s+/g," ").trim()+":"+b.classList.contains("active");}).join("|")+"|astro:"+!!nav.querySelector(".mr-v2-sidebar-astro");
+  if(list.dataset.signature===signature)return;
+  list.dataset.signature=signature;
   const oldActive=list.querySelector(".active");
   const activeLabel=oldActive&&oldActive.dataset.label;
   list.innerHTML="";
-  Array.from(nav.querySelectorAll("button")).forEach(function(original,index){
+  originals.forEach(function(original,index){
    const label=(original.innerText||original.textContent||"").replace(/\s+/g," ").trim();
    if(!label)return;
    const item=document.createElement("button");item.type="button";item.className="mr-menu-item"+(original.classList.contains("active")||label===activeLabel?" active":"");item.setAttribute("role","menuitem");item.dataset.label=label;
