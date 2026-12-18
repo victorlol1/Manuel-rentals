@@ -6420,3 +6420,72 @@ body.owner-mode .mr-menu-wrap.open .mr-menu-trigger{background:rgba(82,137,183,.
  body.owner-mode .mr-menu-panel,body.owner-mode .mr-menu-item,body.owner-mode .mr-menu-trigger{transition:none!important}
 }
 </style>
+
+<style id="mr-floating-glass-navigation-v1">
+/* Upgrade 1: persistent, Apple-inspired glass top bar.
+   Keeps the existing header DOM, navigation controls, search, and account actions. */
+body.owner-mode .shell{
+  overflow:visible!important;
+}
+body.owner-mode .mr-ref-top{
+  position:sticky!important;
+  top:0!important;
+  z-index:10020!important;
+  isolation:isolate!important;
+  min-height:64px!important;
+  padding:10px 12px!important;
+  margin:0 0 14px!important;
+  border:1px solid rgba(150,185,216,.16)!important;
+  border-top:0!important;
+  border-radius:0 0 17px 17px!important;
+  background:linear-gradient(180deg,rgba(12,24,38,.88),rgba(7,15,25,.78))!important;
+  -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+  backdrop-filter:blur(24px) saturate(155%)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055)!important;
+  transition:background .25s ease,border-color .25s ease,box-shadow .25s ease!important;
+}
+body.owner-mode .mr-ref-top:after{
+  content:""!important;
+  position:absolute!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:-1px!important;
+  height:1px!important;
+  pointer-events:none!important;
+  background:linear-gradient(90deg,transparent,rgba(105,174,226,.3),transparent)!important;
+}
+body.owner-mode .mr-ref-top .mr-v2-welcome,
+body.owner-mode .mr-ref-top .mr-v2-local-info,
+body.owner-mode .mr-ref-top .mr-ref-account-actions,
+body.owner-mode .mr-ref-top .mr-ref-search-wrap{
+  min-width:0;
+}
+body.owner-mode .mr-ref-top .mr-v2-welcome strong{
+  text-wrap:balance;
+}
+body.owner-mode .mr-ref-top .mr-ref-account-actions{
+  position:relative!important;
+  z-index:2!important;
+}
+body.owner-mode .mr-ref-top .mr-menu-wrap{
+  z-index:10021!important;
+}
+body.owner-mode .mr-ref-top .mr-menu-panel{
+  z-index:10022!important;
+}
+@media(max-width:760px){
+  body.owner-mode .mr-ref-top{
+    top:0!important;
+    min-height:60px!important;
+    margin-left:-12px!important;
+    margin-right:-12px!important;
+    padding:9px 12px!important;
+    border-left:0!important;
+    border-right:0!important;
+    border-radius:0 0 14px 14px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.owner-mode .mr-ref-top{transition:none!important}
+}
+</style>
