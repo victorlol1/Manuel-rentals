@@ -5573,5 +5573,143 @@ body.owner-mode .vr-message{padding:10px;border:1px solid #315577;border-radius:
 body.owner-mode .vr-foot{color:#8296aa;margin:12px 3px}
 @media(max-width:600px){body.owner-mode .vr-stats{grid-template-columns:1fr 1fr}body.owner-mode .vr-stats>div:last-child{grid-column:1/-1}body.owner-mode .vr-row{align-items:flex-start}body.owner-mode .vr-action{white-space:normal;max-width:105px}}
 </style>
+
+<style id="mr-command-center-v2">
+body.owner-mode{background:#070b11!important;background-image:radial-gradient(ellipse at 75% -10%,#12345a55,transparent 38%),linear-gradient(145deg,#070b11,#080d14 70%)!important}
+body.owner-mode .shell{max-width:1580px!important;padding:22px 24px 36px!important}
+body.owner-mode .mr-ref-top{background:#0b131e;border:1px solid #23384e;border-radius:14px;padding:11px 14px;margin-bottom:18px;color:#dbe9f7}
+body.owner-mode .mr-ref-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:150px;padding:25px 28px;border:1px solid #29425d;border-radius:17px;background:linear-gradient(112deg,#101f31 0%,#0c1725 54%,#0b111b 100%);box-shadow:0 14px 36px #0005;position:relative;overflow:hidden}
+body.owner-mode .mr-ref-hero:after{content:"";position:absolute;right:8%;top:-100px;width:300px;height:300px;border:1px solid #3b6b9b55;border-radius:50%;box-shadow:0 0 0 28px #3b6b9b12,0 0 0 58px #3b6b9b0c}
+body.owner-mode .mr-ref-hero>*{position:relative;z-index:1}
+body.owner-mode .mr-ref-hero h1{font-size:clamp(28px,3.2vw,42px);margin:7px 0;color:#f2f7fd}
+body.owner-mode .mr-ref-hero h1 span{color:#67b4ff}
+body.owner-mode .mr-ref-hero p{color:#9fb3c8;margin:0 0 15px;font-size:13px}
+body.owner-mode .mr-ref-actions{display:flex;gap:9px;flex-wrap:wrap}
+body.owner-mode .mr-ref-actions button{border:1px solid #2674b9;border-radius:8px;padding:10px 14px;background:linear-gradient(135deg,#147ed5,#07549a);color:white;font-size:10px;font-weight:850}
+body.owner-mode .mr-ref-actions button.secondary{background:#142335;border-color:#38536e;color:#cfe5fa}
+body.owner-mode .mr-ref-status{min-width:190px;padding:14px 16px;border:1px solid #315273;border-radius:12px;background:#0a1725;color:#9eb7ce;font-size:10px}
+body.owner-mode .mr-ref-status b{color:#67dda9;margin:5px 0 11px;font-size:13px}
+body.owner-mode .mr-ref-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
+body.owner-mode .mr-ref-kpi{min-width:0;min-height:108px;padding:15px 16px;border:1px solid #263d55;border-radius:12px;background:linear-gradient(145deg,#111e2d,#0b1420);box-shadow:0 8px 22px #0003}
+body.owner-mode .mr-ref-kpi small{color:#93abc2;font-size:10px}
+body.owner-mode .mr-ref-kpi strong{display:block;color:#f0f6fc;font-size:27px;letter-spacing:-.04em;margin-top:8px;overflow-wrap:anywhere}
+body.owner-mode .mr-ref-kpi em{display:block;margin:5px 0 0;color:#75d6aa;font-size:9px;font-style:normal}
+body.owner-mode .mr-ref-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.9fr);gap:13px;margin:13px 0}
+body.owner-mode .mr-ref-bottom{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:13px;margin:13px 0}
+body.owner-mode .mr-ref-panel{min-width:0;padding:17px;border:1px solid #263d55;border-radius:13px;background:linear-gradient(150deg,#111d2b,#0a131e);box-shadow:0 9px 24px #0003}
+body.owner-mode .mr-ref-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+body.owner-mode .mr-ref-panel h2{font-size:13px;letter-spacing:.01em;color:#eaf3fc;margin:0}
+body.owner-mode .mr-ref-panel-head button{border:0;background:transparent;color:#6ebaff;font-size:10px;font-weight:800}
+body.owner-mode .mr-ref-table{width:100%;border-collapse:collapse;font-size:10px}
+body.owner-mode .mr-ref-table th{text-align:left;color:#8fa8c0;font-weight:650;padding:9px 7px;border-bottom:1px solid #263d55;background:transparent}
+body.owner-mode .mr-ref-table td{padding:11px 7px;border-bottom:1px solid #1c3044;color:#d8e5f2}
+body.owner-mode .mr-ref-status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#123b32;color:#75dbb0;font-size:9px}
+body.owner-mode .mr-ref-status-pill.pending{background:#403319;color:#f0c776}
+body.owner-mode .mr-ref-status-pill.declined{background:#3c2029;color:#f39aa7}
+body.owner-mode .mr-ref-pipeline{display:flex;align-items:center;justify-content:center;gap:22px;min-height:190px}
+body.owner-mode .mr-ref-donut{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#1689ef var(--confirmed),#46b3ff 0 var(--pending),#657b92 0);position:relative;flex:none}
+body.owner-mode .mr-ref-donut:before{content:"";position:absolute;inset:19px;border-radius:50%;background:#0d1926}
+body.owner-mode .mr-ref-donut span{position:relative;text-align:center;font-size:25px;font-weight:850;color:#f1f7ff}
+body.owner-mode .mr-ref-donut small{display:block;font-size:10px;font-weight:500;color:#9eb4c9}
+body.owner-mode .mr-ref-legend{display:grid;gap:13px;font-size:10px;color:#c9d9e9}
+body.owner-mode .mr-ref-legend div{display:grid;grid-template-columns:9px 1fr auto;gap:8px;align-items:center}
+body.owner-mode .mr-ref-legend i{width:8px;height:8px;border-radius:50%;background:#1689ef}
+body.owner-mode .mr-ref-legend div:nth-child(2) i{background:#46b3ff}
+body.owner-mode .mr-ref-legend div:nth-child(3) i{background:#657b92}
+.mr-v2-fleet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mr-v2-car{min-width:0;overflow:hidden;border:1px solid #2a4057;border-radius:11px;background:#0a1420}
+.mr-v2-car-photo{height:112px;background:linear-gradient(135deg,#172a3d,#0b111a);display:grid;place-items:center;color:#6d8aa7;font-size:30px;overflow:hidden}
+.mr-v2-car-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.mr-v2-car-body{padding:10px}
+.mr-v2-car-body strong{display:block;color:#eaf3fc;font-size:10px;line-height:1.4}
+.mr-v2-car-body small{display:block;color:#91a7bc;font-size:9px;margin-top:4px}
+.mr-v2-car-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px}
+.mr-v2-car-foot b{font-size:10px;color:#f0f6fc}
+.mr-v2-car-foot em{font-style:normal;font-size:8px;padding:4px 6px;border-radius:20px;background:#153b32;color:#7cdbb3}
+.mr-v2-car-foot em.rented{background:#16334c;color:#86c8ff}
+.mr-v2-car-foot em.maintenance{background:#403319;color:#f0c776}
+.mr-v2-empty{padding:24px 14px;text-align:center;border:1px dashed #36506a;border-radius:11px;background:#0b1724}
+.mr-v2-empty strong{display:block;color:#dceaf8;font-size:12px}
+.mr-v2-empty small{display:block;color:#91a7bc;font-size:10px;margin:7px 0 13px}
+.mr-v2-empty button{border:1px solid #3478b5;border-radius:7px;background:#102a42;color:#cce7ff;padding:9px 12px;font-size:9px;font-weight:800}
+.mr-v2-map{height:250px;position:relative;overflow:hidden;border:1px solid #2a4057;border-radius:11px;background:radial-gradient(ellipse at 50% 45%,#172c40,#09121d 75%)}
+.mr-v2-map:before{content:"";position:absolute;inset:-20%;opacity:.38;background:repeating-linear-gradient(24deg,transparent 0 37px,#40556a 38px,#40556a 39px,transparent 40px 71px),repeating-linear-gradient(112deg,transparent 0 49px,#40556a 50px,#40556a 51px,transparent 52px 91px)}
+.mr-v2-map-inner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.mr-v2-map-badge{display:inline-block;border:1px solid #71562d;background:#241d11;color:#f0c776;border-radius:30px;padding:6px 10px;font-size:8px;font-weight:850;letter-spacing:.1em}
+.mr-v2-map-inner strong{display:block;color:#e6f0fa;font-size:14px;margin:12px 0 5px}
+.mr-v2-map-inner small{display:block;max-width:290px;color:#98adc2;font-size:10px;line-height:1.55}
+.mr-v2-map-inner button{margin-top:12px;border:1px solid #365b7e;border-radius:7px;background:#10243a;color:#cce6ff;padding:8px 11px;font-size:9px;font-weight:800}
+.mr-v2-analytics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:8px;height:148px;padding:15px 5px 0;border-bottom:1px solid #294158}
+.mr-v2-bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.mr-v2-bar{width:min(100%,27px);min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#53b5ff,#1264ad);box-shadow:0 0 15px #1689ef33}
+.mr-v2-bar-wrap small{font-size:8px;color:#8fa7bf}
+.mr-v2-analytics-legend{display:flex;justify-content:space-between;gap:10px;margin-top:10px;color:#91a7bc;font-size:9px}
+.mr-v2-activity{display:grid;gap:0}
+.mr-v2-activity-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #20354a;min-width:0}
+.mr-v2-activity-row:first-child{border-top:0}
+.mr-v2-activity-dot{width:8px;height:8px;border-radius:50%;background:#57c99c;box-shadow:0 0 9px #57c99c66;flex:none}
+.mr-v2-activity-row div{flex:1;min-width:0}
+.mr-v2-activity-row strong{display:block;color:#e4eef8;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-v2-activity-row small{display:block;color:#8fa7bf;font-size:9px;margin-top:3px}
+.mr-v2-activity-row time{font-size:8px;color:#8197ac;white-space:nowrap}
+.mr-v2-astro{display:flex;gap:12px;align-items:center}
+.mr-v2-astro-orb{width:48px;height:48px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#d5efff,#168bff 42%,#061b42 74%);box-shadow:0 0 22px #087bff77}
+.mr-v2-astro strong{display:block;color:#edf6ff;font-size:12px}
+.mr-v2-astro p{margin:5px 0 0;color:#9eb2c6;font-size:10px;line-height:1.5}
+body.owner-mode .mr-v2-shortcuts{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+body.owner-mode .mr-v2-shortcuts button{border:1px solid #304b66;border-radius:7px;background:#102033;color:#c6ddf2;padding:8px 10px;font-size:9px;font-weight:750}
+@media(max-width:1050px){body.owner-mode .mr-ref-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.mr-v2-fleet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body.owner-mode .shell{padding:12px 10px 92px!important}.mr-v2-fleet{grid-template-columns:repeat(2,minmax(0,1fr))}body.owner-mode .mr-ref-main,body.owner-mode .mr-ref-bottom{grid-template-columns:1fr}body.owner-mode .mr-ref-hero{align-items:flex-start;flex-direction:column;padding:19px}.mr-ref-status{width:100%}}
+@media(max-width:480px){body.owner-mode .mr-ref-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.owner-mode .mr-ref-kpi{padding:12px;min-height:92px}body.owner-mode .mr-ref-kpi strong{font-size:22px}.mr-v2-fleet{gap:7px}.mr-v2-car-photo{height:88px}.mr-v2-car-body{padding:8px}.mr-v2-map{height:220px}}
+</style>
+<script id="mr-command-center-v2">
+(function(){
+  ownerOverview = function(){
+    var available=cars.filter(function(c){return c.status==="Available";}).length;
+    var active=cars.filter(function(c){return c.status==="Rented";}).length;
+    var service=cars.filter(function(c){return c.status==="Maintenance";}).length;
+    var pending=bookings.filter(function(b){return String(b.status).toLowerCase()==="pending";}).length;
+    var confirmed=bookings.filter(function(b){return ["confirmed","active"].includes(String(b.status).toLowerCase());}).length;
+    var paid=reservationPayments.filter(function(p){return String(p.payment_status||"").toLowerCase()==="paid";}).reduce(function(n,p){return n+Number(p.amount||0);},0);
+    var confirmedValue=bookings.filter(function(b){return ["confirmed","active"].includes(String(b.status).toLowerCase());}).reduce(function(n,b){return n+Number(b.totalPrice||0);},0);
+    var month=new Date().toISOString().slice(0,7);
+    var monthExpenses=expenses.filter(function(e){return String(e.expense_date||"").slice(0,7)===month;}).reduce(function(n,e){return n+Number(e.amount||0);},0);
+    var utilization=cars.length?Math.round(active/cars.length*100):0;
+    var total=bookings.length;
+    var confirmedPct=total?Math.round(confirmed/total*100):0;
+    var pendingPct=total?Math.round(pending/total*100):0;
+    var upcoming=bookings.filter(function(b){return ["pending","confirmed","active"].includes(String(b.status).toLowerCase())&&b.pickupISO&&b.returnISO&&new Date(b.returnISO)>=new Date();}).sort(function(a,b){return new Date(a.pickupISO)-new Date(b.pickupISO);}).slice(0,5);
+    var activity=bookings.slice().sort(function(a,b){return new Date(b.createdAt||b.pickupISO||0)-new Date(a.createdAt||a.pickupISO||0);}).slice(0,5);
+    var fleetMarkup=cars.slice(0,6).map(function(c){
+      var status=String(c.status||"").toLowerCase();
+      var photo=c.photoUrl?'<img src="'+astroEscape(c.photoUrl)+'" alt="'+astroEscape(c.name)+'" loading="lazy">':'🚘';
+      return '<article class="mr-v2-car"><div class="mr-v2-car-photo">'+photo+'</div><div class="mr-v2-car-body"><strong>'+astroEscape(c.name)+'</strong><small>'+astroEscape(c.plate||"No plate recorded")+' · '+Number(c.miles||0).toLocaleString()+' mi</small><div class="mr-v2-car-foot"><b>'+money(c.rate)+'/day</b><em class="'+(status==="rented"?"rented":status==="maintenance"?"maintenance":"")+'">'+astroEscape(c.status)+'</em></div></div></article>';
+    }).join("");
+    var upcomingMarkup=upcoming.length?upcoming.map(function(b){
+      return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot"></span><div><strong>'+astroEscape(b.customer||"Customer")+' · '+astroEscape(b.name||"Vehicle")+'</strong><small>'+new Date(b.pickupISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})+' → '+new Date(b.returnISO).toLocaleDateString("en-US",{month:"short",day:"numeric"})+'</small></div><time>'+astroEscape(b.status)+'</time></div>';
+    }).join(""):'<div class="mr-v2-empty"><strong>No upcoming reservations</strong><small>New requests and confirmed rentals will appear here as they enter Supabase.</small><button type="button" data-go="bookings">OPEN BOOKINGS</button></div>';
+    var activityMarkup=activity.length?activity.map(function(b){
+      return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot"></span><div><strong>'+astroEscape(b.customer||"Customer")+' · '+astroEscape(b.name||"Vehicle")+'</strong><small>Reservation · '+astroEscape(b.status||"pending")+'</small></div><time>'+(b.createdAt?new Date(b.createdAt).toLocaleDateString("en-US",{month:"short",day:"numeric"}):"—")+'</time></div>';
+    }).join(""):'<div class="mr-v2-empty"><strong>No activity recorded</strong><small>Reservation activity will appear when requests arrive.</small></div>';
+    var dayLabels=[],dayCounts=[];
+    for(var i=6;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);var key=d.toISOString().slice(0,10);dayLabels.push(d.toLocaleDateString("en-US",{weekday:"short"}));dayCounts.push(bookings.filter(function(b){return String(b.createdAt||"").slice(0,10)===key;}).length);}
+    var maxCount=Math.max(1,...dayCounts);
+    var bars=dayCounts.map(function(n,i){return '<div class="mr-v2-bar-wrap"><div class="mr-v2-bar" style="height:'+Math.max(3,Math.round(n/maxCount*100))+'%"></div><small>'+dayLabels[i]+'</small></div>';}).join("");
+    var serviceRows=maintenanceRecords.filter(function(r){return r.next_service_date;}).sort(function(a,b){return String(a.next_service_date).localeCompare(String(b.next_service_date));}).slice(0,3);
+    var maintenanceMarkup=serviceRows.length?serviceRows.map(function(r){var v=cars.find(function(c){return String(c.id)===String(r.vehicle_id);});return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot" style="background:#e9b85e"></span><div><strong>'+astroEscape(v?v.name:"Fleet vehicle")+'</strong><small>'+astroEscape(r.service_type||"Service")+' · '+astroEscape(r.next_service_date)+'</small></div><time>UPCOMING</time></div>';}).join(""):'<div class="mr-v2-empty"><strong>No scheduled service dates</strong><small>Maintenance entries and inspections are managed in Vehicle Health.</small><button type="button" data-go="maintenance">OPEN MAINTENANCE</button></div>';
+    return '<div class="mr-ref-top"><strong>● OWNER SESSION ACTIVE　 |　 Welcome back, Victor</strong><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+    '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>Your fleet, reservations, maintenance and business performance in one control room.</p><div class="mr-ref-actions"><button type="button" data-go="bookings">REVIEW RESERVATIONS · '+pending+'</button><button type="button" class="secondary" data-go="fleet">MANAGE FLEET</button></div></div><aside class="mr-ref-status">● OWNER SYSTEM<b>'+(databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE")+'</b>FLEET & RESERVATIONS<br><b>'+(databaseLoaded?"SYNCED":"CONNECTING")+'</b><small>Figures below are drawn from owner records.</small></aside></section>'+
+    '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰ TOTAL FLEET</small><strong>'+cars.length+'</strong><em>Registered vehicles</em></article><article class="mr-ref-kpi"><small>▣ CURRENTLY RENTED</small><strong>'+active+'</strong><em>Fleet utilization '+utilization+'%</em></article><article class="mr-ref-kpi"><small>✓ AVAILABLE</small><strong>'+available+'</strong><em>Ready for rental</em></article><article class="mr-ref-kpi"><small>🔧 MAINTENANCE</small><strong>'+service+'</strong><em>Vehicles requiring service</em></article><article class="mr-ref-kpi"><small>＄ PAYMENTS RECEIVED</small><strong>'+money(paid)+'</strong><em>Recorded as paid in payment ledger</em></article></section>'+
+    '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▰ Fleet overview</h2><button type="button" data-go="fleet">OPEN FLEET →</button></div>'+(fleetMarkup?'<div class="mr-v2-fleet">'+fleetMarkup+'</div>':'<div class="mr-v2-empty"><strong>Your fleet is ready for its first vehicle record.</strong><small>The live Supabase vehicles table currently has no vehicle rows. Add a real vehicle to populate this panel.</small><button type="button" data-go="fleet">ADD FIRST VEHICLE</button></div>')+'</article>'+
+    '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>⌖ Live fleet map</h2><span class="mr-ref-status-pill pending">GPS NOT CONNECTED</span></div><div class="mr-v2-map"><div class="mr-v2-map-inner"><div><span class="mr-v2-map-badge">AWAITING GPS HARDWARE</span><strong>Live tracking is not active yet</strong><small>No vehicle coordinates or speed readings are being received. This panel is ready for a compatible GPS provider integration; it will not display invented pins or telemetry.</small><button type="button" data-go="settings">VIEW INTEGRATION STATUS</button></div></div></div><p class="mr-ref-foot">Map visuals are a layout preview only; no live location data is connected.</p></article></section>'+
+    '<section class="mr-ref-bottom"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▥ Fleet analytics</h2><button type="button" data-go="profit">OPEN ANALYTICS →</button></div><div class="mr-v2-analytics">'+bars+'</div><div class="mr-v2-analytics-legend"><span>Reservation requests created · last 7 days</span><b>'+bookings.length+' total records</b></div><div class="mr-ref-pipeline"><div class="mr-ref-donut" style="--confirmed:'+confirmedPct+'%;--pending:'+(confirmedPct+pendingPct)+'%"><span>'+total+'<small>Reservations</small></span></div><div class="mr-ref-legend"><div><i></i>Confirmed / active <b>'+confirmed+'</b></div><div><i></i>Pending <b>'+pending+'</b></div><div><i></i>Other <b>'+Math.max(0,total-confirmed-pending)+'</b></div></div></div><p class="mr-ref-foot">Confirmed booking value: '+money(confirmedValue)+' · Month-to-date recorded expenses: '+money(monthExpenses)+'. Booking value is not the same as collected revenue.</p></article>'+
+    '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>◷ Upcoming bookings</h2><button type="button" data-go="bookings">VIEW ALL →</button></div><div class="mr-v2-activity">'+upcomingMarkup+'</div><div class="mr-ref-panel-head" style="margin-top:18px"><h2>🔧 Maintenance watch</h2><button type="button" data-go="maintenance">VEHICLE HEALTH →</button></div><div class="mr-v2-activity">'+maintenanceMarkup+'</div></article></section>'+
+    '<section class="mr-ref-bottom"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>◉ Recent activity</h2><button type="button" data-go="bookings">BOOKING DESK →</button></div><div class="mr-v2-activity">'+activityMarkup+'</div></article>'+
+    '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>✦ Astro operations</h2><span class="mr-ref-status-pill">ONLINE</span></div><div class="mr-v2-astro"><div class="mr-v2-astro-orb"></div><div><strong>Astro is standing by.</strong><p>Morning briefings and operational summaries are available. Ask Astro about pending reservations, fleet availability or upcoming service.</p></div></div><div class="mr-v2-shortcuts"><button type="button" data-go="bookings">BOOKINGS</button><button type="button" data-go="maintenance">MAINTENANCE</button><button type="button" data-go="profit">ANALYTICS</button><button type="button" data-go="operations">OPERATIONS</button></div></article></section>'+
+    (databaseLoading?'<p class="mr-ref-foot">Syncing owner records from Supabase…</p>':"")+(databaseError?'<p class="mr-ref-foot">'+astroEscape(databaseError)+'</p>':"");
+  };
+})();
+</script>
+
 </body>
 </html>
