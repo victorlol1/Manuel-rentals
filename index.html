@@ -3514,7 +3514,7 @@ function render(){
     notifications:mrNotifications
   };
 
-  if(page==="notifications"&&!mrNotificationBusy&&mrNotificationRows.length===0){app.innerHTML=mrNotifications();mrLoadNotifications().then(()=>{if(page==="notifications"&&isAuthorizedOwner())render();});return;}
+  if(page==="notifications"&&!mrNotificationBusy&&!mrNotificationLoaded){app.innerHTML=mrNotifications();mrLoadNotifications().then(()=>{if(page==="notifications"&&isAuthorizedOwner())render();});return;}
   if(page==="launch"&&!paLaunchLoaded){app.innerHTML=paLaunchPage();paLoadLaunchItems().then(()=>render());return;}
   app.innerHTML = (views[page] || browse)();
 
@@ -4706,7 +4706,7 @@ async function mrSendTestPush(){
   astroNotificationMessage="Test notification sent to "+data.delivered+" device subscription(s). Check your iPhone notification banner.";
   render();
 }
-let mrNotificationRows=[],mrNotificationBusy=false,mrNotificationFilter="all",mrNotificationMessage="";
+let mrNotificationRows=[],mrNotificationBusy=false,mrNotificationLoaded=false,mrNotificationFilter="all",mrNotificationMessage="";
 async function mrLoadNotifications(){
   if(!isAuthorizedOwner()||mrNotificationBusy)return false;
   mrNotificationBusy=true;
@@ -4724,10 +4724,10 @@ async function mrLoadNotifications(){
     }
     const {data,error}=await supabaseClient.from("owner_notifications").select("*").order("created_at",{ascending:false}).limit(100);
     if(error)throw error;
-    mrNotificationRows=data||[];mrNotificationMessage="";
+    mrNotificationRows=data||[];mrNotificationMessage="";mrNotificationLoaded=true;
     return true;
   }catch(error){
-    mrNotificationMessage="Notification history could not load: "+(error.message||"Please retry.");
+    mrNotificationMessage="Notification history could not load: "+(error.message||"Please retry.");mrNotificationLoaded=true;
     console.error("Notification Center load failed:",error);
     return false;
   }finally{mrNotificationBusy=false;}
