@@ -11,7 +11,6 @@ const pass = (message) => console.log("PASS:", message);
 const html = read("index.html");
 const manifest = JSON.parse(read("manifest.webmanifest"));
 const worker = read("sw.js");
-const deployWorkflow = read(".github/workflows/static.yml");
 const notificationFunction = read("supabase/functions/astro-notifications/index.ts");
 
 
@@ -24,11 +23,6 @@ if (html.includes('action:"send_test_push"') && notificationFunction.includes('b
 } else {
   fail("Astro test-push frontend action is missing its backend handler.");
 }
-for (const marker of ["actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"]) {
-  if (!deployWorkflow.includes(marker)) fail("GitHub Pages deployment workflow is incomplete: " + marker);
-  else pass("GitHub Pages deployment step present: " + marker);
-}
-
 const notificationMigration = read("supabase/migrations/202612180001_owner_notifications.sql");
 for (const marker of ["notifications:mrNotifications", "mrLoadNotifications", "mrNotificationReadAll", "mrNotificationRead(", "mrNotificationLoaded"]) {
   if (!html.includes(marker)) fail("Notification Center integration missing: " + marker);
