@@ -92,3 +92,6 @@ for (const marker of scrollRevealMarkers) {
   if (!html.includes(marker)) fail("Apple scroll reveal integration missing: " + marker);
   else pass("Apple scroll reveal integration present: " + marker);
 }
+
+if (html.includes('if(!document.body.classList.contains("owner-mode"))return;')) pass("Scroll reveal DOM observer is restricted to the owner workspace.");
+else fail("Scroll reveal DOM observer is not restricted to the owner workspace.");
