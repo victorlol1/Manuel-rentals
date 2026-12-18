@@ -5944,6 +5944,37 @@ body.owner-mode .mr-ref-kpi,body.owner-mode .mr-ref-panel,body.owner-mode .mr-v2
 </style>
 
 
+<style id="mr-three-dot-nav-mobile-fix">
+/* Keep the floating module menu above the dashboard and inside the phone viewport. */
+body.owner-mode .mr-ref-top:has(.mr-menu-wrap){position:relative!important;z-index:10000!important;overflow:visible!important;isolation:isolate}
+body.owner-mode .mr-menu-wrap{z-index:10001!important}
+body.owner-mode .mr-menu-panel{z-index:10002!important;max-height: min(70vh,560px);overflow:hidden}
+body.owner-mode .mr-menu-list{max-height:calc(min(70vh,560px) - 95px);overscroll-behavior:contain}
+@media(max-width:760px){
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap){
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+  gap:8px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:64px!important;
+  padding:8px 54px 8px 10px!important;overflow:visible!important;
+ }
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-welcome{flex:1 1 auto!important;min-width:0!important;overflow:hidden}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-welcome strong{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-kicker{font-size:8px!important;white-space:nowrap!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-search{display:none!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-local-info{flex:0 0 auto!important;gap:6px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-local-info i{display:none!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-weather small{display:none!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-weather b,
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-clock b{font-size:9px!important;white-space:nowrap!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-clock small{font-size:8px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-account-actions{flex:0 0 auto!important;gap:5px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-profile{padding:5px 7px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-profile-name,
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-profile-caret{display:none!important}
+ body.owner-mode .mr-menu-wrap{right:5px!important}
+ body.owner-mode .mr-menu-trigger{width:38px!important;height:38px!important}
+ body.owner-mode .mr-menu-panel{width:min(285px,calc(100vw - 24px))!important;right:-2px!important;top:calc(100% + 8px)!important}
+}
+</style>
 <style id="mr-three-dot-nav-v1">
 body.owner-mode .nav{display:none!important}
 body.owner-mode .mr-ref-top{position:relative!important;padding-right:58px!important}
