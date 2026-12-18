@@ -3510,9 +3510,11 @@ function render(){
     rentalinfo:rentalInfo,
     policies:policiesPage,
     contact:contactPage,
-    inbox:customerInquiryInbox
+    inbox:customerInquiryInbox,
+    notifications:mrNotifications
   };
 
+  if(page==="notifications"&&!mrNotificationBusy&&mrNotificationRows.length===0){app.innerHTML=mrNotifications();mrLoadNotifications().then(()=>{if(page==="notifications"&&isAuthorizedOwner())render();});return;}
   if(page==="launch"&&!paLaunchLoaded){app.innerHTML=paLaunchPage();paLoadLaunchItems().then(()=>render());return;}
   app.innerHTML = (views[page] || browse)();
 
@@ -4704,7 +4706,63 @@ async function mrSendTestPush(){
   astroNotificationMessage="Test notification sent to "+data.delivered+" device subscription(s). Check your iPhone notification banner.";
   render();
 }
+let mrNotificationRows=[],mrNotificationBusy=false,mrNotificationFilter="all",mrNotificationMessage="";
+async function mrLoadNotifications(){
+  if(!isAuthorizedOwner()||mrNotificationBusy)return false;
+  mrNotificationBusy=true;
+  try{
+    const alerts=astroGetOperationalAlerts();
+    const rows=alerts.map(a=>({
+      owner_id:currentSession.user.id,source_key:String(a.key).slice(0,180),
+      category:String(a.key).startsWith("maintenance-")?"maintenance":"reservation",
+      severity:a.level==="critical"?"critical":a.level==="warning"?"warning":"info",
+      title:a.title,body:a.detail,target_page:String(a.key).startsWith("maintenance-")?"maintenance":"bookings"
+    }));
+    if(rows.length){
+      const {error:upsertError}=await supabaseClient.from("owner_notifications").upsert(rows,{onConflict:"owner_id,source_key",ignoreDuplicates:true});
+      if(upsertError)throw upsertError;
+    }
+    const {data,error}=await supabaseClient.from("owner_notifications").select("*").order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    mrNotificationRows=data||[];mrNotificationMessage="";
+    return true;
+  }catch(error){
+    mrNotificationMessage="Notification history could not load: "+(error.message||"Please retry.");
+    console.error("Notification Center load failed:",error);
+    return false;
+  }finally{mrNotificationBusy=false;}
+}
+async function mrNotificationRead(id){
+  if(!isAuthorizedOwner())return;
+  const stamp=new Date().toISOString();
+  const {error}=await supabaseClient.from("owner_notifications").update({read_at:stamp}).eq("id",id);
+  if(error){mrNotificationMessage="Could not mark notification read: "+error.message;render();return;}
+  mrNotificationRows=mrNotificationRows.map(n=>n.id===id?{...n,read_at:stamp}:n);render();
+}
+async function mrNotificationReadAll(){
+  if(!isAuthorizedOwner())return;
+  const {error}=await supabaseClient.from("owner_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);
+  if(error){mrNotificationMessage="Could not mark all notifications read: "+error.message;render();return;}
+  mrNotificationRows=mrNotificationRows.map(n=>({...n,read_at:n.read_at||new Date().toISOString()}));render();
+}
+async function mrNotificationRefresh(){
+  await mrLoadNotifications();render();
+}
+function mrNotificationSetFilter(value){mrNotificationFilter=value;render();}
 function mrNotifications(){
+  const push=!!astroNotificationPrefs.push_enabled,sms=!!astroNotificationPrefs.sms_enabled,verified=!!astroNotificationPrefs.sms_verified_at;
+  const device=!!astroPushEnabledThisDevice;
+  const unread=mrNotificationRows.filter(n=>!n.read_at).length;
+  const rows=mrNotificationRows.filter(n=>mrNotificationFilter==="all"||(mrNotificationFilter==="unread"?!n.read_at:!!n.read_at));
+  const items=rows.map(n=>'<article class="mr-notification-item '+(n.read_at?"is-read":"is-unread")+'"><span class="mr-notification-symbol '+mrEsc(n.severity)+'">'+(n.severity==="critical"?"!":n.severity==="warning"?"△":n.severity==="success"?"✓":"i")+'</span><div class="mr-notification-copy"><div class="mr-notification-meta"><b>'+mrEsc(n.category.toUpperCase())+'</b><time>'+new Date(n.created_at).toLocaleString()+'</time></div><h3>'+mrEsc(n.title)+'</h3><p>'+mrEsc(n.body)+'</p><div class="mr-notification-actions">'+(!n.read_at?'<button type="button" class="btn secondary" onclick="mrNotificationRead(\''+n.id+'\')">Mark read</button>':'<span class="mr-notification-read-label">Read</span>')+'<button type="button" class="btn secondary" onclick="go(\''+mrEsc(n.target_page)+'\')">Open ↗</button></div></div></article>').join("");
+  const row=(label,value,detail,good)=>'<div class="hq-record"><div><b>'+label+'</b><small>'+mrEsc(detail)+'</small></div><span class="hq-status '+(good?"good":"warn")+'">'+value+'</span></div>';
+  return mrHead("OWNER NOTIFICATIONS","Notification Center","Your operational alerts, reservation reminders, fleet updates and Astro delivery status.")
+    +mrStats([["Unread",unread,"Needs your attention"],["Total",mrNotificationRows.length,"Saved notifications"],["Push",push&&device?"READY":push?"ACCOUNT ON":"OFF","This device"],["SMS",sms&&verified?"READY":"OFF","Verified critical alerts"]])
+    +mrPanel("Your notifications",'<div class="mr-notification-toolbar"><div class="mr-notification-filters"><button class="'+(mrNotificationFilter==="all"?"active":"")+'" onclick="mrNotificationSetFilter(\'all\')">All</button><button class="'+(mrNotificationFilter==="unread"?"active":"")+'" onclick="mrNotificationSetFilter(\'unread\')">Unread</button><button class="'+(mrNotificationFilter==="read"?"active":"")+'" onclick="mrNotificationSetFilter(\'read\')">Read</button></div><div class="mr-notification-toolbar-actions"><button class="btn secondary" onclick="mrNotificationRefresh()">↻ Refresh</button><button class="btn secondary" onclick="mrNotificationReadAll()" '+(unread?"":"disabled")+'>Mark all read</button></div></div>'+(mrNotificationMessage?'<p class="hq-footnote">'+mrEsc(mrNotificationMessage)+'</p>':"")+(items||'<div class="mr-notification-empty"><span>✓</span><b>You’re all caught up.</b><p>New reservation, return and maintenance alerts will appear here.</p></div>'))
+    +mrPanel("Delivery channels",row("Web push",push&&device?"READY":push?"ACCOUNT ENABLED":"DISABLED",push?"Saved preference is enabled. "+(device?"This device has an active push subscription.":"This device does not currently report an active subscription."):"Enable push in Settings on each device you want to receive notifications.",push&&device)+row("SMS",sms&&verified?"READY":verified?"VERIFIED · OFF":"NOT READY",astroNotificationPrefs.phone_e164?"Phone on file: "+astroNotificationPrefs.phone_e164:"No phone number saved. SMS remains unavailable until a phone is verified.",sms&&verified))
+    +mrPanel("Astro delivery settings",'<div class="an-defs"><p>Push delivery depends on device permission, a valid subscription and the notification service. SMS remains limited to verified critical alerts.</p><p>'+(astroNotificationMessage?mrEsc(astroNotificationMessage):"Test notifications are sent only when you explicitly request them.")+'</p></div><div class="hq-actions"><button class="btn secondary" data-go="settings">Notification settings</button><button class="btn" onclick="mrSendTestPush()">Send test notification</button><button class="btn secondary" data-go="astrohq">Open Astro</button></div>');
+}
+
   const push=!!astroNotificationPrefs.push_enabled,sms=!!astroNotificationPrefs.sms_enabled,verified=!!astroNotificationPrefs.sms_verified_at;
   const device=!!astroPushEnabledThisDevice;
   const row=(label,value,detail,good)=>'<div class="hq-record"><div><b>'+label+'</b><small>'+mrEsc(detail)+'</small></div><span class="hq-status '+(good?"good":"warn")+'">'+value+'</span></div>';
@@ -6710,4 +6768,31 @@ body.owner-mode .mr-ref-top>strong{display:none!important}
  body.owner-mode .mr-ref-top .mr-v2-local-info{left:16px!important;right:145px!important;bottom:15px!important;gap:8px!important}
  body.owner-mode .mr-ref-top .mr-ref-account-actions{right:9px!important;bottom:11px!important;gap:5px!important}
 }
+</style>
+
+
+<style id="mr-apple-notification-center-v1">
+body.owner-mode .mr-notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+body.owner-mode .mr-notification-filters,body.owner-mode .mr-notification-toolbar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+body.owner-mode .mr-notification-filters button{border:1px solid rgba(130,165,197,.2);border-radius:999px;background:rgba(17,34,51,.65);color:#a9bfd4;padding:8px 13px;font-size:12px;cursor:pointer}
+body.owner-mode .mr-notification-filters button.active{background:rgba(91,151,204,.22);border-color:rgba(112,177,229,.45);color:#f2f8ff}
+body.owner-mode .mr-notification-item{display:flex;gap:13px;padding:16px 4px;border-bottom:1px solid rgba(139,169,197,.13)}
+body.owner-mode .mr-notification-item:last-child{border-bottom:0}
+body.owner-mode .mr-notification-symbol{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(95,147,190,.13);color:#a9d3f6;font-weight:800}
+body.owner-mode .mr-notification-symbol.critical{background:rgba(220,75,75,.15);color:#ff9999}
+body.owner-mode .mr-notification-symbol.warning{background:rgba(224,164,68,.14);color:#f5ca7c}
+body.owner-mode .mr-notification-symbol.success{background:rgba(74,174,126,.14);color:#8ce0b5}
+body.owner-mode .mr-notification-copy{flex:1;min-width:0}
+body.owner-mode .mr-notification-meta{display:flex;justify-content:space-between;gap:10px;color:#8da7c0;font-size:10px;letter-spacing:.06em}
+body.owner-mode .mr-notification-meta time{font-weight:400;letter-spacing:0;text-align:right}
+body.owner-mode .mr-notification-copy h3{font-size:14px;color:#edf5fd;margin:7px 0 4px}
+body.owner-mode .mr-notification-copy p{font-size:12px;line-height:1.5;color:#9fb3c7;margin:0}
+body.owner-mode .mr-notification-item.is-unread .mr-notification-copy h3:after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;vertical-align:middle;border-radius:50%;background:#71b8f0}
+body.owner-mode .mr-notification-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+body.owner-mode .mr-notification-read-label{align-self:center;color:#7892a9;font-size:11px}
+body.owner-mode .mr-notification-empty{text-align:center;padding:34px 16px;color:#91a9c0}
+body.owner-mode .mr-notification-empty>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;margin:0 auto 12px;background:rgba(77,176,130,.13);color:#7ed7a7;font-size:20px}
+body.owner-mode .mr-notification-empty b{display:block;color:#e9f2fb;font-size:15px}
+body.owner-mode .mr-notification-empty p{font-size:12px}
+@media(max-width:560px){body.owner-mode .mr-notification-toolbar{align-items:flex-start}body.owner-mode .mr-notification-toolbar-actions{width:100%}body.owner-mode .mr-notification-toolbar-actions button{flex:1}body.owner-mode .mr-notification-meta{flex-direction:column;gap:3px}body.owner-mode .mr-notification-meta time{text-align:left}}
 </style>
