@@ -6311,5 +6311,63 @@ body.owner-mode .mr-command-search-empty{padding:17px 12px;color:#a9bbce;font-si
 body.owner-mode .mr-menu-back{margin:0 0 7px!important;border:1px solid rgba(74,147,207,.35)!important;background:linear-gradient(90deg,rgba(18,48,75,.8),rgba(9,25,40,.8))!important;color:#e9f5ff!important}
 body.owner-mode .mr-menu-back .mr-menu-icon{font-size:18px!important}
 </style>
-\n</body>
+\n
+<style id="mr-global-section-separation-fix-v8">
+/* Stop the decorative headquarters SVG from bleeding through every module.
+   Keep the premium dark-blue atmosphere, but make the app layout a clean,
+   predictable stack with each section painted on its own surface. */
+body.owner-mode{
+  background-color:#050b13!important;
+  background-image:
+    radial-gradient(ellipse at 18% 0%,rgba(13,67,112,.22),transparent 42%),
+    radial-gradient(ellipse at 88% 28%,rgba(5,43,78,.16),transparent 38%),
+    linear-gradient(180deg,#07111d 0%,#040a12 58%,#03070d 100%)!important;
+  background-attachment:scroll!important;
+  background-position:center top!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+}
+body.owner-mode .shell,
+body.owner-mode #app{
+  position:relative!important;
+  isolation:isolate!important;
+  z-index:1!important;
+  background:transparent!important;
+}
+body.owner-mode .shell:before,
+body.owner-mode .shell:after,
+body.owner-mode #app:before,
+body.owner-mode #app:after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  pointer-events:none!important;
+}
+/* Give top-level module content consistent separation without changing
+   individual forms, tables, calendars, or controls. */
+body.owner-mode #app>*{
+  position:relative;
+  z-index:1;
+}
+body.owner-mode #app .section,
+body.owner-mode #app .command-panel,
+body.owner-mode #app .mr-ref-panel{
+  background-color:rgba(8,17,28,.94);
+  border-color:rgba(57,100,139,.42);
+}
+body.owner-mode #app h1,
+body.owner-mode #app h2,
+body.owner-mode #app h3,
+body.owner-mode #app .section-title{
+  position:relative;
+  z-index:2;
+}
+@media(max-width:760px){
+  body.owner-mode{background-attachment:scroll!important}
+  body.owner-mode .shell{overflow:visible!important}
+  body.owner-mode #app{min-width:0!important;width:100%!important}
+}
+</style>
+
+</body>
 </html>
