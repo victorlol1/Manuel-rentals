@@ -5821,9 +5821,18 @@ body.owner-mode .mr-v2-activity-wide .mr-ref-panel{min-height:130px}
    if(temp&&temp.dataset.weatherLoaded!=="true")mrV2LoadWeather();
  },30000);
  if(document.body){
+   var lastDateNode=null,lastTimeNode=null,lastTempNode=null,lastDescNode=null,lastNavNode=null;
    var observer=new MutationObserver(function(){
-     if(document.querySelector("body.owner-mode #mrV2Date")||document.querySelector("body.owner-mode #mrV2WeatherTemp"))mrV2Refresh();
-     else mrV2MountSidebar();
+     var dateNode=document.querySelector("body.owner-mode #mrV2Date");
+     var timeNode=document.querySelector("body.owner-mode #mrV2Time");
+     var tempNode=document.querySelector("body.owner-mode #mrV2WeatherTemp");
+     var descNode=document.querySelector("body.owner-mode #mrV2WeatherText");
+     var navNode=document.querySelector("body.owner-mode .nav");
+     var headerChanged=dateNode!==lastDateNode||timeNode!==lastTimeNode||tempNode!==lastTempNode||descNode!==lastDescNode;
+     var navChanged=navNode!==lastNavNode;
+     lastDateNode=dateNode;lastTimeNode=timeNode;lastTempNode=tempNode;lastDescNode=descNode;lastNavNode=navNode;
+     if(headerChanged){mrV2UpdateLocalInfo();if(tempNode)mrV2LoadWeather();}
+     if(navChanged|| (navNode&&!navNode.querySelector(".mr-v2-sidebar-brand")))mrV2MountSidebar();
    });
    observer.observe(document.body,{childList:true,subtree:true});
  }
