@@ -1234,6 +1234,25 @@ body.owner-mode .mr-ref-astro-orb svg g.astro-mini-signals circle{filter:drop-sh
 @keyframes astroBrainThrob{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){body.owner-mode .astro-neural-lines path,body.owner-mode .astro-neural-nodes circle,body.owner-mode .astro-brain-shell,body.owner-mode .astro-brain-pulse,body.owner-mode .astro-neural-avatar svg{animation:none!important}}
 </style>
+
+<style id="mr-apple-scroll-reveal-v1">
+/* Apple-inspired scroll reveal: owner workspace only; customer pages are untouched. */
+@media (prefers-reduced-motion:no-preference){
+  body.owner-mode #app .mr-scroll-reveal{
+    opacity:0;
+    transform:translate3d(0,18px,0);
+    transition:opacity .52s cubic-bezier(.2,.7,.2,1),transform .62s cubic-bezier(.2,.7,.2,1);
+    will-change:opacity,transform;
+  }
+  body.owner-mode #app .mr-scroll-reveal.mr-scroll-visible{
+    opacity:1;
+    transform:translate3d(0,0,0);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  body.owner-mode #app .mr-scroll-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important}
+}
+</style>
 </head>
 
 <body>
@@ -6510,6 +6529,59 @@ body.owner-mode .nav button:focus-visible{outline:2px solid #8fcaff!important;ou
 @media(prefers-reduced-motion:reduce){body.owner-mode .nav button{transition:none!important}}
 </style>
 
+
+<script id="mr-apple-scroll-reveal-v1-script">
+(function(){
+  if(window.__mrAppleScrollRevealV1)return;
+  window.__mrAppleScrollRevealV1=true;
+  var selector=".command-stat,.command-panel,.cc-priority-panel,.cc-intel-card,.fleet-vehicle-card,.vh-doc-panel,.ci-profile,.mr-ref-hero,.mr-ref-status,.mr-ref-panel";
+  var observer=null,mutation=null,app=null;
+  function reveal(node){
+    if(!node||node.nodeType!==1||!node.matches(selector)||node.hasAttribute("data-mr-scroll-reveal"))return;
+    node.setAttribute("data-mr-scroll-reveal","true");
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){node.classList.add("mr-scroll-visible");return;}
+    node.classList.add("mr-scroll-reveal");
+    if(!("IntersectionObserver" in window)){node.classList.add("mr-scroll-visible");return;}
+    observer.observe(node);
+  }
+  function scan(root){
+    if(!root||!root.querySelectorAll)return;
+    if(root.nodeType===1)reveal(root);
+    root.querySelectorAll(selector).forEach(reveal);
+  }
+  function start(){
+    app=document.getElementById("app");
+    if(!app)return;
+    if("IntersectionObserver" in window){
+      observer=new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(!entry.isIntersecting)return;
+          entry.target.classList.add("mr-scroll-visible");
+          observer.unobserve(entry.target);
+        });
+      },{root:null,rootMargin:"0px 0px -7% 0px",threshold:0.08});
+    }
+    scan(app);
+    if("MutationObserver" in window){
+      mutation=new MutationObserver(function(records){
+        records.forEach(function(record){
+          record.addedNodes.forEach(function(node){if(node.nodeType===1)scan(node);});
+        });
+      });
+      mutation.observe(app,{childList:true,subtree:true});
+    }
+  }
+  function sync(){
+    var owner=document.body.classList.contains("owner-mode");
+    if(owner){if(!app)start();else scan(app);}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync,{once:true});
+  else sync();
+  var bodyObserver=new MutationObserver(sync);
+  bodyObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  window.addEventListener("pageshow",sync);
+})();
+</script>
 </body>
 </html>
 
