@@ -5994,7 +5994,20 @@ body.owner-mode .mr-ref-top{position:relative!important;padding-right:58px!impor
 @media(max-width:760px){body.owner-mode .mr-ref-top{padding-right:52px!important}.mr-menu-trigger{width:41px;height:41px}.mr-menu-panel{right:-2px}}
 @media(prefers-reduced-motion:reduce){.mr-menu-panel{transition:none}}
 </style>
-<script id="mr-three-dot-nav-v1">
+<style id="mr-three-dot-nav-placement-v2">
+/* Place module access in the existing account-control cluster. */
+body.owner-mode .mr-ref-top{padding-right:0!important}
+body.owner-mode .mr-ref-account-actions{display:flex!important;align-items:center!important;gap:8px!important;position:relative!important;overflow:visible!important}
+body.owner-mode .mr-menu-wrap{position:relative!important;inset:auto!important;right:auto!important;top:auto!important;transform:none!important;z-index:10003!important;flex:0 0 auto!important}
+body.owner-mode .mr-menu-trigger{width:38px!important;height:38px!important;border-radius:10px!important;font-size:21px!important}
+body.owner-mode .mr-menu-panel{right:0!important;top:calc(100% + 9px)!important}
+@media(max-width:760px){
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap){padding:8px 10px!important}
+ body.owner-mode .mr-ref-account-actions{gap:6px!important}
+ body.owner-mode .mr-menu-trigger{width:36px!important;height:36px!important}
+}
+</style>
+\n<script id="mr-three-dot-nav-v1">
 (function(){
  const icons=["▦","▣","▤","◷","◎","⌁","⌖","⚙","✦","▥","◉"];
  function mount(){
@@ -6002,11 +6015,13 @@ body.owner-mode .mr-ref-top{position:relative!important;padding-right:58px!impor
   const header=document.querySelector("body.owner-mode .mr-ref-top");
   const nav=document.querySelector("body.owner-mode .nav");
   if(!header||!nav)return;
+  const actions=header.querySelector(".mr-ref-account-actions");
+  if(!actions)return;
   let wrap=header.querySelector(".mr-menu-wrap");
   if(!wrap){
    wrap=document.createElement("div");wrap.className="mr-menu-wrap";
    wrap.innerHTML='<button class="mr-menu-trigger" type="button" aria-label="Open command center modules" aria-expanded="false" title="Modules">⋮</button><div class="mr-menu-panel" role="menu"><div class="mr-menu-heading"><b>COMMAND MODULES</b><small>OWNER ACCESS</small></div><div class="mr-menu-list"></div><div class="mr-menu-footer">● MANUEL RENTALS SYSTEM</div></div>';
-   header.appendChild(wrap);
+   actions.appendChild(wrap);
    const trigger=wrap.querySelector(".mr-menu-trigger");
    trigger.addEventListener("click",function(e){e.stopPropagation();const open=wrap.classList.toggle("open");trigger.setAttribute("aria-expanded",String(open));});
    document.addEventListener("click",function(e){if(!wrap.contains(e.target)){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}});
