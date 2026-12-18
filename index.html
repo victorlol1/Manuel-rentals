@@ -6110,5 +6110,86 @@ body.owner-mode .mr-ref-top,body.owner-mode .mr-ref-hero,body.owner-mode .mr-ref
  body.owner-mode{background-attachment:scroll!important;background-position:center top!important}
 }
 </style>
+\n<style id="mr-headquarters-mobile-refinement-v7">
+/* Reveal the actual headquarters artwork instead of the old abstract grid overlay. */
+body.owner-mode .shell:before,
+body.owner-mode .shell:after{display:none!important;content:none!important;background:none!important}
+body.owner-mode{background-color:#03070d!important;background-position:center top!important;background-repeat:repeat-y!important;background-size:cover!important}
+body.owner-mode .shell{background:transparent!important;isolation:isolate!important}
+body.owner-mode .mr-ref-hero,
+body.owner-mode .mr-ref-kpi,
+body.owner-mode .mr-ref-panel,
+body.owner-mode .mr-v2-car,
+body.owner-mode .mr-v2-map,
+body.owner-mode .mr-v2-sidebar-astro{position:relative;z-index:1}
+@media(max-width:760px){
+ body.owner-mode{
+  background-attachment:scroll!important;
+  background-position:center top!important;
+  background-size:auto 100vh!important;
+  background-repeat:repeat-y!important;
+ }
+ body.owner-mode .shell{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  padding:12px 12px 96px!important;margin:0!important;
+ }
+ body.owner-mode .mr-ref-top{
+  min-height:72px!important;height:auto!important;display:flex!important;
+  align-items:center!important;flex-wrap:wrap!important;gap:9px!important;
+  padding:9px 0 13px!important;margin-bottom:12px!important;
+ }
+ body.owner-mode .mr-ref-top .mr-v2-welcome{flex:1 1 calc(100% - 52px)!important;min-width:0!important}
+ body.owner-mode .mr-ref-top .mr-v2-welcome strong{font-size:18px!important;line-height:1.2!important}
+ body.owner-mode .mr-ref-top .mr-v2-local-info{flex:1 1 auto!important;margin-left:0!important;gap:10px!important}
+ body.owner-mode .mr-ref-top .mr-ref-account-actions{margin-left:auto!important;gap:6px!important}
+ body.owner-mode .mr-ref-hero{
+  min-height:0!important;padding:20px 17px!important;border-radius:15px!important;
+  gap:13px!important;align-items:flex-start!important;
+ }
+ body.owner-mode .mr-ref-hero h1{font-size:clamp(30px,8vw,39px)!important;line-height:1.04!important;margin:5px 0 9px!important}
+ body.owner-mode .mr-ref-hero p{font-size:12px!important;line-height:1.55!important;max-width:34em!important;margin-bottom:13px!important}
+ body.owner-mode .mr-ref-actions{gap:8px!important}
+ body.owner-mode .mr-ref-actions button{min-height:39px!important;padding:10px 11px!important;font-size:10px!important}
+ body.owner-mode .mr-ref-status{display:block!important;width:100%!important;min-width:0!important;padding:11px 12px!important;font-size:10px!important}
+ body.owner-mode .mr-ref-status b{margin:4px 0 8px!important}
+ body.owner-mode .mr-ref-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:11px 0!important}
+ body.owner-mode .mr-ref-kpi{min-height:98px!important;padding:13px!important;border-radius:11px!important}
+ body.owner-mode .mr-ref-kpi small{font-size:10px!important;line-height:1.35!important}
+ body.owner-mode .mr-ref-kpi strong{font-size:25px!important;margin-top:7px!important}
+ body.owner-mode .mr-ref-kpi em{font-size:9px!important;line-height:1.35!important}
+ body.owner-mode .mr-ref-main,
+ body.owner-mode .mr-ref-bottom{grid-template-columns:minmax(0,1fr)!important;gap:11px!important;margin:11px 0!important}
+ body.owner-mode .mr-ref-panel{padding:13px!important;border-radius:12px!important}
+ body.owner-mode .mr-ref-panel-head{margin-bottom:11px!important;gap:8px!important}
+ body.owner-mode .mr-ref-panel h2{font-size:14px!important}
+ body.owner-mode .mr-v2-fleet{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.owner-mode .mr-v2-car{border-radius:10px!important}
+ body.owner-mode .mr-v2-car-photo{height:118px!important;font-size:26px!important}
+ body.owner-mode .mr-v2-car-body{padding:9px!important}
+ body.owner-mode .mr-v2-car-body strong{font-size:10px!important;line-height:1.4!important}
+ body.owner-mode .mr-v2-car-body small{font-size:9px!important}
+ body.owner-mode .mr-v2-car-foot b{font-size:10px!important}
+ body.owner-mode .mr-v2-map{height:245px!important}
+ body.owner-mode .mr-v2-map-inner{padding:14px!important}
+ body.owner-mode .mr-v2-map-inner strong{font-size:14px!important}
+ body.owner-mode .mr-v2-map-inner small{font-size:10px!important;line-height:1.5!important}
+ body.owner-mode .mr-v2-analytics{gap:7px!important}
+ body.owner-mode .mr-v2-analytics>*{min-width:0!important}
+ body.owner-mode .mr-v2-sidebar-astro{padding:11px!important}
+ body.owner-mode .mr-v2-sidebar-astro p{font-size:10px!important}
+ body.owner-mode .mr-ref-table{font-size:10px!important}
+ body.owner-mode .mr-ref-table td,body.owner-mode .mr-ref-table th{padding:9px 5px!important}
+}
+@media(max-width:390px){
+ body.owner-mode .shell{padding-left:9px!important;padding-right:9px!important}
+ body.owner-mode .mr-ref-kpi{padding:11px!important}
+ body.owner-mode .mr-ref-kpi strong{font-size:23px!important}
+ body.owner-mode .mr-v2-car-photo{height:100px!important}
+ body.owner-mode .mr-ref-hero{padding:17px 14px!important}
+}
+@media(min-width:761px){
+ body.owner-mode{background-attachment:fixed!important;background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important}
+}
+</style>
 \n</body>
 </html>
