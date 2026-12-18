@@ -6564,6 +6564,7 @@ body.owner-mode .nav button:focus-visible{outline:2px solid #8fcaff!important;ou
     scan(app);
     if("MutationObserver" in window){
       mutation=new MutationObserver(function(records){
+        if(!document.body.classList.contains("owner-mode"))return;
         records.forEach(function(record){
           record.addedNodes.forEach(function(node){if(node.nodeType===1)scan(node);});
         });
