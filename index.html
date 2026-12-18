@@ -6788,3 +6788,101 @@ body.owner-mode .mr-notification-empty b{display:block;color:#e9f2fb;font-size:1
 body.owner-mode .mr-notification-empty p{font-size:12px}
 @media(max-width:560px){body.owner-mode .mr-notification-toolbar{align-items:flex-start}body.owner-mode .mr-notification-toolbar-actions{width:100%}body.owner-mode .mr-notification-toolbar-actions button{flex:1}body.owner-mode .mr-notification-meta{flex-direction:column;gap:3px}body.owner-mode .mr-notification-meta time{text-align:left}}
 </style>
+
+
+<style id="mr-mobile-home-screen-header-overlap-fix-v1">
+/* iPhone/Home Screen launch: restore a real stacked mobile masthead.
+   Keep the desktop cockpit rules untouched. */
+@media(max-width:760px){
+  body.owner-mode .mr-ref-top{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:330px!important;
+    padding:0!important;
+    margin:0 0 22px!important;
+    overflow:visible!important;
+  }
+  body.owner-mode .mr-ref-top:before{
+    left:16px!important;
+    right:112px!important;
+    top:17px!important;
+    font-size:clamp(17px,5vw,21px)!important;
+    line-height:1.12!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  body.owner-mode .mr-ref-top:after{
+    left:16px!important;
+    right:112px!important;
+    top:45px!important;
+    font-size:clamp(13px,3.8vw,16px)!important;
+    line-height:1.15!important;
+    white-space:normal!important;
+  }
+  body.owner-mode .mr-ref-top .mr-ref-account-actions{
+    position:absolute!important;
+    top:12px!important;
+    right:10px!important;
+    bottom:auto!important;
+    display:flex!important;
+    gap:6px!important;
+    z-index:10035!important;
+  }
+  body.owner-mode .mr-ref-top .mr-menu-wrap{
+    position:absolute!important;
+    left:15px!important;
+    top:91px!important;
+    right:auto!important;
+    z-index:10030!important;
+  }
+  body.owner-mode .mr-ref-top .mr-menu-trigger{
+    width:68px!important;
+    height:54px!important;
+    border-radius:25px!important;
+  }
+  body.owner-mode .mr-ref-top .mr-v2-welcome{
+    position:absolute!important;
+    left:96px!important;
+    right:12px!important;
+    top:96px!important;
+    display:block!important;
+    z-index:2!important;
+  }
+  body.owner-mode .mr-ref-top .mr-v2-welcome strong{
+    font-size:15px!important;
+    line-height:1.25!important;
+  }
+  body.owner-mode .mr-ref-top .mr-ref-search-wrap{
+    position:absolute!important;
+    display:block!important;
+    left:14px!important;
+    right:14px!important;
+    top:165px!important;
+    width:auto!important;
+    max-width:none!important;
+    z-index:10025!important;
+  }
+  body.owner-mode .mr-ref-top .mr-v2-local-info{
+    position:absolute!important;
+    left:14px!important;
+    right:14px!important;
+    bottom:13px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:8px 12px!important;
+    min-width:0!important;
+    z-index:2!important;
+  }
+}
+@media(max-width:380px){
+  body.owner-mode .mr-ref-top{min-height:346px!important}
+  body.owner-mode .mr-ref-top:before{right:104px!important;font-size:17px!important}
+  body.owner-mode .mr-ref-top:after{right:104px!important;font-size:13px!important}
+  body.owner-mode .mr-ref-top .mr-ref-account-actions{right:7px!important;gap:4px!important}
+  body.owner-mode .mr-ref-top .mr-ref-search-wrap{top:174px!important}
+}
+</style>
