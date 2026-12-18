@@ -78,5 +78,11 @@ for (const file of [
   else pass("Canonical deployed function source tracked: " + file);
 }
 
+const floatingNavMarkers = ['id="mr-apple-floating-navigation-v1"', 'body.owner-mode .nav{', 'backdrop-filter:blur(24px)', 'body.owner-mode .navinner', 'body.owner-mode .nav button.active'];
+for (const marker of floatingNavMarkers) {
+  if (!html.includes(marker)) fail("Apple floating navigation integration missing: " + marker);
+  else pass("Apple floating navigation integration present: " + marker);
+}
+
 if (html.includes('mr-spotlight-controller-v2') && html.includes('mrSpotlightInput') && html.includes('mrSpotlightResults') && html.includes('e.metaKey||e.ctrlKey')) pass("Apple Spotlight overlay and keyboard shortcut integration are present.");
 else fail("Spotlight overlay or keyboard shortcut integration is missing.");
