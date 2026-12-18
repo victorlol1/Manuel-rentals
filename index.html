@@ -1196,6 +1196,20 @@ body.owner-mode .mr-ref-astro-orb svg g.astro-mini-signals circle{filter:drop-sh
   body.owner-mode #app .mr-scroll-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important}
 }
 </style>
+<style id="mr-command-center-headquarters-background-v8">
+/* Real headquarters photography; dark overlay keeps Command Center readable. */
+body.owner-mode{
+ background-color:#080a0e!important;
+ background-image:linear-gradient(180deg,rgba(5,7,11,.80) 0%,rgba(5,7,11,.84) 48%,rgba(5,7,11,.91) 100%),url("https://images.unsplash.com/photo-1773213895857-5188a9e52576?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=60&w=3000")!important;
+ background-size:cover!important;
+ background-position:center center!important;
+ background-repeat:no-repeat!important;
+ background-attachment:fixed!important;
+}
+@media(max-width:760px){
+ body.owner-mode{background-attachment:scroll!important;background-position:center top!important}
+}
+</style>
 </head>
 
 <body>
