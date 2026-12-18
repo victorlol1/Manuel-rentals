@@ -5698,7 +5698,7 @@ body.owner-mode .mr-v2-shortcuts button{border:1px solid #304b66;border-radius:7
     var serviceRows=maintenanceRecords.filter(function(r){return r.next_service_date;}).sort(function(a,b){return String(a.next_service_date).localeCompare(String(b.next_service_date));}).slice(0,3);
     var maintenanceMarkup=serviceRows.length?serviceRows.map(function(r){var v=cars.find(function(c){return String(c.id)===String(r.vehicle_id);});return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot" style="background:#e9b85e"></span><div><strong>'+astroEscape(v?v.name:"Fleet vehicle")+'</strong><small>'+astroEscape(r.service_type||"Service")+' · '+astroEscape(r.next_service_date)+'</small></div><time>UPCOMING</time></div>';}).join(""):'<div class="mr-v2-empty"><strong>No scheduled service dates</strong><small>Maintenance entries and inspections are managed in Vehicle Health.</small><button type="button" data-go="maintenance">OPEN MAINTENANCE</button></div>';
     setTimeout(mrV2MountSidebar,0);
-    return '<div class="mr-ref-top"><div class="mr-v2-welcome"><span class="mr-v2-kicker">OWNER COMMAND CENTER</span><strong>Welcome back, Victor.</strong></div><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-v2-local-info"><div class="mr-v2-weather"><span class="mr-v2-weather-icon">☁</span><span><b id="mrV2WeatherTemp">--°F</b><small id="mrV2WeatherText">Loading weather…</small></span></div><i></i><div class="mr-v2-clock"><b id="mrV2Date">--</b><small id="mrV2Time">--:--</small></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+    return '<div class="mr-ref-top"><div class="mr-v2-welcome"><span class="mr-v2-kicker">OWNER COMMAND CENTER</span><strong>Welcome back, Victor.</strong></div><div class="mr-ref-search-wrap" role="search"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearch" type="search" placeholder="Search fleet, reservations, or clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" aria-expanded="false"></label><div id="mrCommandSearchResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-v2-local-info"><div class="mr-v2-weather"><span class="mr-v2-weather-icon">☁</span><span><b id="mrV2WeatherTemp">--°F</b><small id="mrV2WeatherText">Loading weather…</small></span></div><i></i><div class="mr-v2-clock"><b id="mrV2Date">--</b><small id="mrV2Time">--:--</small></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
     '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>Your fleet, reservations, maintenance and business performance in one control room.</p><div class="mr-ref-actions"><button type="button" data-go="bookings">REVIEW RESERVATIONS · '+pending+'</button><button type="button" class="secondary" data-go="fleet">MANAGE FLEET</button></div></div><aside class="mr-ref-status">● OWNER SYSTEM<b>'+(databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE")+'</b>FLEET & RESERVATIONS<br><b>'+(databaseLoaded?"SYNCED":"CONNECTING")+'</b><small>Figures below are drawn from owner records.</small></aside></section>'+
     '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰ TOTAL FLEET</small><strong>'+cars.length+'</strong><em>Registered vehicles</em></article><article class="mr-ref-kpi"><small>▣ CURRENTLY RENTED</small><strong>'+active+'</strong><em>Fleet utilization '+utilization+'%</em></article><article class="mr-ref-kpi"><small>✓ AVAILABLE</small><strong>'+available+'</strong><em>Ready for rental</em></article><article class="mr-ref-kpi"><small>🔧 MAINTENANCE</small><strong>'+service+'</strong><em>Vehicles requiring service</em></article><article class="mr-ref-kpi"><small>＄ PAYMENTS RECEIVED</small><strong>'+money(paid)+'</strong><em>Recorded as paid in payment ledger</em></article></section>'+
     '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▰ Fleet overview</h2><button type="button" data-go="fleet">OPEN FLEET →</button></div>'+(fleetMarkup?'<div class="mr-v2-fleet">'+fleetMarkup+'</div>':'<div class="mr-v2-empty"><strong>Your fleet is ready for its first vehicle record.</strong><small>The live Supabase vehicles table currently has no vehicle rows. Add a real vehicle to populate this panel.</small><button type="button" data-go="fleet">ADD FIRST VEHICLE</button></div>')+'</article>'+
@@ -6719,5 +6719,122 @@ body.owner-mode .mr-ref-top>strong{
  body.owner-mode .mr-ref-top{margin-bottom:74px!important}
  body.owner-mode .mr-ref-top .mr-ref-search-wrap{bottom:-61px!important}
  body.owner-mode .mr-ref-top>strong{left:194px!important;bottom:13px!important}
+}
+</style>
+
+
+<style id="mr-command-header-layout-repair-v3">
+/* Rebuild the owner masthead as distinct, non-overlapping rows. */
+body.owner-mode .mr-ref-top{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ width:100%!important;height:auto!important;min-height:286px!important;
+ padding:0!important;margin:0 0 28px!important;overflow:visible!important;
+ border:1px solid rgba(145,174,202,.28)!important;border-radius:46px 0 0 0!important;
+ background:linear-gradient(145deg,#111f31 0%,#0d1929 68%,#0a1421 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 18px 42px rgba(0,0,0,.22)!important;
+ isolation:isolate!important;
+}
+body.owner-mode .mr-ref-top:before{
+ content:"MANUEL RENTALS"!important;position:absolute!important;
+ left:142px!important;top:27px!important;right:12px!important;
+ color:#f5f7fb!important;font-size:clamp(23px,6vw,34px)!important;
+ font-weight:850!important;line-height:1.05!important;letter-spacing:-.045em!important;
+ white-space:nowrap!important;pointer-events:none!important;
+}
+body.owner-mode .mr-ref-top:after{
+ content:"COMMAND CENTER"!important;position:absolute!important;
+ left:142px!important;top:66px!important;right:10px!important;
+ color:#91a8c2!important;font-size:clamp(16px,4.2vw,23px)!important;
+ font-weight:650!important;line-height:1.1!important;letter-spacing:.025em!important;
+ white-space:nowrap!important;pointer-events:none!important;background:none!important;
+}
+body.owner-mode .mr-ref-top .mr-menu-wrap{
+ position:absolute!important;left:18px!important;right:auto!important;
+ top:48px!important;transform:none!important;z-index:10030!important;
+}
+body.owner-mode .mr-ref-top .mr-menu-trigger{
+ width:108px!important;height:74px!important;border-radius:42px!important;
+ border:2px solid rgba(153,174,197,.4)!important;
+ background:rgba(12,25,40,.62)!important;
+}
+body.owner-mode .mr-ref-top .mr-v2-welcome{
+ position:absolute!important;left:20px!important;right:16px!important;
+ top:112px!important;display:block!important;margin:0!important;padding:0!important;
+ z-index:2!important;
+}
+body.owner-mode .mr-ref-top .mr-v2-welcome .mr-v2-kicker{display:none!important}
+body.owner-mode .mr-ref-top .mr-v2-welcome strong{
+ display:block!important;margin:0!important;color:#f1f6fc!important;
+ font-size:18px!important;line-height:1.25!important;font-weight:750!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search-wrap{
+ position:absolute!important;display:block!important;left:20px!important;right:20px!important;
+ top:151px!important;width:auto!important;max-width:none!important;
+ z-index:10025!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ box-sizing:border-box!important;width:100%!important;min-height:46px!important;
+ padding:0 14px!important;border:1px solid rgba(113,151,187,.3)!important;
+ border-radius:14px!important;background:#091523!important;color:#a8bed5!important;
+ cursor:text!important;pointer-events:auto!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search input{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;width:100%!important;
+ height:42px!important;padding:0!important;margin:0!important;border:0!important;
+ outline:0!important;background:transparent!important;color:#edf5ff!important;
+ font:inherit!important;font-size:13px!important;pointer-events:auto!important;
+ -webkit-appearance:none!important;appearance:none!important;
+}
+body.owner-mode .mr-ref-top .mr-ref-search input::placeholder{color:#8da4bc!important;opacity:1!important}
+body.owner-mode .mr-ref-top .mr-command-search-results{
+ position:absolute!important;top:calc(100% + 7px)!important;left:0!important;right:0!important;
+ max-height:min(46vh,340px)!important;overflow:auto!important;
+ border:1px solid #315879!important;border-radius:14px!important;
+ background:#091523!important;box-shadow:0 18px 45px #000b!important;
+ z-index:10060!important;
+}
+body.owner-mode .mr-ref-top .mr-command-search-results[hidden]{display:none!important}
+body.owner-mode .mr-ref-top .mr-command-search-heading,
+body.owner-mode .mr-ref-top .mr-command-search-empty{padding:12px 14px!important;color:#9eb5cc!important;font-size:12px!important}
+body.owner-mode .mr-ref-top .mr-command-search-result{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ width:100%!important;min-height:48px!important;padding:9px 12px!important;
+ border:0!important;border-bottom:1px solid rgba(135,169,200,.12)!important;
+ background:transparent!important;color:#edf5ff!important;text-align:left!important;
+ cursor:pointer!important;pointer-events:auto!important;
+}
+body.owner-mode .mr-ref-top .mr-command-search-result:hover{background:#142b42!important}
+body.owner-mode .mr-ref-top .mr-command-search-copy{display:flex!important;flex:1!important;flex-direction:column!important;min-width:0!important}
+body.owner-mode .mr-ref-top .mr-command-search-copy small,
+body.owner-mode .mr-ref-top .mr-command-search-kind{color:#91a8c2!important;font-size:10px!important}
+body.owner-mode .mr-ref-top .mr-v2-local-info{
+ position:absolute!important;left:20px!important;right:155px!important;bottom:14px!important;
+ display:flex!important;align-items:center!important;gap:12px!important;
+ min-width:0!important;margin:0!important;z-index:2!important;
+}
+body.owner-mode .mr-ref-top .mr-v2-local-info>i{height:30px!important;flex:0 0 1px!important}
+body.owner-mode .mr-ref-top .mr-v2-weather,
+body.owner-mode .mr-ref-top .mr-v2-clock{min-width:0!important}
+body.owner-mode .mr-ref-top .mr-v2-weather b,
+body.owner-mode .mr-ref-top .mr-v2-clock b{font-size:12px!important;white-space:nowrap!important}
+body.owner-mode .mr-ref-top .mr-v2-weather small,
+body.owner-mode .mr-ref-top .mr-v2-clock small{font-size:9px!important;white-space:nowrap!important}
+body.owner-mode .mr-ref-top .mr-ref-account-actions{
+ position:absolute!important;right:12px!important;bottom:12px!important;
+ display:flex!important;align-items:center!important;gap:7px!important;
+ z-index:3!important;
+}
+body.owner-mode .mr-ref-top>strong{display:none!important}
+@media(max-width:520px){
+ body.owner-mode .mr-ref-top{min-height:286px!important;margin-bottom:28px!important}
+ body.owner-mode .mr-ref-top:before{left:142px!important;top:29px!important;font-size:clamp(22px,6vw,30px)!important}
+ body.owner-mode .mr-ref-top:after{left:142px!important;top:66px!important;font-size:clamp(15px,4vw,20px)!important}
+ body.owner-mode .mr-ref-top .mr-menu-wrap{left:17px!important;top:44px!important}
+ body.owner-mode .mr-ref-top .mr-menu-trigger{width:108px!important;height:74px!important}
+ body.owner-mode .mr-ref-top .mr-v2-welcome{top:119px!important}
+ body.owner-mode .mr-ref-top .mr-ref-search-wrap{top:157px!important;left:16px!important;right:16px!important}
+ body.owner-mode .mr-ref-top .mr-v2-local-info{left:16px!important;right:145px!important;bottom:15px!important;gap:8px!important}
+ body.owner-mode .mr-ref-top .mr-ref-account-actions{right:9px!important;bottom:11px!important;gap:5px!important}
 }
 </style>
