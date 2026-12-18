@@ -6042,7 +6042,7 @@ body.owner-mode .mr-ref-top .mr-ref-account-actions{order:3!important;margin-lef
   let wrap=header.querySelector(".mr-menu-wrap");
   if(!wrap){
    wrap=document.createElement("div");wrap.className="mr-menu-wrap";
-   wrap.innerHTML='<button class="mr-menu-trigger" type="button" aria-label="Open command center modules" aria-expanded="false" title="Modules">⋮</button><div class="mr-menu-panel" role="menu"><div class="mr-menu-heading"><b>COMMAND MODULES</b><small>OWNER ACCESS</small></div><div class="mr-menu-list"></div><div class="mr-menu-footer">● MANUEL RENTALS SYSTEM</div></div>';
+   wrap.innerHTML='<button class="mr-menu-trigger" type="button" aria-label="Open command center modules" aria-expanded="false" title="Modules"><span class="mr-menu-hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="mr-menu-panel" role="menu"><div class="mr-menu-heading"><b>COMMAND MODULES</b><small>OWNER ACCESS</small></div><div class="mr-menu-list"></div><div class="mr-menu-footer">● MANUEL RENTALS SYSTEM</div></div>';
    header.insertBefore(wrap,header.firstChild);
    const trigger=wrap.querySelector(".mr-menu-trigger");
    trigger.addEventListener("click",function(e){e.stopPropagation();const open=wrap.classList.toggle("open");trigger.setAttribute("aria-expanded",String(open));});
@@ -6569,5 +6569,28 @@ body.owner-mode .mr-ref-top .mr-command-search-results{
   body.owner-mode .mr-ref-top .mr-ref-search-wrap{
     flex-basis:100%!important;
   }
+}
+</style>
+
+
+<style id="mr-hamburger-menu-trigger-v1">
+/* Match the three-line menu control from the approved preview. */
+body.owner-mode .mr-menu-trigger{
+ display:grid!important;place-items:center!important;
+ font-size:0!important;line-height:0!important;
+}
+body.owner-mode .mr-menu-trigger .mr-menu-hamburger{
+ display:flex!important;flex-direction:column!important;
+ justify-content:center!important;align-items:center!important;
+ gap:4px!important;width:18px!important;height:18px!important;
+ pointer-events:none!important;
+}
+body.owner-mode .mr-menu-trigger .mr-menu-hamburger i{
+ display:block!important;width:17px!important;height:2px!important;
+ border-radius:2px!important;background:#e8f3ff!important;
+ box-shadow:0 0 7px rgba(92,174,239,.18)!important;
+}
+body.owner-mode .mr-menu-trigger:hover .mr-menu-hamburger i{
+ background:#8dcaff!important;
 }
 </style>
