@@ -6007,6 +6007,28 @@ body.owner-mode .mr-menu-panel{right:0!important;top:calc(100% + 9px)!important}
  body.owner-mode .mr-menu-trigger{width:36px!important;height:36px!important}
 }
 </style>
+\n<style id="mr-three-dot-nav-placement-v3">
+/* Menu belongs at the far left of the owner top bar. */
+body.owner-mode .mr-ref-top{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding-right:0!important;overflow:visible!important}
+body.owner-mode .mr-menu-wrap{position:relative!important;inset:auto!important;right:auto!important;top:auto!important;transform:none!important;z-index:10003!important;order:-1!important;flex:0 0 auto!important;margin-right:2px!important}
+body.owner-mode .mr-menu-trigger{width:38px!important;height:38px!important;border-radius:10px!important}
+body.owner-mode .mr-menu-panel{left:0!important;right:auto!important;top:calc(100% + 9px)!important;transform-origin:top left!important}
+body.owner-mode .mr-menu-wrap.open .mr-menu-panel{transform:translateY(0) scale(1)!important}
+body.owner-mode .mr-ref-top .mr-v2-welcome{order:0!important;flex:0 1 auto!important;min-width:0!important}
+body.owner-mode .mr-ref-top .mr-ref-search{order:1!important;flex:1 1 180px!important;min-width:80px!important}
+body.owner-mode .mr-ref-top .mr-v2-local-info{order:2!important;flex:0 0 auto!important}
+body.owner-mode .mr-ref-top .mr-ref-account-actions{order:3!important;margin-left:auto!important;flex:0 0 auto!important}
+@media(max-width:760px){
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap){gap:7px!important;padding:8px 10px!important;min-height:64px!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-welcome{flex:1 1 auto!important;min-width:0!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-search{display:none!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-v2-local-info{margin-left:auto!important}
+ body.owner-mode .mr-ref-top:has(.mr-menu-wrap) .mr-ref-account-actions{margin-left:0!important}
+ body.owner-mode .mr-menu-wrap{margin-right:0!important}
+ body.owner-mode .mr-menu-trigger{width:36px!important;height:36px!important}
+ body.owner-mode .mr-menu-panel{left:0!important;right:auto!important;width:min(285px,calc(100vw - 24px))!important}
+}
+</style>
 \n<script id="mr-three-dot-nav-v1">
 (function(){
  const icons=["▦","▣","▤","◷","◎","⌁","⌖","⚙","✦","▥","◉"];
@@ -6021,7 +6043,7 @@ body.owner-mode .mr-menu-panel{right:0!important;top:calc(100% + 9px)!important}
   if(!wrap){
    wrap=document.createElement("div");wrap.className="mr-menu-wrap";
    wrap.innerHTML='<button class="mr-menu-trigger" type="button" aria-label="Open command center modules" aria-expanded="false" title="Modules">⋮</button><div class="mr-menu-panel" role="menu"><div class="mr-menu-heading"><b>COMMAND MODULES</b><small>OWNER ACCESS</small></div><div class="mr-menu-list"></div><div class="mr-menu-footer">● MANUEL RENTALS SYSTEM</div></div>';
-   actions.appendChild(wrap);
+   header.insertBefore(wrap,header.firstChild);
    const trigger=wrap.querySelector(".mr-menu-trigger");
    trigger.addEventListener("click",function(e){e.stopPropagation();const open=wrap.classList.toggle("open");trigger.setAttribute("aria-expanded",String(open));});
    document.addEventListener("click",function(e){if(!wrap.contains(e.target)){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}});
