@@ -5805,5 +5805,60 @@ body.owner-mode .mr-v2-activity-wide .mr-ref-panel{min-height:130px}
 })();
 </script>
 
+
+<style id="mr-command-center-garage-bg-v4">
+/* Premium MANUEL RENTALS garage atmosphere — decorative only, no dashboard data changes */
+body.owner-mode{
+ background:#050a12!important;
+ background-image:
+  radial-gradient(ellipse at 58% 13%,rgba(0,112,230,.23),transparent 36%),
+  radial-gradient(ellipse at 88% 48%,rgba(0,76,155,.16),transparent 38%),
+  linear-gradient(180deg,#07101b 0%,#080e17 62%,#03070d 100%)!important;
+ background-attachment:fixed!important;
+ position:relative;
+}
+body.owner-mode:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(90deg,transparent 0 14.8%,rgba(18,39,61,.42) 15%,transparent 15.2% 31%,rgba(17,38,61,.35) 31.2%,transparent 31.5% 48.5%,rgba(17,38,61,.32) 48.7%,transparent 49% 66%,rgba(17,38,61,.34) 66.2%,transparent 66.5% 83%,rgba(17,38,61,.3) 83.2%,transparent 83.5%),
+  linear-gradient(90deg,transparent 0 17%,rgba(0,126,255,.8) 17.12%,rgba(0,126,255,.12) 17.35%,transparent 18% 37%,rgba(0,126,255,.65) 37.12%,rgba(0,126,255,.1) 37.35%,transparent 38% 63%,rgba(0,126,255,.7) 63.12%,rgba(0,126,255,.1) 63.35%,transparent 64% 84%,rgba(0,126,255,.65) 84.12%,rgba(0,126,255,.1) 84.35%,transparent 85%),
+  repeating-linear-gradient(0deg,transparent 0 72px,rgba(100,145,190,.08) 73px,transparent 75px),
+  linear-gradient(180deg,rgba(4,10,18,.08) 0%,rgba(3,8,15,.12) 52%,rgba(2,5,10,.9) 100%);
+ opacity:.78;
+}
+body.owner-mode:after{
+ content:"";position:fixed;left:0;right:0;bottom:0;height:23vh;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(180deg,transparent,rgba(2,7,13,.65)),
+  repeating-linear-gradient(0deg,transparent 0 34px,rgba(52,103,153,.14) 35px,transparent 36px),
+  repeating-linear-gradient(90deg,transparent 0 95px,rgba(52,103,153,.13) 96px,transparent 97px),
+  radial-gradient(ellipse at 50% 0%,rgba(0,108,220,.17),transparent 65%);
+ transform:perspective(280px) rotateX(15deg);transform-origin:bottom center;
+}
+body.owner-mode .shell{background:transparent!important;position:relative;z-index:1}
+body.owner-mode .nav{
+ background:linear-gradient(180deg,rgba(4,10,18,.96),rgba(5,11,19,.91))!important;
+ border-right:1px solid rgba(44,112,177,.38)!important;
+ box-shadow:8px 0 32px rgba(0,0,0,.28);
+ backdrop-filter:blur(16px);
+}
+body.owner-mode .mr-ref-top{background:linear-gradient(90deg,rgba(5,12,21,.82),rgba(5,12,21,.4))!important;backdrop-filter:blur(10px)}
+body.owner-mode .mr-ref-hero,
+body.owner-mode .mr-ref-kpi,
+body.owner-mode .mr-ref-panel{
+ background:linear-gradient(145deg,rgba(8,19,32,.91),rgba(5,12,21,.88))!important;
+ border-color:rgba(43,111,173,.62)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(130,190,245,.055),0 0 22px rgba(0,105,220,.055);
+ backdrop-filter:blur(12px);
+}
+body.owner-mode .mr-v2-car{background:rgba(5,13,23,.93)!important;border-color:rgba(52,126,190,.68)!important;box-shadow:0 7px 20px rgba(0,0,0,.25)}
+body.owner-mode .mr-v2-map{background:linear-gradient(135deg,rgba(8,22,38,.97),rgba(4,11,20,.97))!important}
+body.owner-mode .mr-v2-map:before{opacity:.48}
+body.owner-mode .mr-v2-sidebar-astro{background:linear-gradient(155deg,rgba(13,43,70,.96),rgba(5,14,25,.97))!important}
+@media(prefers-reduced-motion:no-preference){
+ body.owner-mode .mr-v2-brand-mark,body.owner-mode .mr-v2-astro-mini-orb{filter:drop-shadow(0 0 7px rgba(0,137,255,.3))}
+}
+</style>
+
 </body>
 </html>
