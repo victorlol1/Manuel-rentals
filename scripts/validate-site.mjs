@@ -11,6 +11,23 @@ const pass = (message) => console.log("PASS:", message);
 const html = read("index.html");
 const manifest = JSON.parse(read("manifest.webmanifest"));
 const worker = read("sw.js");
+const deployWorkflow = read(".github/workflows/static.yml");
+const notificationFunction = read("supabase/functions/astro-notifications/index.ts");
+
+
+for (const marker of ['id="mrCommandSearch"', 'id="mrCommandSearchResults"', 'renderSearchResults(event.target.value)']) {
+  if (!html.includes(marker)) fail("Global search integration missing: " + marker);
+  else pass("Global search integration present: " + marker);
+}
+if (html.includes('action:"send_test_push"') && notificationFunction.includes('body.action === "send_test_push"')) {
+  pass("Astro test-push frontend action has a matching authenticated backend handler.");
+} else {
+  fail("Astro test-push frontend action is missing its backend handler.");
+}
+for (const marker of ["actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"]) {
+  if (!deployWorkflow.includes(marker)) fail("GitHub Pages deployment workflow is incomplete: " + marker);
+  else pass("GitHub Pages deployment step present: " + marker);
+}
 
 for (const rpc of ["submit_customer_booking", "lookup_customer_request", "submit_customer_inquiry"]) {
   if (!html.includes(rpc)) fail("Customer RPC missing from index.html: " + rpc);
