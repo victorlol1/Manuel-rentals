@@ -6869,3 +6869,52 @@ body.owner-mode .mr-notification-empty p{font-size:12px}
   body.owner-mode .mr-ref-top .mr-v2-local-info{gap:7px 10px!important}
 }
 </style>
+<style id="mr-notification-popover-v1">
+body.owner-mode .mr-notification-popover{position:fixed;z-index:10080;width:min(410px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 100px));overflow:auto;right:24px;top:86px;border:1px solid #294761;border-radius:17px;background:linear-gradient(155deg,#102033 0%,#091522 72%);box-shadow:0 22px 70px #000b,inset 0 1px #ffffff12;color:#eaf4ff;padding:15px;animation:mrNotifyIn .16s ease-out}
+body.owner-mode .mr-notification-popover[hidden]{display:none}
+body.owner-mode .mr-notification-popover:before{content:"";position:absolute;right:91px;top:-7px;width:13px;height:13px;transform:rotate(45deg);background:#102033;border-left:1px solid #294761;border-top:1px solid #294761}
+body.owner-mode .mr-notification-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+body.owner-mode .mr-notification-popover-head h2{font-size:17px;margin:0;color:#f2f8ff}
+body.owner-mode .mr-notification-popover-head small{display:block;color:#8fa9c2;font-size:10px;margin-top:4px}
+body.owner-mode .mr-notification-popover-close{border:1px solid #304b64;border-radius:9px;background:#14283b;color:#cfe5f8;width:32px;height:32px;font-size:19px;cursor:pointer}
+body.owner-mode .mr-notification-popover-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 12px}
+body.owner-mode .mr-notification-popover-filters{display:flex;gap:5px}
+body.owner-mode .mr-notification-popover button{cursor:pointer}
+body.owner-mode .mr-notification-popover-filters button,body.owner-mode .mr-notification-popover-tools>button{border:1px solid #2b465e;border-radius:8px;background:#0c1b2a;color:#a9c2d9;padding:7px 9px;font-size:10px}
+body.owner-mode .mr-notification-popover-filters button.active{background:#173b5c;border-color:#397db2;color:#e5f4ff}
+body.owner-mode .mr-notification-popover-list{display:grid;gap:8px}
+body.owner-mode .mr-notification-popover-item{display:grid;grid-template-columns:27px minmax(0,1fr);gap:9px;padding:11px;border:1px solid #203b53;border-radius:11px;background:#0b1927}
+body.owner-mode .mr-notification-popover-item.unread{border-color:#32618a;background:linear-gradient(110deg,#10283d,#0b1927)}
+body.owner-mode .mr-notification-popover-icon{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#17334b;color:#8dccff;font-weight:900}
+body.owner-mode .mr-notification-popover-item h3{font-size:12px;margin:1px 0 4px;color:#e9f4ff}
+body.owner-mode .mr-notification-popover-item p{font-size:10px;line-height:1.45;color:#a7bbce;margin:0}
+body.owner-mode .mr-notification-popover-item time{display:block;color:#718ba4;font-size:9px;margin-top:6px}
+body.owner-mode .mr-notification-popover-item button{border:0;background:transparent;color:#78bfff;font-size:10px;padding:7px 8px 0 0}
+body.owner-mode .mr-notification-popover-empty{padding:24px 12px;text-align:center;color:#9fb5ca;font-size:11px}
+body.owner-mode .mr-notification-popover-empty b{display:block;color:#e6f3ff;font-size:13px;margin-bottom:5px}
+body.owner-mode .mr-ref-notify[aria-expanded="true"]{border-color:#70baff;box-shadow:0 0 0 3px #3b91d52b}
+@keyframes mrNotifyIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){body.owner-mode .mr-notification-popover{top:var(--mr-notify-top,76px);right:12px;width:calc(100vw - 24px);max-height:calc(100dvh - var(--mr-notify-top,76px) - 16px)}body.owner-mode .mr-notification-popover:before{right:83px}}
+</style>
+<script id="mr-notification-popover-v1-script">
+(function(){
+ var panel=null,trigger=null;
+ function esc(v){return typeof mrEsc==="function"?mrEsc(v):String(v==null?"":v).replace(/[&<>"']/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+ function ensure(){if(panel)return panel;panel=document.createElement("section");panel.className="mr-notification-popover";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Notifications");panel.setAttribute("aria-modal","false");document.body.appendChild(panel);panel.addEventListener("click",handlePanelClick);return panel;}
+ function position(){if(!trigger||!panel)return;var r=trigger.getBoundingClientRect();var top=Math.min(window.innerHeight-120,Math.max(12,r.bottom+10));panel.style.setProperty("--mr-notify-top",top+"px");if(window.innerWidth>600){panel.style.top=top+"px";panel.style.right=Math.max(12,window.innerWidth-r.right)+"px";}}
+ function draw(){
+  if(!panel)return;
+  var rows=Array.isArray(mrNotificationRows)?mrNotificationRows:[],filter=mrNotificationFilter||"all";
+  var filtered=rows.filter(function(n){return filter==="all"||(filter==="unread"?!n.read_at:!!n.read_at);}).slice(0,12);
+  var unread=rows.filter(function(n){return !n.read_at;}).length;
+  var content=filtered.map(function(n){return '<article class="mr-notification-popover-item '+(!n.read_at?"unread":"")+'"><span class="mr-notification-popover-icon">'+(n.severity==="critical"?"!":n.severity==="warning"?"△":"i")+'</span><div><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p><time>'+esc(n.created_at?new Date(n.created_at).toLocaleString():"Just now")+'</time><div>' + (!n.read_at?'<button type="button" data-notify-action="read" data-id="'+esc(n.id)+'">Mark read</button>':"") + '<button type="button" data-notify-action="open" data-target="'+esc(n.target_page||"notifications")+'">Open</button></div></div></article>';}).join("");
+  panel.innerHTML='<div class="mr-notification-popover-head"><div><h2>Notifications</h2><small>'+unread+' unread · MANUEL RENTALS</small></div><button type="button" class="mr-notification-popover-close" aria-label="Close notifications" data-notify-action="close">×</button></div><div class="mr-notification-popover-tools"><div class="mr-notification-popover-filters"><button data-notify-filter="all" class="'+(filter==="all"?"active":"")+'">All</button><button data-notify-filter="unread" class="'+(filter==="unread"?"active":"")+'">Unread</button></div><button data-notify-action="refresh">↻ Refresh</button></div><div class="mr-notification-popover-list">'+(content||'<div class="mr-notification-popover-empty"><b>You’re all caught up.</b>New reservation and fleet alerts will appear here.</div>')+'</div>'+(unread?'<div style="text-align:right;padding-top:10px"><button data-notify-action="read-all" style="border:0;background:transparent;color:#82c5ff;font-size:10px">Mark all as read</button></div>':"")+(mrNotificationMessage?'<p style="color:#e8b66a;font-size:10px;margin:9px 0 0">'+esc(mrNotificationMessage)+'</p>':"");
+ }
+ function open(btn){trigger=btn;ensure();position();panel.hidden=false;btn.setAttribute("aria-expanded","true");draw();if(typeof mrLoadNotifications==="function"){mrLoadNotifications().then(function(){if(panel&&!panel.hidden)draw();});}}
+ function close(){if(panel)panel.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false");}
+ function handlePanelClick(e){var f=e.target.closest("[data-notify-filter]");if(f){mrNotificationFilter=f.getAttribute("data-notify-filter");draw();return;}var b=e.target.closest("[data-notify-action]");if(!b)return;var a=b.getAttribute("data-notify-action");if(a==="close"){close();return;}if(a==="refresh"){mrLoadNotifications().then(draw);return;}if(a==="read-all"){mrNotificationReadAll().then(draw);return;}if(a==="read"){mrNotificationRead(b.getAttribute("data-id")).then(draw);return;}if(a==="open"){var target=b.getAttribute("data-target");close();if(typeof go==="function")go(target);}}
+ document.addEventListener("click",function(e){var btn=e.target.closest("body.owner-mode .mr-ref-notify");if(btn){e.preventDefault();e.stopPropagation();if(panel&&!panel.hidden){close();return;}open(btn);return;}if(panel&&!panel.hidden&&!panel.contains(e.target))close();},true);
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&panel&&!panel.hidden)close();});
+ window.addEventListener("resize",position);window.addEventListener("scroll",position,true);
+})();
+</script>
