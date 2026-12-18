@@ -5943,5 +5943,71 @@ body.owner-mode .mr-ref-kpi,body.owner-mode .mr-ref-panel,body.owner-mode .mr-v2
 }
 </style>
 
+
+<style id="mr-three-dot-nav-v1">
+body.owner-mode .nav{display:none!important}
+body.owner-mode .mr-ref-top{position:relative!important;padding-right:58px!important}
+.mr-menu-wrap{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:1200}
+.mr-menu-trigger{width:44px;height:44px;display:grid;place-items:center;border:1px solid #315879;border-radius:12px;background:linear-gradient(145deg,#10243a,#091522);color:#e8f3ff;box-shadow:0 7px 22px #0005,0 0 18px #087bff18;font-size:23px;line-height:1;cursor:pointer}
+.mr-menu-trigger:focus-visible,.mr-menu-item:focus-visible{outline:2px solid #75bdff;outline-offset:3px}
+.mr-menu-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(285px,calc(100vw - 34px));padding:12px;border:1px solid #315879;border-radius:16px;background:linear-gradient(155deg,#0d1c2bfa,#07111dfc);box-shadow:0 22px 60px #000a,0 0 30px #087bff18;backdrop-filter:blur(18px);opacity:0;visibility:hidden;transform:translateY(-7px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.mr-menu-wrap.open .mr-menu-panel{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.mr-menu-heading{display:flex;align-items:center;justify-content:space-between;padding:5px 7px 11px;border-bottom:1px solid #20384e;margin-bottom:7px}
+.mr-menu-heading b{font-size:10px;letter-spacing:.16em;color:#eaf4ff}
+.mr-menu-heading small{font-size:8px;letter-spacing:.1em;color:#72baff}
+.mr-menu-list{display:grid;gap:4px;max-height:min(62vh,480px);overflow:auto}
+.mr-menu-item{display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#c7d5e4;text-align:left;font-size:11px;font-weight:650;cursor:pointer}
+.mr-menu-item:hover,.mr-menu-item.active{border-color:#28527a;background:linear-gradient(90deg,#12304b,#0b1a29);color:#fff}
+.mr-menu-icon{width:25px;height:25px;display:grid;place-items:center;border:1px solid #294762;border-radius:7px;background:#10263a;color:#80c5ff;font-size:13px;flex:none}
+.mr-menu-footer{margin-top:8px;padding:10px 7px 2px;border-top:1px solid #20384e;color:#77d9aa;font-size:9px;letter-spacing:.09em}
+@media(max-width:760px){body.owner-mode .mr-ref-top{padding-right:52px!important}.mr-menu-trigger{width:41px;height:41px}.mr-menu-panel{right:-2px}}
+@media(prefers-reduced-motion:reduce){.mr-menu-panel{transition:none}}
+</style>
+<script id="mr-three-dot-nav-v1">
+(function(){
+ const icons=["▦","▣","▤","◷","◎","⌁","⌖","⚙","✦","▥","◉"];
+ function mount(){
+  if(!document.body.classList.contains("owner-mode"))return;
+  const header=document.querySelector("body.owner-mode .mr-ref-top");
+  const nav=document.querySelector("body.owner-mode .nav");
+  if(!header||!nav)return;
+  let wrap=header.querySelector(".mr-menu-wrap");
+  if(!wrap){
+   wrap=document.createElement("div");wrap.className="mr-menu-wrap";
+   wrap.innerHTML='<button class="mr-menu-trigger" type="button" aria-label="Open command center modules" aria-expanded="false" title="Modules">⋮</button><div class="mr-menu-panel" role="menu"><div class="mr-menu-heading"><b>COMMAND MODULES</b><small>OWNER ACCESS</small></div><div class="mr-menu-list"></div><div class="mr-menu-footer">● MANUEL RENTALS SYSTEM</div></div>';
+   header.appendChild(wrap);
+   const trigger=wrap.querySelector(".mr-menu-trigger");
+   trigger.addEventListener("click",function(e){e.stopPropagation();const open=wrap.classList.toggle("open");trigger.setAttribute("aria-expanded",String(open));});
+   document.addEventListener("click",function(e){if(!wrap.contains(e.target)){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}});
+   document.addEventListener("keydown",function(e){if(e.key==="Escape"){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}});
+  }
+  const list=wrap.querySelector(".mr-menu-list");
+  const oldActive=list.querySelector(".active");
+  const activeLabel=oldActive&&oldActive.dataset.label;
+  list.innerHTML="";
+  Array.from(nav.querySelectorAll("button")).forEach(function(original,index){
+   const label=(original.innerText||original.textContent||"").replace(/\s+/g," ").trim();
+   if(!label)return;
+   const item=document.createElement("button");item.type="button";item.className="mr-menu-item"+(original.classList.contains("active")||label===activeLabel?" active":"");item.setAttribute("role","menuitem");item.dataset.label=label;
+   item.innerHTML='<span class="mr-menu-icon">'+icons[index%icons.length]+'</span><span></span>';
+   item.querySelector("span:last-child").textContent=label;
+   item.addEventListener("click",function(){original.click();wrap.classList.remove("open");wrap.querySelector(".mr-menu-trigger").setAttribute("aria-expanded","false");setTimeout(mount,80);});
+   list.appendChild(item);
+  });
+  const astro=nav.querySelector(".mr-v2-sidebar-astro");
+  if(astro){
+   const item=document.createElement("button");item.type="button";item.className="mr-menu-item";item.setAttribute("role","menuitem");
+   item.innerHTML='<span class="mr-menu-icon">✦</span><span>Astro AI</span>';
+   item.addEventListener("click",function(){astro.click();wrap.classList.remove("open");wrap.querySelector(".mr-menu-trigger").setAttribute("aria-expanded","false");});
+   list.appendChild(item);
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+ const observer=new MutationObserver(function(){mount();});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ window.mrMountThreeDotNav=mount;
+})();
+</script>
+
 </body>
 </html>
