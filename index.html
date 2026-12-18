@@ -6585,9 +6585,6 @@ body.owner-mode .mr-ref-top,body.owner-mode .mr-ref-hero,body.owner-mode .mr-ref
  body.owner-mode{background-attachment:scroll!important;background-position:center top!important}
 }
 </style>
-</body>
-</html>
-
 <style id="mr-apple-dropdown-motion-v1">
 /* Apple-inspired anchored dropdown: soft glass, spacious rows, and a smooth downward reveal. */
 body.owner-mode .mr-menu-wrap{position:relative!important;isolation:isolate!important}
@@ -7091,3 +7088,12 @@ body.owner-mode .mr-ref-notify .mr-notify-bell-icon{display:block;width:21px;hei
 body.owner-mode .mr-ref-notify i{right:7px!important;top:6px!important;width:8px!important;height:8px!important;background:#ff5368!important;border:1px solid #ffd5db!important;box-shadow:0 0 0 2px #101c2a,0 0 10px #ff5368!important}
 body.owner-mode .mr-ref-notify[aria-expanded="true"] .mr-notify-bell-icon{stroke:#d7efff;filter:drop-shadow(0 0 5px #43b5ff) drop-shadow(0 0 12px #168fff)}
 </style>
+<style id="mr-headquarters-page-background-lock-v1">
+/* Ensure the headquarters artwork remains the full owner-page canvas after every theme stylesheet. */
+html:has(body.owner-mode){background:#03070d!important;min-height:100%;}
+body.owner-mode{min-height:100vh!important;background-color:#03070d!important;background-position:center top!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;}
+body.owner-mode .shell{background:transparent!important;}
+@media(max-width:760px){body.owner-mode{background-attachment:scroll!important;background-position:center top!important;background-size:auto 100vh!important;background-repeat:repeat-y!important;}}
+</style>
+</body>
+</html>
