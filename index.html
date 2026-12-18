@@ -6459,6 +6459,57 @@ body.owner-mode #app .section-title{
 }
 </style>
 
+
+<style id="mr-apple-floating-navigation-v1">
+/* Owner-only Apple-inspired floating navigation dock. Customer navigation is unchanged. */
+@media (min-width: 761px){body.owner-mode .shell{padding-bottom:132px!important}}
+body.owner-mode .nav{
+  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;z-index:1200!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  gap:0!important;width:min(1120px,calc(100vw - 32px))!important;height:auto!important;min-height:0!important;max-height:82px!important;
+  overflow:hidden!important;margin:0!important;padding:8px!important;border:1px solid rgba(173,205,235,.24)!important;border-radius:22px!important;
+  background:rgba(8,19,32,.78)!important;box-shadow:0 18px 55px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.09)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;backdrop-filter:blur(24px) saturate(165%)!important;
+}
+body.owner-mode .nav:before,body.owner-mode .nav:after{display:none!important;content:none!important}
+body.owner-mode .navinner{
+  display:flex!important;flex:1 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  gap:5px!important;width:100%!important;max-width:none!important;min-height:0!important;max-height:64px!important;
+  padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;
+  overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+body.owner-mode .navinner::-webkit-scrollbar{display:none!important}
+body.owner-mode .nav button{
+  position:relative!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;width:auto!important;min-width:66px!important;max-width:108px!important;min-height:58px!important;
+  margin:0!important;padding:6px 9px!important;border:1px solid transparent!important;border-radius:14px!important;
+  background:transparent!important;color:rgba(224,237,249,.72)!important;text-align:center!important;
+  font-size:9px!important;font-weight:650!important;line-height:1.1!important;letter-spacing:0!important;white-space:normal!important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease!important;
+}
+body.owner-mode .nav button b{
+  display:grid!important;place-items:center!important;width:25px!important;height:25px!important;flex:none!important;margin:0!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;color:rgba(190,218,245,.9)!important;
+  font-size:17px!important;line-height:1!important;text-shadow:none!important;
+}
+body.owner-mode .nav button:hover{background:rgba(154,198,238,.12)!important;color:#fff!important;border-color:rgba(173,205,235,.15)!important}
+body.owner-mode .nav button.active{
+  background:linear-gradient(180deg,rgba(91,157,218,.27),rgba(42,101,157,.2))!important;
+  border-color:rgba(137,190,238,.34)!important;color:#f4f9ff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 4px 16px rgba(0,0,0,.18)!important;
+}
+body.owner-mode .nav button.active b{background:transparent!important;color:#9ed0ff!important;text-shadow:0 0 14px rgba(91,174,255,.5)!important}
+body.owner-mode .nav button:focus-visible{outline:2px solid #8fcaff!important;outline-offset:2px!important}
+@media(max-width:760px){
+  body.owner-mode .shell{padding-bottom:116px!important}
+  body.owner-mode .nav{bottom:calc(9px + env(safe-area-inset-bottom))!important;width:calc(100vw - 18px)!important;max-height:76px!important;padding:6px!important;border-radius:19px!important}
+  body.owner-mode .navinner{gap:2px!important;max-height:62px!important}
+  body.owner-mode .nav button{min-width:62px!important;max-width:82px!important;min-height:56px!important;padding:5px!important;font-size:8px!important}
+  body.owner-mode .nav button b{width:23px!important;height:23px!important;font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){body.owner-mode .nav button{transition:none!important}}
+</style>
+
 </body>
 </html>
 
