@@ -122,6 +122,69 @@ function alertCandidates(reservations: any[], vehicles: any[]) {
   return out;
 }
 
+async function sendTestPush(req: Request) {
+  const user = await ownerFromRequest(req);
+  if (!user) return json({ error: "Owner authentication required." }, 401);
+
+  const { data: prefs, error: prefsError } = await admin
+    .from("astro_notification_preferences")
+    .select("push_enabled")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (prefsError) return json({ error: "Could not read notification preferences." }, 500);
+  if (!prefs?.push_enabled) return json({ error: "Enable push notifications in owner settings first." }, 400);
+
+  const { data: subscriptions, error: subscriptionsError } = await admin
+    .from("astro_push_subscriptions")
+    .select("id,endpoint,p256dh,auth_secret")
+    .eq("user_id", user.id);
+  if (subscriptionsError) return json({ error: "Could not load this owner's push subscriptions." }, 500);
+  if (!subscriptions?.length) return json({ ok: true, delivered: 0, message: "No registered push devices were found. Enable push on this device first." });
+
+  const { data: secretBag, error: secretError } = await admin.rpc("astro_notification_secrets");
+  if (secretError || !secretBag?.ASTRO_VAPID_PUBLIC_KEY || !secretBag?.ASTRO_VAPID_PRIVATE_KEY) {
+    return json({ error: "Push delivery is not configured on the secure backend." }, 503);
+  }
+
+  webpush.setVapidDetails("mailto:owner@manuelrentals.com", secretBag.ASTRO_VAPID_PUBLIC_KEY, secretBag.ASTRO_VAPID_PRIVATE_KEY);
+  let delivered = 0;
+  let expired = 0;
+  for (const sub of subscriptions) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_secret } },
+        JSON.stringify({
+          title: "Astro · Test notification",
+          body: "Push notifications are connected and working on this device.",
+          tag: "manuel-rentals-push-test",
+          url: "./#owner-access"
+        })
+      );
+      delivered++;
+      await admin.from("astro_push_subscriptions")
+        .update({ last_success_at: new Date().toISOString() })
+        .eq("id", sub.id);
+    } catch (error) {
+      const status = (error as any)?.statusCode;
+      if (status === 404 || status === 410) {
+        expired++;
+        await admin.from("astro_push_subscriptions").delete().eq("id", sub.id);
+      } else {
+        console.error("Astro test push failed:", String(error).slice(0, 300));
+      }
+    }
+  }
+  return json({
+    ok: delivered > 0,
+    delivered,
+    expired,
+    message: delivered
+      ? "Test notification delivered."
+      : "No push notification could be delivered. Check the device subscription and VAPID configuration."
+  }, delivered ? 200 : 502);
+}
+
+
 async function dispatch(req: Request) {
   const { data: secretBag, error: secretError } = await admin.rpc("astro_notification_secrets");
   if (secretError || !secretBag?.ASTRO_CRON_SECRET || req.headers.get("x-astro-cron-secret") !== secretBag.ASTRO_CRON_SECRET) return json({ error: "Not authorized." }, 401);
@@ -344,6 +407,7 @@ Deno.serve(async req => {
     if (body.action === "report_failed_owner_login") return await reportFailedOwnerLogin(req);
     if (body.action === "send_sms_verification") return await verifySend(req);
     if (body.action === "check_sms_verification") return await verifyCheck(req);
+    if (body.action === "send_test_push") return await sendTestPush(req);
     if (body.action === "dispatch") return await dispatch(req);
     return json({ error: "Unknown action." }, 400);
   } catch (error) {
