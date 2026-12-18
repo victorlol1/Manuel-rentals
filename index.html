@@ -5560,7 +5560,7 @@ body.owner-mode .mr-ref-foot{color:#7892ad;font-size:9px;margin-top:10px}
      return '<tr><td>'+when+'</td><td>'+astroEscape(b.customer||"Customer")+'</td><td>'+astroEscape(b.name||"Vehicle")+'</td><td><span class="mr-ref-status-pill '+status+'">'+astroEscape(status)+'</span></td></tr>';
    }).join("") || '<tr><td colspan="4">No reservation activity yet.</td></tr>';
    const total=bookings.length||0, confirmedPct=total?Math.round(confirmed/total*100):0, pendingPct=total?Math.round(pending/total*100):0;
-   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search-wrap"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearch" type="search" placeholder="Search everything: fleet, bookings, clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" aria-expanded="false"></label><div id="mrCommandSearchResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ"><svg class="mr-notify-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i aria-hidden="true"></i></button><button class="mr-ref-profile" type="button" data-go="settings" aria-label="Owner profile and settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+   return '<div class="mr-ref-top"><strong>● Owner Session Active　 |　 Welcome back, Victor 👑</strong><div class="mr-ref-search-wrap"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearchTrigger" type="search" readonly role="button" aria-haspopup="dialog" aria-expanded="false" placeholder="Search everything: fleet, bookings, clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" placeholder="Search everything…  ⌘K"></label><div id="mrCommandSearchTriggerResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ"><svg class="mr-notify-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i aria-hidden="true"></i></button><button class="mr-ref-profile" type="button" data-go="settings" aria-label="Owner profile and settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
    '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>One workspace for your fleet, reservations, pricing and client relationships.</p><div class="mr-ref-actions"><button data-go="bookings">▦　Review reservations →</button><button class="secondary" data-go="fleet">▰　Manage fleet →</button></div></div><div></div><aside class="mr-ref-status">●　Owner System<b>'+(databaseLoaded?"Connected":"Syncing…")+'</b>▤　Database<b>'+(databaseLoaded?"Online":"Connecting")+'</b><small>Live database snapshot</small></aside></section>'+
    '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰　Fleet Vehicles</small><strong>'+cars.length+'</strong></article><article class="mr-ref-kpi"><small>▦　Active Reservations</small><strong>'+(confirmed+pending)+'</strong><em>+'+pending+' pending</em></article><article class="mr-ref-kpi"><small>◉　Available Vehicles</small><strong>'+available+'</strong></article><article class="mr-ref-kpi"><small>＄　Confirmed Booking Value</small><strong>'+money(confirmedValue)+'</strong></article></section>'+
    '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▥　Fleet Activity</h2><button data-go="bookings">View All →</button></div><div style="overflow-x:auto"><table class="mr-ref-table"><thead><tr><th>Time</th><th>Customer</th><th>Vehicle</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="mr-ref-foot">Activity is derived from live reservation records.</p></article>'+
@@ -5748,7 +5748,7 @@ body.owner-mode .mr-v2-shortcuts button{border:1px solid #304b66;border-radius:7
     var serviceRows=maintenanceRecords.filter(function(r){return r.next_service_date;}).sort(function(a,b){return String(a.next_service_date).localeCompare(String(b.next_service_date));}).slice(0,3);
     var maintenanceMarkup=serviceRows.length?serviceRows.map(function(r){var v=cars.find(function(c){return String(c.id)===String(r.vehicle_id);});return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot" style="background:#e9b85e"></span><div><strong>'+astroEscape(v?v.name:"Fleet vehicle")+'</strong><small>'+astroEscape(r.service_type||"Service")+' · '+astroEscape(r.next_service_date)+'</small></div><time>UPCOMING</time></div>';}).join(""):'<div class="mr-v2-empty"><strong>No scheduled service dates</strong><small>Maintenance entries and inspections are managed in Vehicle Health.</small><button type="button" data-go="maintenance">OPEN MAINTENANCE</button></div>';
     setTimeout(mrV2MountSidebar,0);
-    return '<div class="mr-ref-top"><div class="mr-v2-welcome"><span class="mr-v2-kicker">OWNER COMMAND CENTER</span><strong>Welcome back, Victor.</strong></div><div class="mr-ref-search-wrap" role="search"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearch" type="search" placeholder="Search fleet, reservations, or clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" aria-expanded="false"></label><div id="mrCommandSearchResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-v2-local-info"><div class="mr-v2-weather"><span class="mr-v2-weather-icon">☁</span><span><b id="mrV2WeatherTemp">--°F</b><small id="mrV2WeatherText">Loading weather…</small></span></div><i></i><div class="mr-v2-clock"><b id="mrV2Date">--</b><small id="mrV2Time">--:--</small></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ"><svg class="mr-notify-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i aria-hidden="true"></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+    return '<div class="mr-ref-top"><div class="mr-v2-welcome"><span class="mr-v2-kicker">OWNER COMMAND CENTER</span><strong>Welcome back, Victor.</strong></div><div class="mr-ref-search-wrap" role="search"><label class="mr-ref-search" for="mrCommandSearch"><span aria-hidden="true">⌕</span><input id="mrCommandSearchTrigger" type="search" readonly role="button" aria-haspopup="dialog" aria-expanded="false" placeholder="Search fleet, reservations, or clients…" autocomplete="off" aria-label="Search all Command Center records" aria-controls="mrCommandSearchResults" placeholder="Search everything…  ⌘K"></label><div id="mrCommandSearchTriggerResults" class="mr-command-search-results" role="listbox" hidden></div></div><div class="mr-v2-local-info"><div class="mr-v2-weather"><span class="mr-v2-weather-icon">☁</span><span><b id="mrV2WeatherTemp">--°F</b><small id="mrV2WeatherText">Loading weather…</small></span></div><i></i><div class="mr-v2-clock"><b id="mrV2Date">--</b><small id="mrV2Time">--:--</small></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ" title="Notification HQ"><svg class="mr-notify-bell-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i aria-hidden="true"></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
     '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>Your fleet, reservations, maintenance and business performance in one control room.</p><div class="mr-ref-actions"><button type="button" data-go="bookings">REVIEW RESERVATIONS · '+pending+'</button><button type="button" class="secondary" data-go="fleet">MANAGE FLEET</button></div></div><aside class="mr-ref-status">● OWNER SYSTEM<b>'+(databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE")+'</b>FLEET & RESERVATIONS<br><b>'+(databaseLoaded?"SYNCED":"CONNECTING")+'</b><small>Figures below are drawn from owner records.</small></aside></section>'+
     '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰ TOTAL FLEET</small><strong>'+cars.length+'</strong><em>Registered vehicles</em></article><article class="mr-ref-kpi"><small>▣ CURRENTLY RENTED</small><strong>'+active+'</strong><em>Fleet utilization '+utilization+'%</em></article><article class="mr-ref-kpi"><small>✓ AVAILABLE</small><strong>'+available+'</strong><em>Ready for rental</em></article><article class="mr-ref-kpi"><small>🔧 MAINTENANCE</small><strong>'+service+'</strong><em>Vehicles requiring service</em></article><article class="mr-ref-kpi"><small>＄ PAYMENTS RECEIVED</small><strong>'+money(paid)+'</strong><em>Recorded as paid in payment ledger</em></article></section>'+
     '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▰ Fleet overview</h2><button type="button" data-go="fleet">OPEN FLEET →</button></div>'+(fleetMarkup?'<div class="mr-v2-fleet">'+fleetMarkup+'</div>':'<div class="mr-v2-empty"><strong>Your fleet is ready for its first vehicle record.</strong><small>The live Supabase vehicles table currently has no vehicle rows. Add a real vehicle to populate this panel.</small><button type="button" data-go="fleet">ADD FIRST VEHICLE</button></div>')+'</article>'+
@@ -6265,12 +6265,24 @@ body.owner-mode .mr-command-search-copy small{display:block;overflow:hidden;marg
 body.owner-mode .mr-command-search-kind{flex:none;color:#75baff;font-size:8px;font-weight:800;text-transform:uppercase}
 body.owner-mode .mr-command-search-empty{padding:17px 12px;color:#a9bbce;font-size:11px;line-height:1.5}
 @media(max-width:760px){
- body.owner-mode .mr-ref-search-wrap{display:block!important;order:3;flex:1 1 100%;max-width:none;min-width:0}
- body.owner-mode .mr-ref-search{display:flex!important;min-height:43px}
- body.owner-mode .mr-command-search-results{position:fixed;top:auto;left:10px;right:10px;max-height:55vh}
-}
-</style>
-<script id="mr-command-center-global-search-v1">
+ body.owner-mode .mr-ref-search-wrap{display:block!important;order:3;flex:1 1 100%;max-width:none;min-widt<style id="mr-spotlight-search-v2">
+body.owner-mode .mr-ref-search-wrap{cursor:pointer}
+body.owner-mode #mrCommandSearchTrigger{cursor:pointer}
+body.owner-mode .mr-spotlight-backdrop{position:fixed;inset:0;z-index:1000000;display:flex;align-items:flex-start;justify-content:center;padding:min(15vh,110px) 18px 24px;background:rgba(2,7,14,.76);backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px)}
+body.owner-mode .mr-spotlight-backdrop[hidden]{display:none!important}
+body.owner-mode .mr-spotlight-panel{width:min(680px,100%);max-height:min(76vh,720px);overflow:hidden;border:1px solid rgba(116,178,235,.34);border-radius:20px;background:linear-gradient(155deg,rgba(15,29,45,.98),rgba(5,12,21,.99));box-shadow:0 30px 100px #000c,0 0 0 1px #ffffff08,inset 0 1px #ffffff12}
+body.owner-mode .mr-spotlight-top{display:flex;align-items:center;gap:13px;padding:17px 19px;border-bottom:1px solid rgba(132,174,214,.16)}
+body.owner-mode .mr-spotlight-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #3475ad;border-radius:11px;background:#102b46;color:#8bcaff;font-size:21px}
+body.owner-mode #mrSpotlightInput{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#f2f8ff!important;font-size:17px!important;box-shadow:none!important;padding:4px 0!important}
+body.owner-mode #mrSpotlightInput::placeholder{color:#8298ae}
+body.owner-mode .mr-spotlight-shortcut{flex:none;color:#8198ad;font-size:10px;white-space:nowrap}
+body.owner-mode #mrSpotlightResults{position:static!important;max-height:min(55vh,520px);overflow:auto;padding:9px 10px 12px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+body.owner-mode #mrSpotlightResults[hidden]{display:none!important}
+body.owner-mode .mr-spotlight-hint{display:flex;justify-content:space-between;gap:12px;padding:11px 18px;border-top:1px solid rgba(132,174,214,.14);color:#8197ad;font-size:10px}
+body.owner-mode .mr-spotlight-hint kbd{padding:2px 5px;border:1px solid #42576c;border-radius:5px;color:#c6d7e8;font:inherit}
+body.owner-mode .mr-command-search-result.mr-spotlight-active{background:#153b5c;outline:1px solid #438ac1}
+@media(max-width:600px){body.owner-mode .mr-spotlight-backdrop{align-items:flex-start;padding:9vh 10px 14px}body.owner-mode .mr-spotlight-panel{border-radius:16px;max-height:78vh}body.owner-mode .mr-spotlight-top{padding:13px}body.owner-mode #mrSpotlightInput{font-size:15px!important}body.owner-mode .mr-spotlight-shortcut{display:none}}
+</style><script id="mr-command-center-spotlight-search-v2">
 (function(){
  const searchModules=[
   {label:"Fleet Overview",target:"fleet",icon:"🚘",terms:"fleet vehicles cars assets inventory plates registration"},
@@ -6293,8 +6305,8 @@ body.owner-mode .mr-command-search-empty{padding:17px 12px;color:#a9bbce;font-si
   return "";
  }
  function renderSearchResults(query){
-  const box=document.getElementById("mrCommandSearchResults");
-  const input=document.getElementById("mrCommandSearch");
+  const box=document.getElementById("mrSpotlightResults");
+  const input=document.getElementById("mrSpotlightInput");
   if(!box||!input)return;
   const q=String(query||"").trim().toLowerCase();
   if(!q){box.hidden=true;input.setAttribute("aria-expanded","false");box.innerHTML="";return;}
@@ -6335,24 +6347,52 @@ body.owner-mode .mr-command-search-empty{padding:17px 12px;color:#a9bbce;font-si
   }));
  }
  document.addEventListener("input",event=>{
-  if(event.target&&event.target.id==="mrCommandSearch")renderSearchResults(event.target.value);
+  if(event.target&&event.target.id==="mrSpotlightInput")renderSearchResults(event.target.value);
  });
  document.addEventListener("focusin",event=>{
-  if(event.target&&event.target.id==="mrCommandSearch"&&event.target.value)renderSearchResults(event.target.value);
+  if(event.target&&event.target.id==="mrSpotlightInput"&&event.target.value)renderSearchResults(event.target.value);
  });
  document.addEventListener("keydown",event=>{
-  if(event.target&&event.target.id==="mrCommandSearch"&&event.key==="Escape"){
-   const box=document.getElementById("mrCommandSearchResults");if(box)box.hidden=true;
+  if(event.target&&event.target.id==="mrSpotlightInput"&&event.key==="Escape"){
+   const box=document.getElementById("mrSpotlightResults");if(box)box.hidden=true;
    event.target.setAttribute("aria-expanded","false");
   }
-  if(event.target&&event.target.id==="mrCommandSearch"&&event.key==="Enter"){
-   const firstResult=document.querySelector("#mrCommandSearchResults [data-mr-search-target]");
+  if(event.target&&event.target.id==="mrSpotlightInput"&&event.key==="Enter"){
+   const firstResult=document.querySelector("#mrSpotlightResults [data-mr-search-target]");
    if(firstResult){event.preventDefault();firstResult.click();}
   }
  });
  document.addEventListener("click",event=>{
   if(event.target&&event.target.closest&&event.target.closest(".mr-ref-search-wrap"))return;
-  const box=document.getElementById("mrCommandSearchResults");const input=document.getElementById("mrCommandSearch");
+  const box=document.getElementById("mrSpotlightResults");const input=document.getElementById("mrSpotlightInput");
+  if(box)box.hidden=true;if(input)input.setAttribute("aria-expanded","false");
+ });
+})();
+</script><script id="mr-spotlight-controller-v2">
+(function(){
+ if(window.__mrSpotlightV2)return;window.__mrSpotlightV2=true;
+ function ensure(){
+  if(document.getElementById("mrSpotlightOverlay"))return;
+  const overlay=document.createElement("div");overlay.id="mrSpotlightOverlay";overlay.className="mr-spotlight-backdrop";overlay.hidden=true;
+  overlay.innerHTML='<section class="mr-spotlight-panel" role="dialog" aria-modal="true" aria-label="Spotlight Search"><div class="mr-spotlight-top"><span class="mr-spotlight-mark" aria-hidden="true">⌕</span><input id="mrSpotlightInput" type="search" autocomplete="off" placeholder="Search vehicles, bookings, clients, maintenance…" aria-label="Spotlight Search" aria-controls="mrSpotlightResults" aria-expanded="false"><span class="mr-spotlight-shortcut">ESC TO CLOSE</span></div><div id="mrSpotlightResults" class="mr-command-search-results" role="listbox" hidden></div><div class="mr-spotlight-hint"><span>Search your workspace</span><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate　<kbd>↵</kbd> Open</span></div></section>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  overlay.querySelector("#mrSpotlightInput").addEventListener("keydown",e=>{
+   const items=[...overlay.querySelectorAll("[data-mr-search-target]")],active=overlay.querySelector(".mr-spotlight-active");let i=items.indexOf(active);
+   if(e.key==="ArrowDown"&&items.length){e.preventDefault();setActive(items,(i+1)%items.length);}
+   if(e.key==="ArrowUp"&&items.length){e.preventDefault();setActive(items,i<=0?items.length-1:i-1);}
+   if(e.key==="Enter"&&items.length){e.preventDefault();(active||items[0]).click();}
+   if(e.key==="Escape"){e.preventDefault();close();}
+  });
+  overlay.addEventListener("click",e=>{if(e.target.closest("[data-mr-search-target]"))close();});
+ }
+ function setActive(items,i){items.forEach((x,n)=>{x.classList.toggle("mr-spotlight-active",n===i);x.setAttribute("aria-selected",n===i?"true":"false");});items[i]?.scrollIntoView({block:"nearest"});}
+ function open(){ensure();const o=document.getElementById("mrSpotlightOverlay"),i=document.getElementById("mrSpotlightInput"),r=document.getElementById("mrSpotlightResults");o.hidden=false;i.value="";r.innerHTML="";r.hidden=true;document.body.style.overflow="hidden";requestAnimationFrame(()=>i.focus());}
+ function close(){const o=document.getElementById("mrSpotlightOverlay");if(!o||o.hidden)return;o.hidden=true;document.body.style.overflow="";document.querySelectorAll("#mrCommandSearchTrigger").forEach(x=>x.setAttribute("aria-expanded","false"));}
+ document.addEventListener("click",e=>{if(e.target.closest("#mrCommandSearchTrigger,.mr-ref-search-wrap")){e.preventDefault();open();}});
+ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();open();}if(e.key==="Escape")close();});
+})();
+</script>tElementById("mrCommandSearchResults");const input=document.getElementById("mrCommandSearch");
   if(box)box.hidden=true;if(input)input.setAttribute("aria-expanded","false");
  });
 })();
