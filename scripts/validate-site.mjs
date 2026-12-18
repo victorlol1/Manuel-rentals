@@ -29,6 +29,18 @@ for (const marker of ["actions/configure-pages@v5", "actions/upload-pages-artifa
   else pass("GitHub Pages deployment step present: " + marker);
 }
 
+const notificationMigration = read("supabase/migrations/202612180001_owner_notifications.sql");
+for (const marker of ["notifications:mrNotifications", "mrLoadNotifications", "mrNotificationReadAll", "mrNotificationRead(", "mrNotificationLoaded"]) {
+  if (!html.includes(marker)) fail("Notification Center integration missing: " + marker);
+  else pass("Notification Center integration present: " + marker);
+}
+for (const marker of ["create table if not exists public.owner_notifications", "enable row level security", "Owner manages own notifications", "unique(owner_id, source_key)"]) {
+  if (!notificationMigration.includes(marker)) fail("Notification Center database migration missing: " + marker);
+  else pass("Notification Center database protection present: " + marker);
+}
+if (html.includes('if(page==="notifications"&&!mrNotificationBusy&&!mrNotificationLoaded)')) pass("Empty Notification Center has a one-time load guard.");
+else fail("Notification Center load guard missing; empty history could trigger repeated requests.");
+
 for (const rpc of ["submit_customer_booking", "lookup_customer_request", "submit_customer_inquiry"]) {
   if (!html.includes(rpc)) fail("Customer RPC missing from index.html: " + rpc);
   else pass("Customer endpoint present: " + rpc);
