@@ -5697,17 +5697,111 @@ body.owner-mode .mr-v2-shortcuts button{border:1px solid #304b66;border-radius:7
     var bars=dayCounts.map(function(n,i){return '<div class="mr-v2-bar-wrap"><div class="mr-v2-bar" style="height:'+Math.max(3,Math.round(n/maxCount*100))+'%"></div><small>'+dayLabels[i]+'</small></div>';}).join("");
     var serviceRows=maintenanceRecords.filter(function(r){return r.next_service_date;}).sort(function(a,b){return String(a.next_service_date).localeCompare(String(b.next_service_date));}).slice(0,3);
     var maintenanceMarkup=serviceRows.length?serviceRows.map(function(r){var v=cars.find(function(c){return String(c.id)===String(r.vehicle_id);});return '<div class="mr-v2-activity-row"><span class="mr-v2-activity-dot" style="background:#e9b85e"></span><div><strong>'+astroEscape(v?v.name:"Fleet vehicle")+'</strong><small>'+astroEscape(r.service_type||"Service")+' · '+astroEscape(r.next_service_date)+'</small></div><time>UPCOMING</time></div>';}).join(""):'<div class="mr-v2-empty"><strong>No scheduled service dates</strong><small>Maintenance entries and inspections are managed in Vehicle Health.</small><button type="button" data-go="maintenance">OPEN MAINTENANCE</button></div>';
-    return '<div class="mr-ref-top"><strong>● OWNER SESSION ACTIVE　 |　 Welcome back, Victor</strong><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
+    setTimeout(mrV2MountSidebar,0);
+    return '<div class="mr-ref-top"><div class="mr-v2-welcome"><span class="mr-v2-kicker">OWNER COMMAND CENTER</span><strong>Welcome back, Victor.</strong></div><div class="mr-ref-search">⌕　 Search fleet, reservations, or clients…</div><div class="mr-v2-local-info"><div class="mr-v2-weather"><span class="mr-v2-weather-icon">☁</span><span><b id="mrV2WeatherTemp">--°F</b><small id="mrV2WeatherText">Loading weather…</small></span></div><i></i><div class="mr-v2-clock"><b id="mrV2Date">--</b><small id="mrV2Time">--:--</small></div></div><div class="mr-ref-account-actions"><button class="mr-ref-notify" type="button" data-go="notifications" aria-label="Open Notification HQ">🔔<i></i></button><button class="mr-ref-profile" type="button" data-go="settings"><span class="mr-ref-avatar">VM</span><span class="mr-ref-profile-name">Victor</span><span class="mr-ref-profile-caret">⌄</span></button></div></div>'+
     '<section class="mr-ref-hero"><div><div class="eyebrow">MANUEL RENTALS / FLEET CONTROL</div><h1>Command <span>Center.</span></h1><p>Your fleet, reservations, maintenance and business performance in one control room.</p><div class="mr-ref-actions"><button type="button" data-go="bookings">REVIEW RESERVATIONS · '+pending+'</button><button type="button" class="secondary" data-go="fleet">MANAGE FLEET</button></div></div><aside class="mr-ref-status">● OWNER SYSTEM<b>'+(databaseLoaded?"DATABASE CONNECTED":"SYNCING DATABASE")+'</b>FLEET & RESERVATIONS<br><b>'+(databaseLoaded?"SYNCED":"CONNECTING")+'</b><small>Figures below are drawn from owner records.</small></aside></section>'+
     '<section class="mr-ref-kpis"><article class="mr-ref-kpi"><small>▰ TOTAL FLEET</small><strong>'+cars.length+'</strong><em>Registered vehicles</em></article><article class="mr-ref-kpi"><small>▣ CURRENTLY RENTED</small><strong>'+active+'</strong><em>Fleet utilization '+utilization+'%</em></article><article class="mr-ref-kpi"><small>✓ AVAILABLE</small><strong>'+available+'</strong><em>Ready for rental</em></article><article class="mr-ref-kpi"><small>🔧 MAINTENANCE</small><strong>'+service+'</strong><em>Vehicles requiring service</em></article><article class="mr-ref-kpi"><small>＄ PAYMENTS RECEIVED</small><strong>'+money(paid)+'</strong><em>Recorded as paid in payment ledger</em></article></section>'+
     '<section class="mr-ref-main"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▰ Fleet overview</h2><button type="button" data-go="fleet">OPEN FLEET →</button></div>'+(fleetMarkup?'<div class="mr-v2-fleet">'+fleetMarkup+'</div>':'<div class="mr-v2-empty"><strong>Your fleet is ready for its first vehicle record.</strong><small>The live Supabase vehicles table currently has no vehicle rows. Add a real vehicle to populate this panel.</small><button type="button" data-go="fleet">ADD FIRST VEHICLE</button></div>')+'</article>'+
     '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>⌖ Live fleet map</h2><span class="mr-ref-status-pill pending">GPS NOT CONNECTED</span></div><div class="mr-v2-map"><div class="mr-v2-map-inner"><div><span class="mr-v2-map-badge">AWAITING GPS HARDWARE</span><strong>Live tracking is not active yet</strong><small>No vehicle coordinates or speed readings are being received. This panel is ready for a compatible GPS provider integration; it will not display invented pins or telemetry.</small><button type="button" data-go="settings">VIEW INTEGRATION STATUS</button></div></div></div><p class="mr-ref-foot">Map visuals are a layout preview only; no live location data is connected.</p></article></section>'+
     '<section class="mr-ref-bottom"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>▥ Fleet analytics</h2><button type="button" data-go="profit">OPEN ANALYTICS →</button></div><div class="mr-v2-analytics">'+bars+'</div><div class="mr-v2-analytics-legend"><span>Reservation requests created · last 7 days</span><b>'+bookings.length+' total records</b></div><div class="mr-ref-pipeline"><div class="mr-ref-donut" style="--confirmed:'+confirmedPct+'%;--pending:'+(confirmedPct+pendingPct)+'%"><span>'+total+'<small>Reservations</small></span></div><div class="mr-ref-legend"><div><i></i>Confirmed / active <b>'+confirmed+'</b></div><div><i></i>Pending <b>'+pending+'</b></div><div><i></i>Other <b>'+Math.max(0,total-confirmed-pending)+'</b></div></div></div><p class="mr-ref-foot">Confirmed booking value: '+money(confirmedValue)+' · Month-to-date recorded expenses: '+money(monthExpenses)+'. Booking value is not the same as collected revenue.</p></article>'+
     '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>◷ Upcoming bookings</h2><button type="button" data-go="bookings">VIEW ALL →</button></div><div class="mr-v2-activity">'+upcomingMarkup+'</div><div class="mr-ref-panel-head" style="margin-top:18px"><h2>🔧 Maintenance watch</h2><button type="button" data-go="maintenance">VEHICLE HEALTH →</button></div><div class="mr-v2-activity">'+maintenanceMarkup+'</div></article></section>'+
-    '<section class="mr-ref-bottom"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>◉ Recent activity</h2><button type="button" data-go="bookings">BOOKING DESK →</button></div><div class="mr-v2-activity">'+activityMarkup+'</div></article>'+
-    '<article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>✦ Astro operations</h2><span class="mr-ref-status-pill">ONLINE</span></div><div class="mr-v2-astro"><div class="mr-v2-astro-orb"></div><div><strong>Astro is standing by.</strong><p>Morning briefings and operational summaries are available. Ask Astro about pending reservations, fleet availability or upcoming service.</p></div></div><div class="mr-v2-shortcuts"><button type="button" data-go="bookings">BOOKINGS</button><button type="button" data-go="maintenance">MAINTENANCE</button><button type="button" data-go="profit">ANALYTICS</button><button type="button" data-go="operations">OPERATIONS</button></div></article></section>'+
+    '<section class="mr-ref-bottom mr-v2-activity-wide"><article class="mr-ref-panel"><div class="mr-ref-panel-head"><h2>◉ Recent activity</h2><button type="button" data-go="bookings">BOOKING DESK →</button></div><div class="mr-v2-activity">'+activityMarkup+'</div></article></section>'+
     (databaseLoading?'<p class="mr-ref-foot">Syncing owner records from Supabase…</p>':"")+(databaseError?'<p class="mr-ref-foot">'+astroEscape(databaseError)+'</p>':"");
   };
+})();
+</script>
+
+
+<style id="mr-command-center-chrome-v3">
+body.owner-mode .nav:before,body.owner-mode .nav:after{content:none!important;display:none!important}
+body.owner-mode .nav{display:flex!important;flex-direction:column!important;gap:0!important;padding:16px 12px 14px!important}
+body.owner-mode .mr-v2-sidebar-brand{display:flex;align-items:center;gap:11px;padding:10px 7px 19px;margin-bottom:13px;border-bottom:1px solid #20384e}
+body.owner-mode .mr-v2-brand-mark{width:43px;height:43px;display:grid;place-items:center;flex:none;border-radius:11px;background:linear-gradient(145deg,#0e3152,#071725);border:1px solid #237bc0;color:#69baff;font-size:21px;font-weight:950;letter-spacing:-.12em;box-shadow:0 0 20px #087bff2c}
+body.owner-mode .mr-v2-brand-name{font-size:13px;line-height:1.15;font-weight:900;letter-spacing:.04em;color:#f2f7fd}
+body.owner-mode .mr-v2-brand-name span{display:block;color:#a9c2da;font-size:10px;letter-spacing:.23em;margin-top:4px}
+body.owner-mode .navinner{flex:1 1 auto!important}
+body.owner-mode .mr-v2-sidebar-astro{margin-top:auto;padding:13px 12px 12px;border:1px solid #28527a;border-radius:13px;background:linear-gradient(155deg,#102b45,#091725 75%);box-shadow:0 0 22px #087bff1b;cursor:pointer}
+body.owner-mode .mr-v2-sidebar-astro-head{display:flex;align-items:center;gap:9px}
+body.owner-mode .mr-v2-astro-mini-orb{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 28%,#e5f8ff,#319fff 40%,#09244a 75%);box-shadow:0 0 15px #168bff66;display:grid;place-items:center;color:white;font-size:17px}
+body.owner-mode .mr-v2-sidebar-astro b{display:block;color:#edf6ff;font-size:12px}
+body.owner-mode .mr-v2-sidebar-astro small{display:block;color:#a6bed4;font-size:9px;margin-top:3px}
+body.owner-mode .mr-v2-astro-online{display:flex;align-items:center;gap:6px;color:#62dfa9;font-size:9px;font-weight:800;margin-top:12px}
+body.owner-mode .mr-v2-astro-online i{width:7px;height:7px;border-radius:50%;background:#42d69a;box-shadow:0 0 8px #42d69a}
+body.owner-mode .mr-v2-sidebar-astro p{margin:9px 0 0;color:#a9bfd3;font-size:9px;line-height:1.45}
+body.owner-mode .mr-ref-top{min-height:82px!important;height:auto!important;display:flex;align-items:center;gap:18px!important;padding:10px 2px 17px!important;border:0!important;border-bottom:1px solid #1b3044!important;border-radius:0!important;background:transparent!important;margin-bottom:17px!important}
+body.owner-mode .mr-v2-welcome{display:grid;gap:4px;min-width:220px}
+body.owner-mode .mr-v2-kicker{font-size:8px;letter-spacing:.18em;color:#69baff;font-weight:850}
+body.owner-mode .mr-v2-welcome strong{font-size:22px;letter-spacing:-.035em;color:#f2f7fd}
+body.owner-mode .mr-v2-local-info{display:flex;align-items:center;gap:17px;margin-left:auto;flex:none}
+body.owner-mode .mr-v2-weather{display:flex;align-items:center;gap:9px}
+body.owner-mode .mr-v2-weather-icon{font-size:25px;color:#a9c9e8}
+body.owner-mode .mr-v2-weather b,.mr-v2-clock b{display:block;color:#edf5fd;font-size:12px;font-weight:800;white-space:nowrap}
+body.owner-mode .mr-v2-weather small,.mr-v2-clock small{display:block;color:#91a8bf;font-size:9px;margin-top:3px;white-space:nowrap}
+body.owner-mode .mr-v2-local-info>i{height:34px;width:1px;background:#2b4055}
+body.owner-mode .mr-v2-clock{text-align:left;min-width:118px}
+body.owner-mode .mr-v2-activity-wide{grid-template-columns:1fr!important}
+body.owner-mode .mr-v2-activity-wide .mr-ref-panel{min-height:130px}
+@media(max-width:1050px){body.owner-mode .mr-v2-welcome{min-width:170px}body.owner-mode .mr-v2-welcome strong{font-size:18px}body.owner-mode .mr-ref-search{display:none}}
+@media(max-width:760px){
+ body.owner-mode .nav{padding:8px!important;display:flex!important;flex-direction:column!important}
+ body.owner-mode .mr-v2-sidebar-brand{padding:3px 5px 10px;margin-bottom:7px}
+ body.owner-mode .mr-v2-brand-mark{width:30px;height:30px;font-size:15px}
+ body.owner-mode .mr-v2-brand-name{font-size:10px}
+ body.owner-mode .mr-v2-brand-name span{font-size:8px}
+ body.owner-mode .mr-v2-sidebar-astro{margin:8px 2px 0;padding:9px;display:flex;align-items:center;justify-content:space-between}
+ body.owner-mode .mr-v2-sidebar-astro p{display:none}
+ body.owner-mode .mr-v2-sidebar-astro-head{gap:7px}
+ body.owner-mode .mr-v2-astro-mini-orb{width:27px;height:27px;font-size:13px}
+ body.owner-mode .mr-v2-astro-online{margin:0 0 0 8px}
+ body.owner-mode .mr-ref-top{flex-wrap:wrap!important;gap:9px!important;padding:10px 0 13px!important}
+ body.owner-mode .mr-v2-welcome{min-width:0;flex:1 1 100%}
+ body.owner-mode .mr-v2-welcome strong{font-size:19px}
+ body.owner-mode .mr-v2-local-info{margin-left:0;gap:11px}
+ body.owner-mode .mr-v2-weather-icon{font-size:20px}
+ body.owner-mode .mr-v2-weather b,.mr-v2-clock b{font-size:10px}
+ body.owner-mode .mr-v2-weather small,.mr-v2-clock small{font-size:8px}
+ body.owner-mode .mr-v2-clock{min-width:95px}
+}
+</style>
+<script id="mr-command-center-chrome-v3-script">
+(function(){
+ function mrV2MountSidebar(){
+   if(document.body.classList.contains("customer-mode"))return;
+   var nav=document.querySelector("body.owner-mode .nav");
+   if(!nav)return;
+   if(!nav.querySelector(".mr-v2-sidebar-brand")){
+     nav.insertAdjacentHTML("afterbegin",'<div class="mr-v2-sidebar-brand"><div class="mr-v2-brand-mark">M</div><div class="mr-v2-brand-name">MANUEL<br>RENTALS<span>FLEET CONTROL</span></div></div>');
+   }
+   if(!nav.querySelector(".mr-v2-sidebar-astro")){
+     nav.insertAdjacentHTML("beforeend",'<div class="mr-v2-sidebar-astro" role="button" tabindex="0" data-go="astrohq"><div class="mr-v2-sidebar-astro-head"><div class="mr-v2-astro-mini-orb">✦</div><div><b>Astro</b><small>Your AI Assistant</small></div></div><div class="mr-v2-astro-online"><i></i> ONLINE</div><p>Fleet intelligence is standing by. Open Astro HQ →</p></div>');
+     var astro=nav.querySelector(".mr-v2-sidebar-astro");
+     astro.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();astro.click();}});
+   }
+ }
+ function mrV2UpdateLocalInfo(){
+   var date=document.getElementById("mrV2Date"),time=document.getElementById("mrV2Time");
+   if(date)date.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"}).format(new Date());
+   if(time)time.textContent=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).format(new Date());
+ }
+ function mrV2LoadWeather(){
+   var temp=document.getElementById("mrV2WeatherTemp"),desc=document.getElementById("mrV2WeatherText"),icon=document.querySelector(".mr-v2-weather-icon");
+   if(!temp||!desc)return;
+   fetch("https://api.open-meteo.com/v1/forecast?latitude=39.9526&longitude=-75.1636&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York")
+    .then(function(r){if(!r.ok)throw new Error("Weather unavailable");return r.json();})
+    .then(function(data){
+      if(!data.current)throw new Error("Weather unavailable");
+      var code=Number(data.current.weather_code),label="Current conditions",symbol="☁";
+      if(code===0){label="Clear sky";symbol="☀"}else if([1,2].includes(code)){label="Partly cloudy";symbol="🌤"}else if(code===3){label="Overcast";symbol="☁"}else if([45,48].includes(code)){label="Fog";symbol="🌫"}else if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)){label="Rain";symbol="🌧"}else if([71,73,75,77,85,86].includes(code)){label="Snow";symbol="❄"}else if([95,96,99].includes(code)){label="Thunderstorms";symbol="⛈"}
+      temp.textContent=Math.round(data.current.temperature_2m)+"°F";desc.textContent=label+" · Philadelphia, PA";if(icon)icon.textContent=symbol;
+    }).catch(function(){temp.textContent="Weather";desc.textContent="Philadelphia, PA";if(icon)icon.textContent="☁";});
+ }
+ window.mrV2MountSidebar=mrV2MountSidebar;
+ window.mrV2UpdateLocalInfo=mrV2UpdateLocalInfo;
+ window.mrV2LoadWeather=mrV2LoadWeather;
+ setInterval(mrV2UpdateLocalInfo,30000);
+ setInterval(mrV2LoadWeather,900000);
+ document.addEventListener("DOMContentLoaded",function(){mrV2MountSidebar();mrV2UpdateLocalInfo();mrV2LoadWeather();});
+ setTimeout(function(){mrV2MountSidebar();mrV2UpdateLocalInfo();mrV2LoadWeather();},0);
 })();
 </script>
 
