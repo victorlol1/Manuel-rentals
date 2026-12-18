@@ -86,3 +86,9 @@ for (const marker of floatingNavMarkers) {
 
 if (html.includes('mr-spotlight-controller-v2') && html.includes('mrSpotlightInput') && html.includes('mrSpotlightResults') && html.includes('e.metaKey||e.ctrlKey')) pass("Apple Spotlight overlay and keyboard shortcut integration are present.");
 else fail("Spotlight overlay or keyboard shortcut integration is missing.");
+
+const scrollRevealMarkers = ['id="mr-apple-scroll-reveal-v1"', 'id="mr-apple-scroll-reveal-v1-script"', 'IntersectionObserver', 'MutationObserver', 'prefers-reduced-motion:reduce', 'body.owner-mode'];
+for (const marker of scrollRevealMarkers) {
+  if (!html.includes(marker)) fail("Apple scroll reveal integration missing: " + marker);
+  else pass("Apple scroll reveal integration present: " + marker);
+}
