@@ -5769,9 +5769,7 @@ body.owner-mode .mr-v2-activity-wide .mr-ref-panel{min-height:130px}
    if(document.body.classList.contains("customer-mode"))return;
    var nav=document.querySelector("body.owner-mode .nav");
    if(!nav)return;
-   if(!nav.querySelector(".mr-v2-sidebar-brand")){
-     nav.insertAdjacentHTML("afterbegin",'<div class="mr-v2-sidebar-brand"><div class="mr-v2-brand-mark">M</div><div class="mr-v2-brand-name">MANUEL<br>RENTALS<span>FLEET CONTROL</span></div></div>');
-   }
+   if(!nav.querySelector(".mr-v2-sidebar-brand"))nav.insertAdjacentHTML("afterbegin",'<div class="mr-v2-sidebar-brand"><div class="mr-v2-brand-mark">M</div><div class="mr-v2-brand-name">MANUEL<br>RENTALS<span>FLEET CONTROL</span></div></div>');
    if(!nav.querySelector(".mr-v2-sidebar-astro")){
      nav.insertAdjacentHTML("beforeend",'<div class="mr-v2-sidebar-astro" role="button" tabindex="0" data-go="astrohq"><div class="mr-v2-sidebar-astro-head"><div class="mr-v2-astro-mini-orb">✦</div><div><b>Astro</b><small>Your AI Assistant</small></div></div><div class="mr-v2-astro-online"><i></i> ONLINE</div><p>Fleet intelligence is standing by. Open Astro HQ →</p></div>');
      var astro=nav.querySelector(".mr-v2-sidebar-astro");
@@ -5780,28 +5778,55 @@ body.owner-mode .mr-v2-activity-wide .mr-ref-panel{min-height:130px}
  }
  function mrV2UpdateLocalInfo(){
    var date=document.getElementById("mrV2Date"),time=document.getElementById("mrV2Time");
-   if(date)date.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"America/New_York"}).format(new Date());
-   if(time)time.textContent=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:"America/New_York"}).format(new Date());
+   var now=new Date();
+   if(date)date.textContent=new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}).format(now);
+   if(time)time.textContent=new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit"}).format(now);
  }
  function mrV2LoadWeather(){
    var temp=document.getElementById("mrV2WeatherTemp"),desc=document.getElementById("mrV2WeatherText"),icon=document.querySelector(".mr-v2-weather-icon");
-   if(!temp||!desc)return;
-   fetch("https://api.open-meteo.com/v1/forecast?latitude=39.9526&longitude=-75.1636&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York")
-    .then(function(r){if(!r.ok)throw new Error("Weather unavailable");return r.json();})
+   if(!temp||!desc||temp.dataset.weatherLoaded==="true"||window.mrV2WeatherLoading)return;
+   window.mrV2WeatherLoading=true;
+   temp.textContent="…";desc.textContent="Fetching Philadelphia weather";
+   fetch("https://api.open-meteo.com/v1/forecast?latitude=39.9526&longitude=-75.1636&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York",{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw new Error("Weather service returned "+r.status);return r.json();})
     .then(function(data){
-      if(!data.current)throw new Error("Weather unavailable");
+      if(!data.current||typeof data.current.temperature_2m!=="number")throw new Error("Weather data unavailable");
       var code=Number(data.current.weather_code),label="Current conditions",symbol="☁";
       if(code===0){label="Clear sky";symbol="☀"}else if([1,2].includes(code)){label="Partly cloudy";symbol="🌤"}else if(code===3){label="Overcast";symbol="☁"}else if([45,48].includes(code)){label="Fog";symbol="🌫"}else if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)){label="Rain";symbol="🌧"}else if([71,73,75,77,85,86].includes(code)){label="Snow";symbol="❄"}else if([95,96,99].includes(code)){label="Thunderstorms";symbol="⛈"}
-      temp.textContent=Math.round(data.current.temperature_2m)+"°F";desc.textContent=label+" · Philadelphia, PA";if(icon)icon.textContent=symbol;
-    }).catch(function(){temp.textContent="Weather";desc.textContent="Philadelphia, PA";if(icon)icon.textContent="☁";});
+      var liveTemp=document.getElementById("mrV2WeatherTemp"),liveDesc=document.getElementById("mrV2WeatherText"),liveIcon=document.querySelector(".mr-v2-weather-icon");
+      if(liveTemp){liveTemp.textContent=Math.round(data.current.temperature_2m)+"°F";liveTemp.dataset.weatherLoaded="true";}
+      if(liveDesc)liveDesc.textContent=label+" · Philadelphia, PA";
+      if(liveIcon)liveIcon.textContent=symbol;
+    }).catch(function(err){
+      var liveTemp=document.getElementById("mrV2WeatherTemp"),liveDesc=document.getElementById("mrV2WeatherText");
+      if(liveTemp){liveTemp.textContent="--°F";delete liveTemp.dataset.weatherLoaded;}
+      if(liveDesc)liveDesc.textContent="Weather temporarily unavailable";
+      console.warn("[MANUEL RENTALS] Weather lookup failed:",err);
+    }).finally(function(){window.mrV2WeatherLoading=false;});
+ }
+ function mrV2Refresh(){
+   mrV2MountSidebar();
+   mrV2UpdateLocalInfo();
+   mrV2LoadWeather();
  }
  window.mrV2MountSidebar=mrV2MountSidebar;
  window.mrV2UpdateLocalInfo=mrV2UpdateLocalInfo;
  window.mrV2LoadWeather=mrV2LoadWeather;
- setInterval(mrV2UpdateLocalInfo,30000);
- setInterval(mrV2LoadWeather,900000);
- document.addEventListener("DOMContentLoaded",function(){mrV2MountSidebar();mrV2UpdateLocalInfo();mrV2LoadWeather();});
- setTimeout(function(){mrV2MountSidebar();mrV2UpdateLocalInfo();mrV2LoadWeather();},0);
+ window.mrV2Refresh=mrV2Refresh;
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mrV2Refresh);
+ else mrV2Refresh();
+ setInterval(mrV2UpdateLocalInfo,15000);
+ setInterval(function(){
+   var temp=document.getElementById("mrV2WeatherTemp");
+   if(temp&&temp.dataset.weatherLoaded!=="true")mrV2LoadWeather();
+ },30000);
+ if(document.body){
+   var observer=new MutationObserver(function(){
+     if(document.querySelector("body.owner-mode #mrV2Date")||document.querySelector("body.owner-mode #mrV2WeatherTemp"))mrV2Refresh();
+     else mrV2MountSidebar();
+   });
+   observer.observe(document.body,{childList:true,subtree:true});
+ }
 })();
 </script>
 
