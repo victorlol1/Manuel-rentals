@@ -14,7 +14,7 @@ const worker = read("sw.js");
 const notificationFunction = read("supabase/functions/astro-notifications/index.ts");
 
 
-for (const marker of ['id="mrCommandSearch"', 'id="mrCommandSearchResults"', 'renderSearchResults(event.target.value)']) {
+for (const marker of ['id="mrCommandSearchTrigger"', 'id="mrCommandSearchTriggerResults"', 'renderSearchResults(event.target.value)']) {
   if (!html.includes(marker)) fail("Global search integration missing: " + marker);
   else pass("Global search integration present: " + marker);
 }
@@ -77,3 +77,6 @@ for (const file of [
   if (!fs.existsSync(path.join(root, file))) fail("Canonical deployed function source missing: " + file);
   else pass("Canonical deployed function source tracked: " + file);
 }
+
+if (html.includes('mr-spotlight-controller-v2') && html.includes('mrSpotlightInput') && html.includes('mrSpotlightResults') && html.includes('e.metaKey||e.ctrlKey')) pass("Apple Spotlight overlay and keyboard shortcut integration are present.");
+else fail("Spotlight overlay or keyboard shortcut integration is missing.");
