@@ -68,3 +68,17 @@ The owner-side Ecosystem section now includes additional modules backed by owner
 New owner-scoped tables: `astro_agent_training`, `astro_missions`, `astro_workflows`, `astro_knowledge`, `astro_simulations`, and `astro_agent_versions`. RLS is enabled with owner-only policies.
 
 These features are implemented as browser UI plus authenticated Supabase reads/writes. They do not add independent model instances, scheduled background execution, file ingestion, live web research, external messaging, payment processing, or unrestricted business-action execution. Those require separate backend integrations and runtime testing.
+
+
+## Astro OS command deck (v1)
+
+- The Command Deck is loaded by `astro-os-engine.js` inside the existing owner-side Astro Operating System panel.
+- Authenticated owner-only command tools: operational overview, upcoming returns (14-day window), fleet status, maintenance watch, owner task board, reservation pipeline, autonomous signals, and search.
+- Commands call the authenticated `astro-core` Edge Function and use the owner's JWT for operational reads so table RLS remains in force.
+- Reservation pipeline totals are explicitly labeled listed contract value, not verified cash received or recognized revenue.
+- The OS diagnostics card checks browser/network/client/owner-session/Core health; it does not claim to inspect server infrastructure or the GitHub deployment.
+- `astro_os_signals` stores owner-readable monitoring signals. A private Postgres function scans owner-scoped `owner_tasks` every 15 minutes via pg_cron, when the owner's autonomy setting enables read-only monitoring. It creates overdue and due-soon task signals and resolves signals when the task is completed, cancelled, or no longer within the alert window.
+- Current autonomy defaults for the owner are maximum initiative, read-only monitoring enabled, draft creation enabled, low-risk automation disabled, and approval required for medium/high/critical actions.
+- The scheduled monitor currently covers owner tasks only. It does not inspect reservations or vehicles using service-role access, send messages, change bookings, process money, or control hardware.
+- The scheduler is active. A manual scan was executed successfully; there were no active signals at verification time.
+- Browser interaction and authenticated end-to-end testing still need to be performed in the owner's logged-in command center.
