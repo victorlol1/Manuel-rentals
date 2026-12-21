@@ -1,25 +1,53 @@
-# Astro Operating System
+# Astro — MANUEL RENTALS Intelligence System
 
-Astro is the owner-side operating intelligence for MANUEL RENTALS only.
+Astro is the owner-side intelligence coordinator for MANUEL RENTALS. Its current architecture uses one authenticated Supabase Edge Function and one configured Gemini model, with nine separately instructed specialist roles. The specialists are independent in role definition, mission, data scope, guardrails, and run logging; they are not nine separate model deployments.
 
-## Runtime
-- Browser command center and Astro voice UI.
-- Supabase Edge Function astro-core for authentication, Gemini chat, specialist routing, memory retrieval, proposals, audit and agent runs.
-- Supabase persistence for owner-scoped memories, approval requests, audit events, specialist runs and autonomy settings.
-- astro-worker is a scheduled read-only monitor. It requires ASTRO_WORKER_SECRET and is not scheduled until the secret and scheduler are configured.
-- Existing ElevenLabs astro-voice remains unchanged.
+## The nine roles
 
-## Specialist roles
-Astro Core, Sentinel (security), Atlas (research), Ledger (financial intelligence), Echo (communications drafts), Oracle (forecasting), Chronos (scheduling), Forge (technology), Nexus (integrations). These are role-routed capabilities sharing the configured model, not nine independent model processes.
+| Agent | Responsibility | Current authority |
+|---|---|---|
+| Astro | Chief Intelligence Officer; routes and synthesizes work | Read, analyze, coordinate |
+| Sentinel | Defensive security analysis | Read security summaries; recommend only |
+| Atlas | Market, competitor, vendor and research analysis | Analyze supplied sources; no live web search in this version |
+| Ledger | Revenue, rates, expenses and scenarios | Analyze only; no payment execution |
+| Echo | Customer/vendor communications | Draft only; never send |
+| Oracle | Forecasting, trends and risk | Estimate with assumptions and confidence |
+| Chronos | Fleet, reservations, deadlines and owner tasks | Read and identify conflicts; never modify |
+| Forge | Website, database, API and technical diagnosis | Diagnose and recommend; no deploy authority |
+| Nexus | Integrations, sync and webhook health | Diagnose and recommend; no credential or integration changes |
 
-## Permissions
-The current action system is proposal-only. Approval records owner consent but does not execute a business action. No customer communication, booking mutation, payment, refund, contract signature, deletion or security unban is executed by this layer. Future executors must be separately registered, authorized, idempotent, verified and audited.
+## Orchestration
 
-## Autonomy
-Maximum initiative is the default target. Read-only monitoring is available. Low-risk automation remains off by default. Medium, high and critical actions require owner approval. The worker requires a server-side secret and is not scheduled automatically by this deployment.
+- A normal question is routed to the best-fit specialist.
+- Multi-domain requests can dispatch up to four specialist runs in parallel.
+- Astro synthesizes the reports, calls out disagreements, and distinguishes evidence from estimates.
+- Each specialist run is written to `astro_agent_runs`; orchestration is recorded in `astro_action_audit`.
+- Owner-scoped operational context is fetched through the authenticated user's JWT so database RLS applies.
+- The owner console reads the specialist registry from `window.AstroCore.agents`.
 
-## Activation checklist
-1. Set the Supabase Edge Function secret ASTRO_WORKER_SECRET to a strong random value before invoking astro-worker.
-2. Configure pg_cron and pg_net through Supabase Vault only after the worker secret is securely stored. Never place that secret in SQL source or browser code.
-3. Test owner authentication, memory isolation, proposal review, chat and worker scan before enabling a schedule.
-4. Run Supabase security advisors after schema changes.
+## Memory
+
+Owner memories are persisted in `astro_memories`. Agent tags can target a specialist key (for example `ledger`) or `all_agents`. Memory is context, not a substitute for live records.
+
+## Permissions and safety
+
+- Current tools are read-only data retrieval, analysis, and draft/proposal creation.
+- Customer contact, booking mutation, vehicle status changes, charges, refunds, deletion, contract signing, access changes, and security changes are not executable.
+- Approval records owner consent only; they do not execute an action.
+- The background worker reads only `owner_tasks`, filtered by `owner_id`. It deliberately does not read `reservations` or `vehicles` with a service-role key because those tables have no owner_id column and service-role access bypasses RLS.
+- The worker requires a separately configured secret and is not scheduled by this deployment.
+
+## Current limitations
+
+- The nine roles share one Gemini model and one Edge Function; they are distinct specialist configurations and logged runs, not nine separate AI model deployments.
+- Atlas has no live search connector in this version.
+- No business action executor is registered.
+- No cron schedule or external notification channel is enabled.
+- Browser testing and authenticated end-to-end testing are still required.
+
+## Deployment
+
+- Edge Function: `astro-core` (JWT verification enabled).
+- Edge Function: `astro-worker` (JWT verification disabled; requires `x-astro-worker-secret`).
+- Browser bridge: `astro-core.js`.
+- Owner UI: OS button in Astro's floating header, when the existing `#mrAstroFloat .maf-head` selector is present.
