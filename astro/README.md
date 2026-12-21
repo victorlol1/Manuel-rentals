@@ -40,7 +40,7 @@ Owner memories are persisted in `astro_memories`. Agent tags can target a specia
 ## Current limitations
 
 - The nine roles share one Gemini model and one Edge Function; they are distinct specialist configurations and logged runs, not nine separate AI model deployments.
-- Atlas has no live search connector in this version.
+- Atlas can use owner-reviewed research notes curated through the Astro Evolution search workspace; Atlas does not silently run a live search from ordinary chat.
 - No business action executor is registered.
 - The `astro-worker` HTTP endpoint remains unscheduled and its secret is not configured. A separate Postgres-native situational-awareness job runs every 15 minutes for owner tasks and scheduled maintenance.
 - Browser testing and authenticated end-to-end testing are still required.
