@@ -86,7 +86,7 @@ These features are implemented as browser UI plus authenticated Supabase reads/w
 
 ## Astro Field Systems (2026-12-21)
 
-- Astro Core Edge Function v10 adds authenticated owner-only read commands for the operational Digital Twin, forensic reservation timeline, AI-assisted handoff photo review, emergency response protocols, security/audit intelligence, application-level engineering health and integration registry.
+- Astro Core Edge Function v12 adds authenticated owner-only read commands for the operational Digital Twin, forensic reservation timeline, AI-assisted handoff photo review, emergency response protocols, security/audit intelligence, application-level engineering health and integration registry.
 - Digital Twin composes owner-scoped vehicle, reservation, maintenance, task, handoff, recovery, incident and financial ledger records. Financial values are labeled as recorded ledger totals, not bank reconciliation or recognized accounting revenue.
 - Forensic Timeline reconstructs a reservation from pickup/return handoffs, recovery-case events and owner incident reports. It does not determine liability.
 - Visual Evidence Review accepts a reservation ID, retrieves only handoff photo paths belonging to the authenticated owner's reservation prefix, limits the image payload, and sends the photos to the configured Gemini endpoint for a cautious visual comparison. It must not identify people or determine fault. Provider/model compatibility and browser end-to-end behavior remain unverified; a failed model request is reported as unavailable rather than represented as success.
