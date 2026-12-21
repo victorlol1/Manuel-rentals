@@ -42,7 +42,7 @@ Owner memories are persisted in `astro_memories`. Agent tags can target a specia
 - The nine roles share one Gemini model and one Edge Function; they are distinct specialist configurations and logged runs, not nine separate AI model deployments.
 - Atlas has no live search connector in this version.
 - No business action executor is registered.
-- No cron schedule or external notification channel is enabled.
+- The `astro-worker` HTTP endpoint remains unscheduled and its secret is not configured. A separate Postgres-native situational-awareness job runs every 15 minutes for owner tasks and scheduled maintenance.
 - Browser testing and authenticated end-to-end testing are still required.
 
 ## Deployment
@@ -67,7 +67,7 @@ The owner-side Ecosystem section now includes additional modules backed by owner
 
 New owner-scoped tables: `astro_agent_training`, `astro_missions`, `astro_workflows`, `astro_knowledge`, `astro_simulations`, and `astro_agent_versions`. RLS is enabled with owner-only policies.
 
-These features are implemented as browser UI plus authenticated Supabase reads/writes. They do not add independent model instances, scheduled background execution, file ingestion, live web research, external messaging, payment processing, or unrestricted business-action execution. Those require separate backend integrations and runtime testing.
+These features are implemented as browser UI plus authenticated Supabase reads/writes. They do not add independent model instances, file ingestion, live web research, external messaging, payment processing, or unrestricted business-action execution. The separate Postgres-native monitor covers task and maintenance signals only. Those require separate backend integrations and runtime testing.
 
 
 ## Astro OS command deck (v1)
