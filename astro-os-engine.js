@@ -5,7 +5,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const core=()=>window.AstroCore;
 if(core())core().command=(tool,query="")=>{const sb=window.supabaseClient;if(!sb)throw Error("Database client is not ready.");if(typeof window.isAuthorizedOwner==="function"&&!window.isAuthorizedOwner())throw Error("Owner access required.");return sb.functions.invoke("astro-core",{body:{action:"command",tool,query}}).then(({data,error})=>{if(error)throw error;if(data?.error)throw Error(data.error);return data.result;});};
-const tools=[["overview","LIVE SITUATION","Operational overview"],["upcoming_returns","RETURN RADAR","Returns due in the next 14 days"],["fleet_status","FLEET STATUS","Vehicle status and mileage"],["maintenance_watch","MAINTENANCE WATCH","Upcoming scheduled service"],["task_board","OWNER TASK BOARD","Open and overdue owner tasks"],["reservation_pipeline","RESERVATION PIPELINE","Status totals; not verified revenue"]];
+const tools=[["overview","LIVE SITUATION","Operational overview"],["upcoming_returns","RETURN RADAR","Returns due in the next 14 days"],["fleet_status","FLEET STATUS","Vehicle status and mileage"],["maintenance_watch","MAINTENANCE WATCH","Upcoming scheduled service"],["task_board","OWNER TASK BOARD","Open and overdue owner tasks"],["reservation_pipeline","RESERVATION PIPELINE","Status totals; not verified revenue"],["signals","AUTONOMOUS SIGNALS","Scheduled task risk and due-soon alerts"]];
 let active=false,busy=false,last=null;
 function ensure(){
  const panel=$("#astro-os-panel");if(!panel)return;
