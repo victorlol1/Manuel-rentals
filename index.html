@@ -1940,14 +1940,39 @@ function astroReply(question){
   return opener+answer;
 }
 
+function astroGetVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  const voices=window.speechSynthesis.getVoices()||[];
+  if(!voices.length) return null;
+  // Prefer a composed, lower-register English voice for Astro's cinematic assistant delivery.
+  const preferredNames=/\b(daniel|arthur|oliver|alex|thomas|james|ryan|george|aaron)\b|google uk english male|microsoft (guy|ryan)/i;
+  const ranked=voices.map(voice=>{
+    const name=String(voice.name||"");
+    const lang=String(voice.lang||"").toLowerCase();
+    let score=0;
+    if(preferredNames.test(name)) score+=100;
+    if(lang==="en-gb"||lang.startsWith("en-gb-")) score+=35;
+    else if(lang.startsWith("en-us")) score+=20;
+    else if(lang.startsWith("en")) score+=10;
+    if(/female|samantha|victoria|karen|moira|tessa|zira/i.test(name)) score-=80;
+    if(voice.default) score+=2;
+    return {voice,score};
+  }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
+  return ranked[0]?.voice||voices.find(v=>String(v.lang||"").toLowerCase().startsWith("en"))||null;
+}
 function astroSpeak(text){
   if(!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
+  const synth=window.speechSynthesis;
+  synth.cancel();
   const utterance=new SpeechSynthesisUtterance(String(text||""));
-  utterance.rate=1.02;
-  utterance.pitch=.92;
-  utterance.volume=.9;
-  window.speechSynthesis.speak(utterance);
+  const voice=astroGetVoice();
+  if(voice) utterance.voice=voice;
+  utterance.lang=voice?.lang||"en-GB";
+  // Slower, steadier delivery with a slightly lower pitch for a cinematic AI-assistant feel.
+  utterance.rate=.94;
+  utterance.pitch=.78;
+  utterance.volume=1;
+  synth.speak(utterance);
 }
 function astroStartListening(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
