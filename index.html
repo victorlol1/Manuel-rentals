@@ -3678,9 +3678,33 @@ function render(){
 
   const logout = document.getElementById("logoutButton");
   if(logout) logout.onclick = logoutOwner;
+  mountAstroDock();
 }
 
-/* AUTHENTICATION INITIALIZATION */
+
+/* FLOATING ASTRO ASSISTANT — owner-only overlay, mounted outside the dashboard app root. */
+let mrAstroDockOpen=true;
+function mountAstroDock(){
+  let dock=document.getElementById("mrAstroDock");
+  if(mode!=="owner"||!isAuthorizedOwner()||page==="login"||!authReady){
+    if(dock)dock.remove();
+    return;
+  }
+  if(!dock){dock=document.createElement("div");dock.id="mrAstroDock";document.body.appendChild(dock);}
+  if(!mrAstroDockOpen){
+    dock.innerHTML='<button type="button" class="mad-open" aria-label="Open Astro assistant"><span class="mad-orb">✦</span><span><b>Astro</b><small>Your AI assistant · Online</small></span></button>';
+    dock.querySelector(".mad-open").onclick=()=>{mrAstroDockOpen=true;mountAstroDock();};
+    return;
+  }
+  const messages=(astroMessages||[]).slice(-5).map(m=>'<div class="mad-msg '+(m.role==="you"?"you":"astro")+'">'+astroEscape(m.text||"")+'</div>').join("");
+  dock.innerHTML='<section class="mad-panel" aria-label="Astro floating assistant"><header class="mad-head"><div class="mad-orb" aria-hidden="true">✦</div><div><div class="mad-title">ASTRO</div><div class="mad-sub">MANUEL RENTALS · INTELLIGENCE</div></div><span class="mad-online">● ONLINE</span><button type="button" class="mad-min" aria-label="Minimize Astro">−</button></header><div class="mad-body"><p class="mad-intro">At your service, boss. Need a fleet update or want me to check what needs attention?</p><div class="mad-log" aria-live="polite">'+(messages||'<div class="mad-msg astro">Systems standing by. Ask me about reservations, vehicles, or operations.</div>')+'</div><form class="mad-compose"><input type="text" maxlength="240" aria-label="Ask Astro" placeholder="Ask Astro anything operational…" autocomplete="off" required><button type="submit">SEND ↗</button></form><div class="mad-foot"><span>Connected to your owner assistant</span><span>MR / AI</span></div></div></section>';
+  dock.querySelector(".mad-min").onclick=()=>{mrAstroDockOpen=false;mountAstroDock();};
+  dock.querySelector(".mad-compose").onsubmit=e=>{
+    e.preventDefault();const field=dock.querySelector(".mad-compose input");const question=field?.value||"";if(!question.trim())return;askAstro(question);
+  };
+  const log=dock.querySelector(".mad-log");if(log)log.scrollTop=log.scrollHeight;
+}
+\n/* AUTHENTICATION INITIALIZATION */
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentSession = session;
 
@@ -7331,6 +7355,41 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
   font-size:18px!important;
   line-height:1.25!important;
  }
+}
+</style>
+
+<style id="mr-astro-floating-dock-v1">
+#mrAstroDock{position:fixed;right:22px;bottom:104px;z-index:12000;width:min(365px,calc(100vw - 28px));font-family:inherit;color:#eaf5ff;pointer-events:none}
+#mrAstroDock *{box-sizing:border-box}
+#mrAstroDock .mad-panel{pointer-events:auto;overflow:hidden;border:1px solid rgba(68,166,255,.72);border-radius:19px;background:linear-gradient(155deg,rgba(8,34,67,.98),rgba(3,14,34,.99));box-shadow:0 22px 70px rgba(0,0,0,.58),0 0 30px rgba(0,123,255,.22),inset 0 1px rgba(220,240,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#mrAstroDock .mad-head{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid rgba(89,161,225,.22);background:linear-gradient(110deg,rgba(12,64,119,.9),rgba(5,28,61,.92))}
+#mrAstroDock .mad-orb{position:relative;display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;color:#fff;font-size:20px;background:radial-gradient(circle at 32% 25%,#e4f7ff 0,#6bc5ff 22%,#0879e9 48%,#061e48 78%);border:1px solid #83ceff;box-shadow:0 0 20px #168bff88,inset 0 0 12px #fff5}
+#mrAstroDock .mad-orb:after{content:"";position:absolute;inset:-5px;border:1px solid #58b8ff88;border-radius:50%;animation:madPulse 2.6s ease-out infinite}
+@keyframes madPulse{0%{transform:scale(.88);opacity:.8}100%{transform:scale(1.3);opacity:0}}
+#mrAstroDock .mad-title{font-size:14px;font-weight:850;letter-spacing:.02em;color:#f5faff}
+#mrAstroDock .mad-sub{font-size:9px;letter-spacing:.12em;color:#9bcdf4;margin-top:3px}
+#mrAstroDock .mad-online{margin-left:auto;color:#69e5ad;font-size:9px;font-weight:800;white-space:nowrap}
+#mrAstroDock .mad-min{pointer-events:auto;width:30px;height:30px;margin-left:3px;border:1px solid #438ac0;border-radius:9px;background:#0a315b;color:#dceeff;font-size:17px;cursor:pointer}
+#mrAstroDock .mad-body{padding:12px}
+#mrAstroDock .mad-intro{font-size:11px;line-height:1.45;color:#abc7e2;margin:0 0 9px}
+#mrAstroDock .mad-log{display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#245a89 transparent}
+#mrAstroDock .mad-msg{max-width:92%;padding:8px 10px;border-radius:11px;font-size:11px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+#mrAstroDock .mad-msg.astro{align-self:flex-start;background:rgba(20,69,112,.76);border:1px solid rgba(76,158,224,.32);color:#e9f5ff}
+#mrAstroDock .mad-msg.you{align-self:flex-end;background:linear-gradient(135deg,#086bd0,#1247a0);border:1px solid #4aabff;color:#fff}
+#mrAstroDock .mad-compose{display:flex;gap:7px;margin-top:8px}
+#mrAstroDock .mad-compose input{min-width:0;flex:1;height:39px;padding:0 11px;border:1px solid #2d638e;border-radius:11px;background:#06182e;color:#f2f8ff;font:inherit;font-size:11px;outline:none}
+#mrAstroDock .mad-compose input:focus{border-color:#48b1ff;box-shadow:0 0 0 2px #168bff22}
+#mrAstroDock .mad-compose button{flex:none;padding:0 12px;border:1px solid #58baff;border-radius:11px;background:linear-gradient(135deg,#087cff,#0646b7);color:#fff;font-size:10px;font-weight:850;cursor:pointer}
+#mrAstroDock .mad-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:#7899b8;font-size:9px}
+#mrAstroDock .mad-open{pointer-events:auto;display:flex;align-items:center;gap:9px;margin-left:auto;padding:9px 13px;border:1px solid #4caeff;border-radius:999px;background:linear-gradient(135deg,#0b4c91,#061d43);color:#eff8ff;box-shadow:0 8px 30px #0009,0 0 22px #087bff55;cursor:pointer}
+#mrAstroDock .mad-open .mad-orb{width:29px;height:29px;font-size:14px}
+#mrAstroDock .mad-open b{font-size:12px}
+#mrAstroDock .mad-open small{display:block;font-size:9px;color:#a9d6fa;font-weight:500;margin-top:2px}
+@media(max-width:600px){
+ #mrAstroDock{right:12px;bottom:92px;width:min(340px,calc(100vw - 24px))}
+ #mrAstroDock .mad-log{max-height: min(23vh,145px)}
+ #mrAstroDock .mad-body{padding:10px}
+ #mrAstroDock .mad-head{padding:10px 11px}
 }
 </style>
 </body>
