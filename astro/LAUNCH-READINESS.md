@@ -19,7 +19,7 @@
 ## Connected now
 
 - MANUEL RENTALS Supabase database, through authenticated Astro Core reads.
-- Astro Core runtime, Edge Function version 10.
+- Astro Core runtime, Edge Function version 12.
 - PostgreSQL scheduled situational-awareness functions.
 - Gemini API key is configured for text generation; multimodal photo-review compatibility still needs an end-to-end test.
 
