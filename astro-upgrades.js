@@ -1,16 +1,17 @@
 (function(){
 "use strict";
 if(window.__astro2Installed)return;window.__astro2Installed=true;
-const KEY="mrAstro2Prefs",defaults={personality:"jarvis",securityWatch:true,proactiveBriefing:true};let prefs={...defaults};
+const KEY="mrAstro2Prefs",defaults={personality:"professional",securityWatch:true,proactiveBriefing:true,autonomousInitiative:true};let prefs={...defaults};
 try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch(_){}
+const legacyModes={jarvis:"professional",tactical:"military",witty:"friendly",concise:"stealth"};if(legacyModes[prefs.personality])prefs.personality=legacyModes[prefs.personality];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}};
 const owner=()=>{try{return typeof isAuthorizedOwner==="function"&&isAuthorizedOwner()&&mode==="owner";}catch(_){return false;}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const personas={
-jarvis:"Speak like a composed, highly capable JARVIS-style executive assistant: confident, precise, warm, subtly witty, and call the owner boss. Lead with the useful answer. Never claim an action succeeded unless the relevant system confirms it.",
-witty:"Use dry, clever humor while staying useful and accurate. Keep answers conversational and concise; call the owner boss. Never invent facts or claim unconfirmed actions.",
-tactical:"Use a focused operations tone. Lead with status, risk, and next action. Be direct and calm; call the owner boss. Never invent facts or claim unconfirmed actions.",
-concise:"Be exceptionally concise. Give the answer and next useful action, with understated humor. Call the owner boss. Never invent facts or claim unconfirmed actions."
+professional:"Speak like a composed, highly capable executive AI: calm, intelligent, precise, warm, and subtly witty. Lead with the useful answer; call the owner boss. Never claim an action succeeded unless the system confirms it.",
+military:"Use a disciplined tactical operations tone: direct, serious, structured, and decisive. Lead with status, risk, and recommended next action; call the owner boss. Never invent facts or claim unconfirmed actions.",
+friendly:"Be personable, humorous, conversational, and encouraging while remaining useful and accurate. Call the owner boss naturally; never invent facts or claim unconfirmed actions.",
+stealth:"Be minimal, quiet, discreet, and exceptionally concise. Avoid unnecessary chatter; surface only important information and the next action. Never invent facts or claim unconfirmed actions."
 };
 const pages={dashboard:"overview",overview:"overview","command center":"overview","home dashboard":"overview",fleet:"fleet","vehicle fleet":"fleet",vehicles:"fleet",bookings:"bookings",reservations:"bookings",operations:"operations","operations hq":"operations","task board":"operations",tasks:"operations",security:"security","security hq":"security","security audit":"security",customers:"customers","client hq":"customers",clients:"customers",maintenance:"maintenance","fleet ops":"maintenance",settings:"settings",communications:"communications",messages:"communications",analytics:"profit",financials:"profit",profit:"profit"};
 function getPage(){try{return String(page||"unknown");}catch(_){return "unknown";}}
@@ -58,7 +59,7 @@ function injectControls(){
  const settings=root.querySelector(".maf-settings");
  if(settings&&!settings.querySelector(".astro2-personality")){
   const block=document.createElement("div");block.className="astro2-personality maf-setting";
-  block.innerHTML='<label for="astro2-persona">Conversation personality</label><select id="astro2-persona"><option value="jarvis">JARVIS · polished & witty</option><option value="witty">Dry humor · playful</option><option value="tactical">Tactical · focused</option><option value="concise">Minimal · efficient</option></select>';
+  block.innerHTML='<label for="astro2-persona">Astro personality / mode</label><select id="astro2-persona"><option value="professional">Professional · calm & intelligent</option><option value="military">Military · direct & tactical</option><option value="friendly">Friendly · humorous & conversational</option><option value="stealth">Stealth · minimal & discreet</option></select>';
   const anchor=settings.querySelector(".maf-design")?.closest(".maf-setting");if(anchor)anchor.insertAdjacentElement("afterend",block);else settings.appendChild(block);
   const select=block.querySelector("select");select.value=prefs.personality;select.onchange=e=>{prefs.personality=e.target.value;save();};
   const design=settings.querySelector(".maf-design");
@@ -112,8 +113,8 @@ function voiceCommand(q){
  if(/^(stop talking|be quiet|interrupt|stop speaking)$/.test(low)){stopSpeech();return "Speech stopped, boss.";}
  if(/^(turn on|enable|activate) (astro )?voice$/.test(low)){astroVoiceEnabled=true;return "Voice output enabled, boss.";}
  if(/^(turn off|disable|mute) (astro )?voice$/.test(low)){astroVoiceEnabled=false;stopSpeech();return "Voice output disabled, boss.";}
- const p=low.match(/^(?:switch|change|set) (?:your )?(?:personality|mode) to (jarvis|witty|tactical|concise)$/);
- if(p){prefs.personality=p[1];save();return "Personality changed to "+p[1]+", boss.";}return null;
+ const p=low.match(/^(?:switch|change|set) (?:your )?(?:personality|mode) to (professional|military|friendly|stealth|jarvis|witty|tactical|concise)$/);
+ if(p){prefs.personality=legacyModes[p[1]]||p[1];save();return "Personality changed to "+prefs.personality+", boss.";}return null;
 }
 if(typeof askAstro==="function"&&!window.__astro2AskWrapped){
  const original=askAstro;
@@ -128,6 +129,23 @@ if(typeof askAstro==="function"&&!window.__astro2AskWrapped){
   }
   return original.apply(this,arguments);
  };window.__astro2AskWrapped=true;
+}
+let initiativeLastAt=0;
+try{initiativeLastAt=Number(localStorage.getItem("mrAstro2LastWelcome")||0);}catch(_){}
+function autonomousInitiative(reason){
+ if(!owner()||prefs.autonomousInitiative!==true||typeof astroMessages==="undefined")return;
+ const now=Date.now();
+ if(now-initiativeLastAt<15*60*1000)return;
+ initiativeLastAt=now;try{localStorage.setItem("mrAstro2LastWelcome",String(now));}catch(_){}
+ const c=snapshot(),parts=["Welcome back, boss. Astro is online."];
+ parts.push("Your "+c.workspace+" workspace is active; network is "+c.network+" and database status is "+c.database+".");
+ if(c.alerts.length)parts.push("I can see "+c.alerts.length+" operational alert(s): "+c.alerts.slice(0,3).map(a=>a.title||a.detail||"Alert").join("; ")+".");
+ if(c.openTasks.length)parts.push("You have "+c.openTasks.length+" open task(s)."+(c.openTasks[0]?.title?" Your next listed task is "+c.openTasks[0].title+".":""));
+ if(c.security.feedLoaded&&(c.security.permanentBans||c.security.repeatedAttempts))parts.push("Security watch has "+c.security.permanentBans+" permanent ban record(s) and "+c.security.repeatedAttempts+" repeated-attempt fingerprint(s) to review.");
+ if(!c.alerts.length&&!c.openTasks.length)parts.push("No operational alerts or open tasks are currently visible in the data I can access.");
+ const message=parts.join(" ");
+ astroMessages.push({role:"astro",text:message});astroMessages=astroMessages.slice(-20);
+ try{render();if(astroVoiceEnabled&&typeof astroSpeak==="function")astroSpeak(message);}catch(e){console.warn("Astro initiative display failed",e);}
 }
 let securitySignature="",securityBaselineReady=false,securityBusy=false;
 async function securityWatch(){
@@ -149,7 +167,7 @@ async function securityWatch(){
 let timer=null,refreshQueued=false;
 function scheduleEnhance(){if(refreshQueued)return;refreshQueued=true;requestAnimationFrame(()=>{refreshQueued=false;if(owner())injectControls();});}
 function start(){
- if(!owner())return;injectControls();securityWatch();
+ if(!owner())return;injectControls();autonomousInitiative("return");securityWatch();
  if(timer)clearInterval(timer);
  timer=setInterval(()=>{if(!owner()){clearInterval(timer);timer=null;return;}injectControls();securityWatch();},60000);
 }
@@ -158,7 +176,7 @@ function boot(){
  observer.observe(document.body,{childList:true,subtree:true});start();
  window.addEventListener("online",contextPanel);window.addEventListener("offline",contextPanel);
  window.addEventListener("hashchange",()=>{if(owner())start();});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden&&owner())start();});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){window.__astro2HiddenAt=Date.now();}else if(owner()){if(Date.now()-(window.__astro2HiddenAt||0)>5*60*1000)autonomousInitiative("return");start();}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
