@@ -1629,6 +1629,7 @@ function tabs(){
       ["profit","$","Financial Intelligence"],
       ["documents","▤","Document Vault"],
       ["astrohq","✦","Astro Briefing"],
+      ["astroecosystem","✧","ASTRO ECOSYSTEM"],
       ["recovery","↗","Recovery Review"],
       ["security","⌑","Security & Audit"],
       ["settings","⚙","Settings"]
@@ -3564,6 +3565,7 @@ function render(){
 
   const views = {
     overview:ownerOverview,
+    astroecosystem:()=>window.astroEcosystemPage?window.astroEcosystemPage():"<div class=\"card\"><h2>ASTRO ECOSYSTEM</h2><p>Loading intelligence console…</p></div>",
     fleet,
     maintenance:maintenancePage,
     handoffs:handoffPage,
