@@ -3704,7 +3704,8 @@ function mountAstroDock(){
   };
   const log=dock.querySelector(".mad-log");if(log)log.scrollTop=log.scrollHeight;
 }
-\n/* AUTHENTICATION INITIALIZATION */
+
+/* AUTHENTICATION INITIALIZATION */
 supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentSession = session;
 
