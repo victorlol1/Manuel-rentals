@@ -82,3 +82,29 @@ These features are implemented as browser UI plus authenticated Supabase reads/w
 - The scheduled monitor currently covers owner tasks only. It does not inspect reservations or vehicles using service-role access, send messages, change bookings, process money, or control hardware.
 - The scheduler is active. A manual scan was executed successfully; there were no active signals at verification time.
 - Browser interaction and authenticated end-to-end testing still need to be performed in the owner's logged-in command center.
+
+
+## Astro Field Systems (2026-12-21)
+
+- Astro Core Edge Function v10 adds authenticated owner-only read commands for the operational Digital Twin, forensic reservation timeline, AI-assisted handoff photo review, emergency response protocols, security/audit intelligence, application-level engineering health and integration registry.
+- Digital Twin composes owner-scoped vehicle, reservation, maintenance, task, handoff, recovery, incident and financial ledger records. Financial values are labeled as recorded ledger totals, not bank reconciliation or recognized accounting revenue.
+- Forensic Timeline reconstructs a reservation from pickup/return handoffs, recovery-case events and owner incident reports. It does not determine liability.
+- Visual Evidence Review accepts a reservation ID, retrieves only handoff photo paths belonging to the authenticated owner's reservation prefix, limits the image payload, and sends the photos to the configured Gemini endpoint for a cautious visual comparison. It must not identify people or determine fault. Provider/model compatibility and browser end-to-end behavior remain unverified; a failed model request is reported as unavailable rather than represented as success.
+- Emergency Protocols provide owner-guided checklists for accidents, breakdowns, late returns, theft concerns, security incidents and damage. They do not call emergency services, contact customers, file claims or alter reservations.
+- Threat Intelligence currently reviews Astro audit entries, owner incident reports and recorded OS signals. It is not a live Auth/WAF/network IDS feed.
+- Engineering Health checks application-level authenticated data availability only. It does not claim source-code tests, infrastructure scanning or edge-log inspection.
+- Incident Log writes owner-authenticated incident reports through Astro Core; incident rows are readable only by the owner.
+- Integration Registry records real connection states and planned integrations. Supabase database and Astro Core are marked connected; GPS/OBD-II, cameras/vision, computer control, AR, outbound messaging, payment processor, live market research and multi-device live session sync remain unconnected or planned.
+- Device Presence registers the current authenticated browser in `astro_device_registry` and lists the owner's registered browsers. It does not provide remote device control or shared real-time voice sessions.
+- Voice commands now include opening Astro OS, live situation, fleet status, upcoming returns, maintenance watch, active signals, Digital Twin, Threat Intelligence, Engineering Health, Device Hub, and emergency response protocols.
+- Background situational-awareness jobs run every 15 minutes for owner tasks, scheduled maintenance, expiring vehicle documents and open recovery cases. They create owner-readable signals; they do not contact anyone or modify operational records.
+- All operational reads use the owner's authenticated JWT and existing RLS. Incident creation is owner-authenticated and audited. No payment, customer-contact, booking, contract, destructive or security-changing executor was added.
+
+## Launch verification still required
+
+- Open the deployed owner console, open Astro OS, and verify Command Deck and Field Systems render on desktop and mobile.
+- Test a known reservation's Forensic Timeline and Visual Evidence Review with actual pickup and return images. Confirm the configured Gemini model accepts inline image input and check photo path ownership.
+- Test owner incident creation, Digital Twin data availability, Device Presence registration, and voice commands in a real authenticated browser session.
+- Confirm cron execution history after the first scheduled interval and inspect generated signals against actual owner records.
+- Configure and test actual GPS/OBD-II hardware, camera/vision, computer-use runtime, outbound messaging, payment provider, live research, push notifications and cross-device synchronization before marking those integrations connected.
+- Do not enable independent background AI workers until the worker secret, queue processor, retry policy, observability and authorization checks are securely configured and tested.
