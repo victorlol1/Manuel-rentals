@@ -1960,15 +1960,58 @@ function astroGetVoice(){
   }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score);
   return ranked[0]?.voice||voices.find(v=>String(v.lang||"").toLowerCase().startsWith("en"))||null;
 }
-function astroSpeak(text){
+let astroElevenAudio=null;
+let astroVoiceRequestId=0;
+async function astroSpeak(text){
+  const spokenText=String(text||"").trim();
+  if(!spokenText) return;
+  const requestId=++astroVoiceRequestId;
+  if(astroElevenAudio){
+    astroElevenAudio.pause();
+    astroElevenAudio.src="";
+    astroElevenAudio=null;
+  }
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+  // Use Astro's dedicated ElevenLabs voice. The API key stays inside Supabase.
+  try{
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(!session?.access_token) throw new Error("Owner session unavailable");
+    const response=await fetch(SUPABASE_URL+"/functions/v1/astro-voice",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+session.access_token
+      },
+      body:JSON.stringify({text:spokenText.slice(0,1500)})
+    });
+    if(!response.ok){
+      let detail="ElevenLabs voice unavailable";
+      try{const payload=await response.json();detail=payload.error||detail;}catch(error){}
+      throw new Error(detail);
+    }
+    const audioBlob=await response.blob();
+    if(requestId!==astroVoiceRequestId) return;
+    const audioUrl=URL.createObjectURL(audioBlob);
+    const audio=new Audio(audioUrl);
+    astroElevenAudio=audio;
+    audio.onended=()=>{URL.revokeObjectURL(audioUrl);if(astroElevenAudio===audio)astroElevenAudio=null;};
+    audio.onerror=()=>{URL.revokeObjectURL(audioUrl);if(astroElevenAudio===audio)astroElevenAudio=null;};
+    await audio.play();
+    return;
+  }catch(error){
+    if(requestId!==astroVoiceRequestId) return;
+    console.warn("Astro ElevenLabs voice fallback:",error?.message||error);
+  }
+
+  // Keep the built-in voice as a graceful fallback if the network or provider is unavailable.
   if(!("speechSynthesis" in window)) return;
   const synth=window.speechSynthesis;
-  synth.cancel();
-  const utterance=new SpeechSynthesisUtterance(String(text||""));
+  const utterance=new SpeechSynthesisUtterance(spokenText);
   const voice=astroGetVoice();
   if(voice) utterance.voice=voice;
   utterance.lang=voice?.lang||"en-GB";
-  // Slower, steadier delivery with a slightly lower pitch for a cinematic AI-assistant feel.
   utterance.rate=.94;
   utterance.pitch=.78;
   utterance.volume=1;
