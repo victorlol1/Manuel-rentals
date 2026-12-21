@@ -51,3 +51,20 @@ Owner memories are persisted in `astro_memories`. Agent tags can target a specia
 - Edge Function: `astro-worker` (JWT verification disabled; requires `x-astro-worker-secret`).
 - Browser bridge: `astro-core.js`.
 - Owner UI: OS button in Astro's floating header, when the existing `#mrAstroFloat .maf-head` selector is present.
+
+## Astro Ecosystem expansion
+
+The owner-side Ecosystem section now includes additional modules backed by owner-scoped tables with RLS:
+
+- Agent Workspaces: focused assignments routed through the existing Astro Core chat service.
+- Training Lab: stores coaching examples by agent or for all agents. These records are not yet injected into deployed system prompts.
+- Multi-Agent Missions: stores team, objective, priority and result; orchestration uses the current Astro Core router and may dispatch up to four relevant specialist runs.
+- Automation Studio: stores workflow definitions and supports manual read-only/draft launches. Scheduled and event triggers are configuration only until a scheduler/event bridge is connected.
+- Knowledge Vault: stores approved text knowledge and can add it to agent workspace context. File uploads, OCR and vector retrieval are not connected.
+- Intelligence Lab: runs scenario analysis through Astro Core.
+- Simulation Lab: saves test scenarios and results; owner assigns the score.
+- Astro Evolution: stores prompt/configuration snapshots for review. Saving or selecting a reference version does not deploy it to the live runtime.
+
+New owner-scoped tables: `astro_agent_training`, `astro_missions`, `astro_workflows`, `astro_knowledge`, `astro_simulations`, and `astro_agent_versions`. RLS is enabled with owner-only policies.
+
+These features are implemented as browser UI plus authenticated Supabase reads/writes. They do not add independent model instances, scheduled background execution, file ingestion, live web research, external messaging, payment processing, or unrestricted business-action execution. Those require separate backend integrations and runtime testing.
