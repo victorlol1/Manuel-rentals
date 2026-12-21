@@ -1974,7 +1974,7 @@ async function astroSpeak(text){
   }
   if("speechSynthesis" in window) window.speechSynthesis.cancel();
 
-  // Astro has one fixed ElevenLabs voice. Never switch to a device voice.
+  // Keep Astro's fixed ElevenLabs voice, but begin playback as streamed audio arrives.
   try{
     const {data:{session}}=await supabaseClient.auth.getSession();
     if(!session?.access_token) throw new Error("Owner session unavailable. Sign in again.");
@@ -1992,24 +1992,67 @@ async function astroSpeak(text){
       try{const payload=await response.json();detail=payload.error||detail;}catch(error){}
       throw new Error(detail);
     }
-    const audioBlob=await response.blob();
     if(requestId!==astroVoiceRequestId) return;
-    if(!audioBlob.size) throw new Error("ElevenLabs returned an empty audio file.");
-    const audioUrl=URL.createObjectURL(audioBlob);
+
     const audio=new Audio();
     audio.preload="auto";
-    audio.src=audioUrl;
     astroElevenAudio=audio;
+    let audioUrl=null;
+    let cleaned=false;
     const cleanup=()=>{
-      URL.revokeObjectURL(audioUrl);
-      if(astroElevenAudio===audio) astroElevenAudio=null;
+      if(cleaned)return;
+      cleaned=true;
+      try{audio.pause();audio.removeAttribute("src");audio.load();}catch(error){}
+      if(audioUrl)URL.revokeObjectURL(audioUrl);
+      if(astroElevenAudio===audio)astroElevenAudio=null;
     };
     audio.addEventListener("ended",cleanup,{once:true});
     audio.addEventListener("error",cleanup,{once:true});
-    await audio.play();
+
+    // Safari/iOS support varies by codec. Use MediaSource when MP3 streaming is supported;
+    // otherwise preserve the reliable complete-file playback path.
+    const canStream=!!(window.MediaSource&&MediaSource.isTypeSupported&&MediaSource.isTypeSupported("audio/mpeg")&&response.body);
+    if(canStream){
+      const mediaSource=new MediaSource();
+      audioUrl=URL.createObjectURL(mediaSource);
+      audio.src=audioUrl;
+      await new Promise((resolve,reject)=>{
+        mediaSource.addEventListener("sourceopen",resolve,{once:true});
+        mediaSource.addEventListener("error",()=>reject(new Error("Audio stream could not open.")),{once:true});
+      });
+      if(requestId!==astroVoiceRequestId){cleanup();return;}
+      const sourceBuffer=mediaSource.addSourceBuffer("audio/mpeg");
+      const reader=response.body.getReader();
+      let started=false;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        if(requestId!==astroVoiceRequestId){try{reader.cancel();}catch(error){}cleanup();return;}
+        await new Promise((resolve,reject)=>{
+          const onUpdate=()=>{sourceBuffer.removeEventListener("updateend",onUpdate);resolve();};
+          sourceBuffer.addEventListener("updateend",onUpdate,{once:true});
+          sourceBuffer.addEventListener("error",()=>reject(new Error("Audio stream decode failed.")),{once:true});
+          try{sourceBuffer.appendBuffer(value);}catch(error){sourceBuffer.removeEventListener("updateend",onUpdate);reject(error);}
+        });
+        if(!started){
+          started=true;
+          await audio.play();
+        }
+      }
+      if(mediaSource.readyState==="open"&&!sourceBuffer.updating)mediaSource.endOfStream();
+      if(!started)throw new Error("ElevenLabs returned an empty audio stream.");
+    }else{
+      const audioBlob=await response.blob();
+      if(requestId!==astroVoiceRequestId){cleanup();return;}
+      if(!audioBlob.size)throw new Error("ElevenLabs returned an empty audio file.");
+      audioUrl=URL.createObjectURL(audioBlob);
+      audio.src=audioUrl;
+      await audio.play();
+    }
   }catch(error){
-    if(requestId!==astroVoiceRequestId) return;
+    if(requestId!==astroVoiceRequestId)return;
     console.error("Astro fixed ElevenLabs voice failed:",error?.message||error);
+    if(astroElevenAudio){try{astroElevenAudio.pause();astroElevenAudio.removeAttribute("src");astroElevenAudio.load();}catch(e){}astroElevenAudio=null;}
     // Deliberately do not use speechSynthesis: that would change Astro's identity.
   }
 }
