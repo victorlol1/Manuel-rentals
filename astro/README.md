@@ -108,3 +108,16 @@ These features are implemented as browser UI plus authenticated Supabase reads/w
 - Confirm cron execution history after the first scheduled interval and inspect generated signals against actual owner records.
 - Configure and test actual GPS/OBD-II hardware, camera/vision, computer-use runtime, outbound messaging, payment provider, live research, push notifications and cross-device synchronization before marking those integrations connected.
 - Do not enable independent background AI workers until the worker secret, queue processor, retry policy, observability and authorization checks are securely configured and tested.
+
+
+## Astro Evolution & Research Network (2026-12-21)
+
+- The Astro OS console includes an Evolution tab backed by a dedicated owner-authenticated Edge Function, `astro-research` (JWT verification enabled).
+- Multi-engine search adapters: DuckDuckGo HTML results and Wikipedia search are available without API keys. Optional adapters support Brave Search, Bing Web Search, Google Programmable Search / Custom Search JSON API, Tavily, and SerpAPI.
+- Optional Edge Function secrets: `BRAVE_SEARCH_API_KEY`, `BING_SEARCH_API_KEY`, `GOOGLE_CSE_API_KEY`, `GOOGLE_CSE_CX`, `TAVILY_API_KEY`, and `SERPAPI_API_KEY`. Set these in Supabase Edge Function Secrets; never place them in browser code or GitHub. Provider status reports configured/not configured only and never returns secret values.
+- Research runs and source metadata are persisted in owner-scoped tables. Search snippets are untrusted leads, not verified facts; Astro does not crawl arbitrary pages or treat search snippets as authoritative.
+- The owner can review a result and explicitly save a learning note. Owner-reviewed notes are added to the Learning Vault and to Atlas/all-agent contextual memory. This is an explicit curation step; research is not silently promoted to truth.
+- Evolution Scan uses the configured Gemini model to inspect the integration registry, recent specialist runs, learning notes and operational signals, then creates up to five testable upgrade proposals.
+- Evolution proposals can be approved for build, rejected or deferred by the owner. `approved_for_build` is a review state only; it does not authorize self-modification, production deployment, permission changes or business actions.
+- New tables: `astro_research_runs`, `astro_research_sources`, `astro_learning_notes`, and `astro_evolution_proposals`. RLS is enabled with owner-only policies.
+- No search API credentials were provisioned by this deployment. Until optional provider secrets are added, only DuckDuckGo and Wikipedia are reported available. Actual browser testing and an authenticated search test remain required.
