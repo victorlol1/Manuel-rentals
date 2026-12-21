@@ -73,7 +73,7 @@ return d.toISOString();
 }
 async function makeReminder(q){
 if(!owner()||!currentSession?.user?.id)return false;
-const m=q.match(/^(?:astro[, ]*)?(?:remind me to|remind me|create (?:a )?task(?: to)?|add (?:a )?task(?: to)?|schedule a reminder(?: to)?)\s+(.+)$/i);if(!m)return false;
+const m=q.match(/^(?:astro[, ]*)?(?:remind me to|create (?:a )?task(?: to)?|add (?:a )?task(?: to)?|schedule a reminder(?: to)?)\s+(.+)$/i);if(!m)return false;
 const raw=m[1].trim(),due=dueDate(raw);
 const title=raw.replace(/\b(?:today|tomorrow|day after tomorrow|next week)\b/ig,"").replace(/\b(?:at\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)\b/ig,"").replace(/\s+/g," ").trim().replace(/[,.]+$/,"");
 if(!title)return false;
@@ -84,7 +84,7 @@ astroMessages=astroMessages.slice(-20);render();return true;
 }
 if(typeof askAstro==="function"&&!window.__astro2AskWrapped){
 const original=askAstro;askAstro=async function(question){const q=String(question||"").trim();
-if(/^(?:astro[, ]*)?(?:remind me to|remind me|create (?:a )?task(?: to)?|add (?:a )?task(?: to)?|schedule a reminder(?: to)?)\s+/i.test(q)){astroMessages.push({role:"you",text:q});astroMessages=astroMessages.slice(-20);render();if(await makeReminder(q))return;}
+if(/^(?:astro[, ]*)?(?:remind me to|create (?:a )?task(?: to)?|add (?:a )?task(?: to)?|schedule a reminder(?: to)?)\s+/i.test(q)){astroMessages.push({role:"you",text:q});astroMessages=astroMessages.slice(-20);render();if(await makeReminder(q))return;}
 return original.apply(this,arguments);};window.__astro2AskWrapped=true;
 }
 let lastSecuritySignature="";
