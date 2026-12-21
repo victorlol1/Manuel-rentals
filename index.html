@@ -7567,7 +7567,7 @@ root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+des
     root.querySelector(".maf-min").onclick=function(){playSfx("close");opened=false;draw();};
     const head=root.querySelector(".maf-head");
     head.onpointerdown=e=>{if(e.target.closest("button"))return;startDrag(e,root,head);};
-    root.querySelector(".maf-form").onsubmit=function(e){e.preventDefault();const input=root.querySelector("input");const question=(input.value||"").trim();if(!question)return;input.value="";playSfx("send");try{askAstro(question);}catch(err){console.error("Astro request failed",err);}};
+    root.querySelector(".maf-form").onsubmit=function(e){e.preventDefault();const form=e.currentTarget;const input=form.querySelector("input[aria-label=\"Ask Astro\"]");const question=String(input?.value||"").trim();if(!question)return;if(input)input.value="";playSfx("send");try{askAstro(question);}catch(err){console.error("Astro request failed",err);}};
     const log=root.querySelector(".maf-log");if(log)log.scrollTop=log.scrollHeight;
   }
   document.addEventListener("pointermove",function(e){if(!drag)return;const root=document.getElementById("mrAstroFloat");if(!root)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;placeAt(drag.left+dx,drag.top+dy,root);});
