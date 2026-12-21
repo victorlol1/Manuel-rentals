@@ -7381,7 +7381,13 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
 #mrAstroFloat .maf-settings .maf-reset:active{transform:scale(.985)}
 #mrAstroFloat .maf-avatar{animation:mafFloat 3.8s ease-in-out infinite}
 #mrAstroFloat .maf-card{position:relative}
-#mrAstroFloat.maf-hud .maf-card:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:inherit;background:repeating-linear-gradient(to bottom,transparent 0,transparent 5px,#7ccaff0a 6px);box-shadow:inset 0 0 35px #4bbaff12}
+#mrAstroFloat.maf-hud .maf-card{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--astro-edge,#55baff);box-shadow:0 0 0 1px #62caff22,0 0 24px var(--astro-glow,#168bff88),inset 0 0 32px #168bff18}
+#mrAstroFloat.maf-hud .maf-card:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:8;border-radius:inherit;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#8bdcff20 4px),linear-gradient(115deg,#63d7ff0b 0%,transparent 35%,#168bff12 100%);box-shadow:inset 0 0 45px #4bbaff25;opacity:.9}
+#mrAstroFloat.maf-hud .maf-card:before{content:"";position:absolute;z-index:9;pointer-events:none;left:0;right:0;top:-35%;height:24%;background:linear-gradient(to bottom,transparent,#72dcff28,transparent);filter:blur(2px);animation:mafHudSweep 4.8s linear infinite}
+#mrAstroFloat.maf-hud .maf-head{border-bottom:1px solid var(--astro-edge,#55baff);box-shadow:0 5px 18px #168bff20}
+#mrAstroFloat.maf-hud .maf-live{ text-shadow:0 0 8px #6fffd0;animation:mafHudPulse 1.8s ease-in-out infinite}
+@keyframes mafHudSweep{from{transform:translateY(0)}to{transform:translateY(650%)}}
+@keyframes mafHudPulse{50%{opacity:.55;text-shadow:0 0 14px #6fffd0}}
 #mrAstroFloat .maf-color-row{display:flex;align-items:center;gap:8px}
 #mrAstroFloat .maf-color-row input[type=color]{width:42px;height:34px;padding:2px;border-radius:8px;cursor:pointer}
 #mrAstroFloat .maf-color-row small{font-size:9px;color:var(--astro-muted)}
