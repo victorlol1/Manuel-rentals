@@ -1968,15 +1968,16 @@ async function astroSpeak(text){
   const requestId=++astroVoiceRequestId;
   if(astroElevenAudio){
     astroElevenAudio.pause();
-    astroElevenAudio.src="";
+    astroElevenAudio.removeAttribute("src");
+    astroElevenAudio.load();
     astroElevenAudio=null;
   }
   if("speechSynthesis" in window) window.speechSynthesis.cancel();
 
-  // Use Astro's dedicated ElevenLabs voice. The API key stays inside Supabase.
+  // Astro has one fixed ElevenLabs voice. Never switch to a device voice.
   try{
     const {data:{session}}=await supabaseClient.auth.getSession();
-    if(!session?.access_token) throw new Error("Owner session unavailable");
+    if(!session?.access_token) throw new Error("Owner session unavailable. Sign in again.");
     const response=await fetch(SUPABASE_URL+"/functions/v1/astro-voice",{
       method:"POST",
       headers:{
@@ -1987,35 +1988,30 @@ async function astroSpeak(text){
       body:JSON.stringify({text:spokenText.slice(0,1500)})
     });
     if(!response.ok){
-      let detail="ElevenLabs voice unavailable";
+      let detail="ElevenLabs voice request failed ("+response.status+")";
       try{const payload=await response.json();detail=payload.error||detail;}catch(error){}
       throw new Error(detail);
     }
     const audioBlob=await response.blob();
     if(requestId!==astroVoiceRequestId) return;
+    if(!audioBlob.size) throw new Error("ElevenLabs returned an empty audio file.");
     const audioUrl=URL.createObjectURL(audioBlob);
-    const audio=new Audio(audioUrl);
+    const audio=new Audio();
+    audio.preload="auto";
+    audio.src=audioUrl;
     astroElevenAudio=audio;
-    audio.onended=()=>{URL.revokeObjectURL(audioUrl);if(astroElevenAudio===audio)astroElevenAudio=null;};
-    audio.onerror=()=>{URL.revokeObjectURL(audioUrl);if(astroElevenAudio===audio)astroElevenAudio=null;};
+    const cleanup=()=>{
+      URL.revokeObjectURL(audioUrl);
+      if(astroElevenAudio===audio) astroElevenAudio=null;
+    };
+    audio.addEventListener("ended",cleanup,{once:true});
+    audio.addEventListener("error",cleanup,{once:true});
     await audio.play();
-    return;
   }catch(error){
     if(requestId!==astroVoiceRequestId) return;
-    console.warn("Astro ElevenLabs voice fallback:",error?.message||error);
+    console.error("Astro fixed ElevenLabs voice failed:",error?.message||error);
+    // Deliberately do not use speechSynthesis: that would change Astro's identity.
   }
-
-  // Keep the built-in voice as a graceful fallback if the network or provider is unavailable.
-  if(!("speechSynthesis" in window)) return;
-  const synth=window.speechSynthesis;
-  const utterance=new SpeechSynthesisUtterance(spokenText);
-  const voice=astroGetVoice();
-  if(voice) utterance.voice=voice;
-  utterance.lang=voice?.lang||"en-GB";
-  utterance.rate=.94;
-  utterance.pitch=.78;
-  utterance.volume=1;
-  synth.speak(utterance);
 }
 function astroStartListening(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
