@@ -3,12 +3,12 @@
 if(window.__mrAstroEcosystemExpansion)return;window.__mrAstroEcosystemExpansion=true;
 const modules=["workspaces","training","collaboration","automation","knowledge","intelligence","simulations","evolution"];
 const labels={workspaces:"Agent Workspaces",training:"Training Lab",collaboration:"Multi-Agent Missions",automation:"Automation Studio",knowledge:"Knowledge Vault",intelligence:"Intelligence Lab",simulations:"Simulation Lab",evolution:"Astro Evolution"};
-let activeExtra=null,rows={training:[],missions:[],workflows:[],knowledge:[],simulations:[],versions:[]},busy=false;
+let activeExtra=null,loaded=false,rows={training:[],missions:[],workflows:[],knowledge:[],simulations:[],versions:[]},busy=false;
 const agents=[["astro","Astro"],["sentinel","Sentinel"],["atlas","Atlas"],["ledger","Ledger"],["echo","Echo"],["oracle","Oracle"],["chronos","Chronos"],["forge","Forge"],["nexus","Nexus"]];
 const $=(s,r=document)=>r.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sb=()=>window.supabaseClient,core=()=>window.AstroCore;
 function db(){const x=sb();if(!x)throw Error("Database client is not ready.");if(typeof window.isAuthorizedOwner==="function"&&!window.isAuthorizedOwner())throw Error("Owner access required.");return x;}
-async function load(){const x=db();const pairs=[["training","astro_agent_training"],["missions","astro_missions"],["workflows","astro_workflows"],["knowledge","astro_knowledge"],["simulations","astro_simulations"],["versions","astro_agent_versions"]];const got=await Promise.all(pairs.map(async ([k,t])=>{const {data,error}=await x.from(t).select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;return [k,data||[]];}));got.forEach(([k,v])=>rows[k]=v);}
+async function load(){const x=db();const pairs=[["training","astro_agent_training"],["missions","astro_missions"],["workflows","astro_workflows"],["knowledge","astro_knowledge"],["simulations","astro_simulations"],["versions","astro_agent_versions"]];const got=await Promise.all(pairs.map(async ([k,t])=>{const {data,error}=await x.from(t).select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;return [k,data||[]];}));got.forEach(([k,v])=>rows[k]=v);loaded=true;}
 async function save(table,payload){const client=db();const {data:userData,error:userError}=await client.auth.getUser();if(userError||!userData?.user?.id)throw Error("Owner session unavailable.");const {data,error}=await client.from(table).insert({...payload,owner_id:userData.user.id}).select().single();if(error)throw error;return data;}
 async function update(table,id,payload){const {error}=await db().from(table).update(payload).eq("id",id);if(error)throw error;}
 function opts(selected="astro"){return agents.map(([k,n])=>'<option value="'+k+'" '+(selected===k?"selected":"")+'>'+n+'</option>').join("");}
@@ -35,7 +35,7 @@ function install(){
  const wrapped=function(){let html=original();const extra='<div class="aec-extra-nav" style="display:flex;gap:7px;overflow:auto;padding:3px 0 13px;border-top:1px solid #263b50;margin-top:10px">'+modules.map(t=>'<button type="button" data-aec-extra="'+t+'" class="aec-extra-tab" style="flex:0 0 auto;border:1px solid #304154;background:#121c28;color:#aebdcb;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:700">'+labels[t]+'</button>').join("")+'</div><div id="aec-extra-notice" class="aec-notice"></div><div id="aec-extra-content" class="hidden"></div>';html=html.replace('</nav>', '</nav>'+extra);return html;};wrapped.__expanded=true;window.astroEcosystemPage=wrapped;
 }
 document.addEventListener("click",async e=>{
- const b=e.target.closest("[data-aec-extra]");if(b){setExtra(b.dataset.aecExtra);if(!rows.training.length&&!rows.knowledge.length)try{await load();render();}catch(err){notice("Could not load Ecosystem modules: "+err.message);}return;}
+ const b=e.target.closest("[data-aec-extra]");if(b){setExtra(b.dataset.aecExtra);if(!loaded)try{await load();render();}catch(err){notice("Could not load Ecosystem modules: "+err.message);}return;}
  const base=e.target.closest("[data-aec-tab]");if(base)setBase();
  const arch=e.target.closest("[data-aex-archive]");if(arch){try{await update("astro_agent_training",arch.dataset.aexArchive,{status:"archived"});await load();render();notice("Training example archived.");}catch(err){notice(err.message);}}
  const ka=e.target.closest("[data-aex-archive-knowledge]");if(ka){try{await update("astro_knowledge",ka.dataset.aexArchiveKnowledge,{status:"archived"});await load();render();notice("Knowledge item archived.");}catch(err){notice(err.message);}}
