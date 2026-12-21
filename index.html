@@ -7338,70 +7338,111 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
 
 
 
-<style id="mr-astro-float-v2">
-#mrAstroFloat{position:fixed;right:18px;bottom:96px;z-index:99999;width:min(350px,calc(100vw - 24px));font-family:inherit;color:#edf7ff}
+<style id="mr-astro-float-v3">
+#mrAstroFloat{position:fixed;right:18px;bottom:96px;z-index:99999;width:min(350px,calc(100vw - 24px));font-family:inherit;color:var(--astro-text,#edf7ff);touch-action:pan-y}
 #mrAstroFloat *{box-sizing:border-box}
-#mrAstroFloat .maf-card{overflow:hidden;border:1px solid #368bd2;border-radius:17px;background:linear-gradient(145deg,rgba(8,35,67,.98),rgba(4,16,35,.985));box-shadow:0 16px 55px #000b,0 0 26px #087bff38;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-#mrAstroFloat .maf-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:linear-gradient(110deg,#0c477d,#071d3b);border-bottom:1px solid #368bd255}
-#mrAstroFloat .maf-orb{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:50%;font-size:20px;color:#fff;background:radial-gradient(circle at 32% 25%,#e4f7ff,#62c0ff 24%,#0874df 53%,#061c43 78%);border:1px solid #8bd5ff;box-shadow:0 0 18px #168bff99}
+#mrAstroFloat .maf-card{overflow:hidden;border:1px solid var(--astro-edge,#368bd2);border-radius:17px;background:linear-gradient(145deg,var(--astro-panel,#082343f5),var(--astro-panel2,#041023fa));box-shadow:0 16px 55px #000b,0 0 26px var(--astro-glow,#087bff38);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#mrAstroFloat .maf-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:linear-gradient(110deg,var(--astro-head,#0c477d),var(--astro-head2,#071d3b));border-bottom:1px solid var(--astro-edge,#368bd255);cursor:grab;touch-action:none;user-select:none}
+#mrAstroFloat .maf-head:active{cursor:grabbing}
+#mrAstroFloat .maf-orb{display:grid;place-items:center;width:var(--astro-orb-size,39px);height:var(--astro-orb-size,39px);flex:none;border-radius:50%;font-size:var(--astro-orb-font,20px);color:#fff;background:var(--astro-orb,radial-gradient(circle at 32% 25%,#e4f7ff,#62c0ff 24%,#0874df 53%,#061c43 78%));border:1px solid var(--astro-edge,#8bd5ff);box-shadow:0 0 18px var(--astro-glow,#168bff99)}
 #mrAstroFloat .maf-name{font-size:13px;font-weight:900;letter-spacing:.08em}
-#mrAstroFloat .maf-sub{font-size:9px;color:#9bcdf3;margin-top:3px;letter-spacing:.1em}
+#mrAstroFloat .maf-sub{font-size:9px;color:var(--astro-muted,#9bcdf3);margin-top:3px;letter-spacing:.1em}
 #mrAstroFloat .maf-live{margin-left:auto;font-size:9px;color:#6be6b0;font-weight:800}
-#mrAstroFloat .maf-min{border:1px solid #4a8ec4;background:#0a315b;color:white;border-radius:8px;width:28px;height:28px;font-size:17px}
+#mrAstroFloat .maf-min,#mrAstroFloat .maf-settings-btn{border:1px solid var(--astro-edge,#4a8ec4);background:var(--astro-button,#0a315b);color:white;border-radius:8px;width:29px;height:29px;font-size:16px;flex:none}
 #mrAstroFloat .maf-body{padding:11px}
 #mrAstroFloat .maf-log{height:145px;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:2px 1px 8px}
 #mrAstroFloat .maf-msg{font-size:11px;line-height:1.4;padding:8px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
-#mrAstroFloat .maf-msg.bot{align-self:flex-start;background:#123b61;border:1px solid #3879a855}
-#mrAstroFloat .maf-msg.you{align-self:flex-end;background:#075bb5;border:1px solid #4aa5f5}
+#mrAstroFloat .maf-msg.bot{align-self:flex-start;background:var(--astro-bubble,#123b61);border:1px solid var(--astro-edge,#3879a855)}
+#mrAstroFloat .maf-msg.you{align-self:flex-end;background:var(--astro-user,#075bb5);border:1px solid var(--astro-edge,#4aa5f5)}
 #mrAstroFloat .maf-form{display:flex;gap:6px}
-#mrAstroFloat .maf-form input{min-width:0;flex:1;height:39px;border:1px solid #326b9a;border-radius:10px;padding:0 10px;background:#06182e;color:white;font:inherit;font-size:11px}
-#mrAstroFloat .maf-form button{border:1px solid #59baff;border-radius:10px;background:linear-gradient(135deg,#087cff,#0647b8);color:white;font-size:10px;font-weight:850;padding:0 11px}
-#mrAstroFloat .maf-foot{margin-top:7px;font-size:9px;color:#83a7c7}
-#mrAstroFloat .maf-launch{display:flex;align-items:center;gap:9px;margin-left:auto;padding:8px 13px;border:1px solid #53b5ff;border-radius:999px;background:linear-gradient(135deg,#0b4c91,#061d43);color:#f3faff;box-shadow:0 8px 28px #000b,0 0 18px #087bff55}
+#mrAstroFloat .maf-form input{min-width:0;flex:1;height:39px;border:1px solid var(--astro-edge,#326b9a);border-radius:10px;padding:0 10px;background:var(--astro-input,#06182e);color:white;font:inherit;font-size:11px}
+#mrAstroFloat .maf-form button{border:1px solid var(--astro-edge,#59baff);border-radius:10px;background:var(--astro-button,#087cff);color:white;font-size:10px;font-weight:850;padding:0 11px}
+#mrAstroFloat .maf-foot{margin-top:7px;font-size:9px;color:var(--astro-muted,#83a7c7)}
+#mrAstroFloat .maf-launch{display:flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid var(--astro-edge,#53b5ff);border-radius:999px;background:linear-gradient(135deg,var(--astro-head,#0b4c91),var(--astro-head2,#061d43));color:#f3faff;box-shadow:0 8px 28px #000b,0 0 18px var(--astro-glow,#087bff55);cursor:grab;touch-action:none;user-select:none}
 #mrAstroFloat .maf-launch .maf-orb{width:30px;height:30px;font-size:15px}
 #mrAstroFloat button{cursor:pointer}
-@media(max-width:600px){#mrAstroFloat{right:12px;bottom:88px;width:min(330px,calc(100vw - 24px))}#mrAstroFloat .maf-log{height:112px}}
+#mrAstroFloat .maf-settings{display:none;padding:11px;border-top:1px solid var(--astro-edge,#368bd255);background:var(--astro-panel2,#06182e)}
+#mrAstroFloat .maf-settings.open{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#mrAstroFloat .maf-setting{display:grid;gap:5px;min-width:0}
+#mrAstroFloat .maf-setting label{font-size:9px;color:var(--astro-muted,#9bcdf3);letter-spacing:.07em;text-transform:uppercase}
+#mrAstroFloat .maf-setting select,#mrAstroFloat .maf-setting input{width:100%;min-width:0;height:34px;border:1px solid var(--astro-edge,#326b9a);border-radius:7px;background:var(--astro-input,#06182e);color:white;padding:0 7px;font:inherit;font-size:10px}
+#mrAstroFloat .maf-settings .maf-reset{grid-column:1/-1;border:1px solid var(--astro-edge,#326b9a);border-radius:7px;background:transparent;color:white;padding:8px;font-size:10px}
+@media(max-width:600px){#mrAstroFloat{width:min(330px,calc(100vw - 24px))}#mrAstroFloat .maf-log{height:112px}}
 </style>
-<script id="mr-astro-float-v2-script">
+<script id="mr-astro-float-v3-script">
 (function(){
-  if(window.__mrAstroFloatV2Installed)return;
-  window.__mrAstroFloatV2Installed=true;
-  let opened=true;
-  function eligible(){
-    try{return typeof mode!=="undefined"&&mode==="owner"&&typeof page!=="undefined"&&page!=="login"&&typeof authReady!=="undefined"&&authReady&&typeof isAuthorizedOwner==="function"&&isAuthorizedOwner();}
-    catch(_){return false;}
+  if(window.__mrAstroFloatV3Installed)return;
+  window.__mrAstroFloatV3Installed=true;
+  let opened=true,settingsOpen=false,drag=null;
+  const KEY="mrAstroFloatPrefsV3";
+  const defaults={x:null,y:null,theme:"blue",orb:"✦",size:"normal"};
+  let prefs={...defaults};
+  try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch(_){}
+  const themes={
+    blue:{head:"#0c477d",head2:"#071d3b",panel:"#082343f5",panel2:"#041023fa",edge:"#368bd2",glow:"#087bff55",orb:"radial-gradient(circle at 32% 25%,#e4f7ff,#62c0ff 24%,#0874df 53%,#061c43 78%)",bubble:"#123b61",user:"#075bb5",button:"#087cff",input:"#06182e",muted:"#9bcdf3"},
+    red:{head:"#79202b",head2:"#260b12",panel:"#2b1018f5",panel2:"#16080dfa",edge:"#e34c5d",glow:"#ff354b55",orb:"radial-gradient(circle at 32% 25%,#ffe5e7,#ff8791 25%,#e3263b 58%,#430813 80%)",bubble:"#51202b",user:"#a32235",button:"#d72e45",input:"#19090e",muted:"#f1a8b0"},
+    purple:{head:"#542b85",head2:"#1c1038",panel:"#21113bf5",panel2:"#10091efa",edge:"#a77be8",glow:"#9655ff55",orb:"radial-gradient(circle at 32% 25%,#f5eaff,#c49aff 25%,#7b3edb 58%,#251044 80%)",bubble:"#3b245c",user:"#7040bd",button:"#824de0",input:"#150c27",muted:"#d0b8f5"},
+    green:{head:"#17634e",head2:"#09251e",panel:"#0b3027f5",panel2:"#061b15fa",edge:"#54c79b",glow:"#26d69a55",orb:"radial-gradient(circle at 32% 25%,#e6fff4,#7ce9bd 25%,#159a6b 58%,#063d2a 80%)",bubble:"#174b3b",user:"#147d59",button:"#159b6d",input:"#071b14",muted:"#a8e8cd"},
+    monochrome:{head:"#343943",head2:"#11151c",panel:"#20242bf5",panel2:"#11151cfa",edge:"#9ca8b8",glow:"#cbd5e155",orb:"radial-gradient(circle at 32% 25%,#fff,#aeb8c5 35%,#46505e 70%,#151a22 90%)",bubble:"#343c48",user:"#596575",button:"#64748b",input:"#10151d",muted:"#c1c9d4"}
+  };
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
+  function eligible(){try{return typeof mode!=="undefined"&&mode==="owner"&&typeof page!=="undefined"&&page!=="login"&&typeof authReady!=="undefined"&&authReady&&typeof isAuthorizedOwner==="function"&&isAuthorizedOwner();}catch(_){return false;}}
+  function applyPrefs(root){
+    const t=themes[prefs.theme]||themes.blue;
+    Object.entries({head:t.head,head2:t.head2,panel:t.panel,panel2:t.panel2,edge:t.edge,glow:t.glow,orb:t.orb,bubble:t.bubble,user:t.user,button:t.button,input:t.input,muted:t.muted}).forEach(([k,v])=>root.style.setProperty("--astro-"+k,v));
+    root.style.setProperty("--astro-text","#edf7ff");
+    const width=prefs.size==="small"?290:prefs.size==="large"?390:350;
+    root.style.width="min("+width+"px,calc(100vw - 24px))";
+    root.querySelectorAll(".maf-orb").forEach(el=>{el.textContent=prefs.orb||"✦";el.style.fontSize=prefs.size==="small"?"16px":prefs.size==="large"?"24px":"";});
+    if(Number.isFinite(prefs.x)&&Number.isFinite(prefs.y)){root.style.left=prefs.x+"px";root.style.top=prefs.y+"px";root.style.right="auto";root.style.bottom="auto";}
+  }
+  function placeAt(x,y,root){
+    const r=root.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+    prefs.x=Math.max(0,Math.min(x,w-r.width));prefs.y=Math.max(0,Math.min(y,h-r.height));save();
+    root.style.left=prefs.x+"px";root.style.top=prefs.y+"px";root.style.right="auto";root.style.bottom="auto";
+  }
+  function startDrag(ev,root,handle){
+    if(ev.target.closest("button")&&!ev.target.closest(".maf-launch"))return;
+    if(ev.type==="mousedown"&&ev.button!==0)return;
+    const r=root.getBoundingClientRect();
+    drag={sx:ev.clientX,sy:ev.clientY,left:r.left,top:r.top,moved:false};
+    if(handle.setPointerCapture&&ev.pointerId!==undefined){try{handle.setPointerCapture(ev.pointerId);}catch(_){}}
+    ev.preventDefault();
   }
   function draw(){
     let root=document.getElementById("mrAstroFloat");
     if(!eligible()){if(root)root.remove();return;}
     if(!root){root=document.createElement("aside");root.id="mrAstroFloat";document.body.appendChild(root);}
     if(!opened){
-      root.innerHTML='<button class="maf-launch" type="button"><span class="maf-orb">✦</span><span><b>ASTRO</b><small style="display:block;font-size:9px;color:#a8d7fb">Your AI assistant</small></span></button>';
-      root.querySelector("button").onclick=function(){opened=true;draw();};
+      root.innerHTML='<button class="maf-launch" type="button"><span class="maf-orb">✦</span><span><b>ASTRO</b><small style="display:block;font-size:9px;color:var(--astro-muted,#a8d7fb)">Your AI assistant</small></span></button>';
+      applyPrefs(root);
+      const launch=root.querySelector(".maf-launch");
+      launch.onclick=function(){if(drag&&drag.moved)return;opened=true;draw();};
+      launch.onpointerdown=e=>startDrag(e,root,launch);
       return;
     }
-    let msgs=[];
-    try{msgs=(astroMessages||[]).slice(-6);}catch(_){}
+    let msgs=[];try{msgs=(astroMessages||[]).slice(-6);}catch(_){}
     const content=msgs.length?msgs.map(m=>'<div class="maf-msg '+(m.role==="you"?"you":"bot")+'">'+astroEscape(m.text||"")+'</div>').join(""):'<div class="maf-msg bot">At your service, boss. Ask me about the fleet, bookings, or operations.</div>';
-    root.innerHTML='<section class="maf-card"><header class="maf-head"><span class="maf-orb">✦</span><span><div class="maf-name">ASTRO</div><div class="maf-sub">MANUEL RENTALS · AI ASSISTANT</div></span><span class="maf-live">● ONLINE</span><button class="maf-min" type="button" aria-label="Minimize Astro">−</button></header><div class="maf-body"><div class="maf-log" aria-live="polite">'+content+'</div><form class="maf-form"><input maxlength="240" required autocomplete="off" placeholder="Ask Astro anything…" aria-label="Ask Astro"><button type="submit">SEND ↗</button></form><div class="maf-foot">Connected to your existing Astro assistant</div></div></section>';
+    root.innerHTML='<section class="maf-card"><header class="maf-head"><span class="maf-orb">✦</span><span><div class="maf-name">ASTRO</div><div class="maf-sub">MANUEL RENTALS · AI ASSISTANT</div></span><span class="maf-live">● ONLINE</span><button class="maf-settings-btn" type="button" aria-label="Customize Astro">⚙</button><button class="maf-min" type="button" aria-label="Minimize Astro">−</button></header><div class="maf-settings '+(settingsOpen?"open":"")+'"><div class="maf-setting"><label>Color theme</label><select class="maf-theme"><option value="blue">Electric blue</option><option value="red">Crimson</option><option value="purple">Purple</option><option value="green">Emerald</option><option value="monochrome">Stealth</option></select></div><div class="maf-setting"><label>Orb symbol</label><select class="maf-symbol"><option>✦</option><option>◉</option><option>◎</option><option>◆</option><option>⬡</option><option>●</option></select></div><div class="maf-setting"><label>Widget size</label><select class="maf-size"><option value="small">Compact</option><option value="normal">Standard</option><option value="large">Large</option></select></div><button class="maf-reset" type="button">Reset position & appearance</button></div><div class="maf-body"><div class="maf-log" aria-live="polite">'+content+'</div><form class="maf-form"><input maxlength="240" required autocomplete="off" placeholder="Ask Astro anything…" aria-label="Ask Astro"><button type="submit">SEND ↗</button></form><div class="maf-foot">Drag the header to move Astro · Customize with ⚙</div></div></section>';
+    applyPrefs(root);
+    root.querySelector(".maf-theme").value=prefs.theme;
+    root.querySelector(".maf-symbol").value=prefs.orb;
+    root.querySelector(".maf-size").value=prefs.size;
+    root.querySelector(".maf-settings-btn").onclick=function(){settingsOpen=!settingsOpen;draw();};
+    root.querySelector(".maf-theme").onchange=e=>{prefs.theme=e.target.value;save();draw();};
+    root.querySelector(".maf-symbol").onchange=e=>{prefs.orb=e.target.value;save();draw();};
+    root.querySelector(".maf-size").onchange=e=>{prefs.size=e.target.value;save();draw();};
+    root.querySelector(".maf-reset").onclick=function(){prefs={...defaults};save();draw();};
     root.querySelector(".maf-min").onclick=function(){opened=false;draw();};
-    root.querySelector(".maf-form").onsubmit=function(e){
-      e.preventDefault();
-      const input=root.querySelector("input");const question=(input.value||"").trim();
-      if(!question)return;
-      input.value="";
-      try{askAstro(question);}catch(err){console.error("Astro request failed",err);}
-    };
+    const head=root.querySelector(".maf-head");
+    head.onpointerdown=e=>{if(e.target.closest("button"))return;startDrag(e,root,head);};
+    root.querySelector(".maf-form").onsubmit=function(e){e.preventDefault();const input=root.querySelector("input");const question=(input.value||"").trim();if(!question)return;input.value="";try{askAstro(question);}catch(err){console.error("Astro request failed",err);}};
     const log=root.querySelector(".maf-log");if(log)log.scrollTop=log.scrollHeight;
   }
-  function start(){
-    const appNode=document.getElementById("app");
-    if(appNode&&window.MutationObserver){
-      const observer=new MutationObserver(function(){draw();});
-      observer.observe(appNode,{childList:true,subtree:true});
-    }
-    draw();
-  }
+  document.addEventListener("pointermove",function(e){if(!drag)return;const root=document.getElementById("mrAstroFloat");if(!root)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;placeAt(drag.left+dx,drag.top+dy,root);});
+  document.addEventListener("pointerup",function(){if(drag){const moved=drag.moved;drag=null;if(moved)setTimeout(()=>{drag=null;},0);}});
+  window.addEventListener("resize",function(){const root=document.getElementById("mrAstroFloat");if(root&&Number.isFinite(prefs.x)&&Number.isFinite(prefs.y)){const r=root.getBoundingClientRect();placeAt(Math.min(prefs.x,innerWidth-r.width),Math.min(prefs.y,innerHeight-r.height),root);}});
+  function start(){const appNode=document.getElementById("app");if(appNode&&window.MutationObserver){const observer=new MutationObserver(function(){draw();});observer.observe(appNode,{childList:true,subtree:true});}draw();}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
