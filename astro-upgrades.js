@@ -114,7 +114,13 @@ function voiceCommand(q){
  if(/^(turn on|enable|activate) (astro )?voice$/.test(low)){astroVoiceEnabled=true;return "Voice output enabled, boss.";}
  if(/^(turn off|disable|mute) (astro )?voice$/.test(low)){astroVoiceEnabled=false;stopSpeech();return "Voice output disabled, boss.";}
  const p=low.match(/^(?:switch|change|set) (?:your )?(?:personality|mode) to (professional|military|friendly|stealth|jarvis|witty|tactical|concise)$/);
- if(p){prefs.personality=legacyModes[p[1]]||p[1];save();return "Personality changed to "+prefs.personality+", boss.";}return null;
+ if(p){prefs.personality=legacyModes[p[1]]||p[1];save();return "Personality changed to "+prefs.personality+", boss.";}
+ if(/^(open|launch|show) (astro )?(operating system|command deck|os console)$/.test(low)){if(window.AstroCore?.openConsole)window.AstroCore.openConsole();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector('#astro-os-panel [data-tab="command-deck"]')?.click()));return "Astro Operating System opening now, boss.";}
+ const osCommands=[[/^(show|run) (the )?(live situation|operational overview)$/.test(low),"overview"],[/^(show|check) (the )?(fleet status|fleet)$/.test(low),"fleet_status"],[/^(show|check) (the )?(upcoming returns|return radar)$/.test(low),"upcoming_returns"],[/^(show|check) (the )?(maintenance watch|upcoming maintenance)$/.test(low),"maintenance_watch"],[/^(show|check) (the )?(autonomous signals|active alerts)$/.test(low),"signals"],[/^(run|show) (the )?(digital twin|business digital twin)$/.test(low),"digital_twin"],[/^(run|show) (the )?(threat intelligence|security intelligence)$/.test(low),"threat_intel"],[/^(run|show) (the )?(engineering health|system diagnostics)$/.test(low),"engineering_health"],[/^(show|open) (the )?(device hub|integration registry)$/.test(low),"integration_registry"]];
+ const selected=osCommands.find(x=>x[0]);if(selected){if(window.AstroCore?.openConsole)window.AstroCore.openConsole();requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector('#astro-os-panel [data-tab="command-deck"]')?.click();window.AstroOSEngine?.run(selected[1]);}));return "On it. Pulling "+selected[1].replaceAll("_"," ")+", boss.";}
+ const emergency=low.match(/^(?:run|start|show) (?:the )?(accident|breakdown|late return|theft concern|security|damage) (?:protocol|response)$/);
+ if(emergency){const kind=emergency[1].replaceAll(" ","_");if(window.AstroCore?.openConsole)window.AstroCore.openConsole();requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector('#astro-os-panel [data-tab="command-deck"]')?.click();window.AstroFieldSystems?.run("emergency_protocol",{incident_type:kind});}));return "Preparing the "+emergency[1]+" response protocol, boss.";}
+ return null;
 }
 if(typeof askAstro==="function"&&!window.__astro2AskWrapped){
  const original=askAstro;
