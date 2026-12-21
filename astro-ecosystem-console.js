@@ -6,7 +6,7 @@ const tabs=["overview","agents","memory","autonomy","missions","approvals","feed
 let active="overview",cache={health:null,activity:null,memory:null},notice="",busy=false;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const core=()=>window.AstroCore;
-const navStyle=document.createElement("style");navStyle.textContent=".owner-mode #nav button[data-page=\\\"astroecosystem\\\"]{border:1px solid #3678a7;background:linear-gradient(100deg,#112e47,#152233);color:#bfe5ff;font-weight:800;letter-spacing:.04em}.owner-mode #nav button[data-page=\\\"astroecosystem\\\"] b{color:#79caff}";document.head.appendChild(navStyle);
+const navStyle=document.createElement("style");navStyle.textContent=".owner-mode #nav button[data-page=astroecosystem]{border:1px solid #3678a7;background:linear-gradient(100deg,#112e47,#152233);color:#bfe5ff;font-weight:800;letter-spacing:.04em}.owner-mode #nav button[data-page=astroecosystem] b{color:#79caff}";document.head.appendChild(navStyle);
 const labels={overview:"Overview",agents:"Agents",memory:"Neural Memory",autonomy:"Autonomy Center",missions:"Mission Control",approvals:"Approvals",feed:"Intelligence Feed",integrations:"Integrations",diagnostics:"Diagnostics"};
 function content(){
  const h=cache.health||{},a=cache.activity||{},mem=cache.memory?.memories||[];
