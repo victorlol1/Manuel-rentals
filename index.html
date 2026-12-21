@@ -7361,12 +7361,27 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
 #mrAstroFloat .maf-launch{display:flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid var(--astro-edge,#53b5ff);border-radius:999px;background:linear-gradient(135deg,var(--astro-head,#0b4c91),var(--astro-head2,#061d43));color:#f3faff;box-shadow:0 8px 28px #000b,0 0 18px var(--astro-glow,#087bff55);cursor:grab;touch-action:none;user-select:none}
 #mrAstroFloat .maf-launch .maf-orb{width:30px;height:30px;font-size:15px}
 #mrAstroFloat button{cursor:pointer}
-#mrAstroFloat .maf-settings{display:none;padding:11px;border-top:1px solid var(--astro-edge,#368bd255);background:var(--astro-panel2,#06182e)}
-#mrAstroFloat .maf-settings.open{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-#mrAstroFloat .maf-setting{display:grid;gap:5px;min-width:0}
-#mrAstroFloat .maf-setting label{font-size:9px;color:var(--astro-muted,#9bcdf3);letter-spacing:.07em;text-transform:uppercase}
-#mrAstroFloat .maf-setting select,#mrAstroFloat .maf-setting input{width:100%;min-width:0;height:34px;border:1px solid var(--astro-edge,#326b9a);border-radius:7px;background:var(--astro-input,#06182e);color:white;padding:0 7px;font:inherit;font-size:10px}
-#mrAstroFloat .maf-settings .maf-reset{grid-column:1/-1;border:1px solid var(--astro-edge,#326b9a);border-radius:7px;background:transparent;color:white;padding:8px;font-size:10px}
+#mrAstroFloat .maf-settings{display:none;padding:14px;border-top:1px solid var(--astro-edge,#368bd255);background:linear-gradient(160deg,var(--astro-panel2,#06182e),#020914)}
+#mrAstroFloat .maf-settings.open{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mrAstroFloat .maf-settings-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:1px 1px 5px}
+#mrAstroFloat .maf-settings-top strong{font-size:11px;letter-spacing:.12em;color:#eff8ff}
+#mrAstroFloat .maf-settings-top small{font-size:9px;color:var(--astro-muted,#9bcdf3)}
+#mrAstroFloat .maf-setting{display:grid;gap:6px;min-width:0;padding:9px;border:1px solid color-mix(in srgb,var(--astro-edge) 55%,transparent);border-radius:11px;background:linear-gradient(145deg,#ffffff0b,#ffffff03)}
+#mrAstroFloat .maf-setting label{font-size:9px;color:var(--astro-muted,#9bcdf3);letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+#mrAstroFloat .maf-setting select,#mrAstroFloat .maf-setting input{width:100%;min-width:0;height:36px;border:1px solid var(--astro-edge,#326b9a);border-radius:8px;background:var(--astro-input,#06182e);color:white;padding:0 8px;font:inherit;font-size:10px;outline:none}
+#mrAstroFloat .maf-setting select:focus{box-shadow:0 0 0 2px var(--astro-glow,#168bff55)}
+#mrAstroFloat .maf-design-note{grid-column:1/-1;padding:8px 10px;border-radius:9px;background:#ffffff08;border:1px solid #ffffff12;font-size:9px;line-height:1.45;color:var(--astro-muted,#9bcdf3)}
+#mrAstroFloat .maf-setting.design-setting{grid-column:1/-1}
+#mrAstroFloat .maf-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;color:#eaf5ff;font-size:10px}
+#mrAstroFloat .maf-toggle input{appearance:none;width:35px;height:19px;min-height:19px;border:1px solid var(--astro-edge);border-radius:20px;background:#26364a;position:relative;cursor:pointer;transition:.2s}
+#mrAstroFloat .maf-toggle input:before{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:#dbeafe;transition:.2s}
+#mrAstroFloat .maf-toggle input:checked{background:var(--astro-button);border-color:var(--astro-edge)}
+#mrAstroFloat .maf-toggle input:checked:before{transform:translateX(16px);background:white}
+#mrAstroFloat .maf-settings .maf-reset{grid-column:1/-1;border:1px solid var(--astro-edge,#326b9a);border-radius:9px;background:#ffffff08;color:white;padding:10px;font-size:10px;font-weight:800}
+#mrAstroFloat .maf-settings .maf-reset:active{transform:scale(.985)}
+#mrAstroFloat .maf-avatar{animation:mafFloat 3.8s ease-in-out infinite}
+@keyframes mafFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#mrAstroFloat .maf-avatar{animation:none}}
 @media(max-width:600px){#mrAstroFloat{width:min(330px,calc(100vw - 24px))}#mrAstroFloat .maf-log{height:112px}}
 
 #mrAstroFloat .maf-avatar{display:block;flex:none;width:58px;height:66px;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#0d4c8b,#020914 78%);border:1px solid var(--astro-edge,#55baff);box-shadow:0 0 17px var(--astro-glow,#168bff88)}
@@ -7383,7 +7398,7 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
   window.__mrAstroFloatV3Installed=true;
   let opened=true,settingsOpen=false,drag=null;
   const KEY="mrAstroFloatPrefsV3";
-  const defaults={x:null,y:null,theme:"blue",orb:"✦",size:"normal",design:"prime"};
+  const defaults={x:null,y:null,theme:"blue",orb:"✦",size:"normal",design:"prime",sfx:true,motion:true};
   let prefs={...defaults};
   try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch(_){}
   const themes={
@@ -7394,6 +7409,8 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
     monochrome:{head:"#343943",head2:"#11151c",panel:"#20242bf5",panel2:"#11151cfa",edge:"#9ca8b8",glow:"#cbd5e155",orb:"radial-gradient(circle at 32% 25%,#fff,#aeb8c5 35%,#46505e 70%,#151a22 90%)",bubble:"#343c48",user:"#596575",button:"#64748b",input:"#10151d",muted:"#c1c9d4"}
   };
   function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
+  let audioCtx=null;
+  function playSfx(kind){if(prefs.sfx===false)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=audioCtx||new AC();if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime;const notes=kind==="open"?[520,780,1040]:kind==="send"?[660,880]:[740,990];notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.055,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.13);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.075);o.stop(now+i*.075+.15);});}catch(_){}}
   function eligible(){try{return typeof mode!=="undefined"&&mode==="owner"&&typeof page!=="undefined"&&page!=="login"&&typeof authReady!=="undefined"&&authReady&&typeof isAuthorizedOwner==="function"&&isAuthorizedOwner();}catch(_){return false;}}
   function applyPrefs(root){
     const t=themes[prefs.theme]||themes.blue;
@@ -7408,7 +7425,7 @@ bot:'<svg viewBox="0 0 100 100" aria-label="Astro Bot"><path d="M20 28 L8 12 8 4
 shadow:'<svg viewBox="0 0 100 112" aria-label="Shadow Astro"><path d="M8 108 Q12 72 31 70 L20 47 Q12 12 50 6 Q88 12 80 47 L69 70 Q88 72 92 108Z" fill="#030713" stroke="#557dca" stroke-width="2.5"/><path d="M25 47 Q24 18 50 14 Q76 18 75 47 L66 65 50 75 34 65Z" fill="#07152b" stroke="#315caa" stroke-width="1.5"/><path d="M29 45 L47 40 42 50 30 51Z M71 45 L53 40 58 50 70 51Z" fill="#74dfff" stroke="#198cff" stroke-width="1.5"/><path d="M50 52 L46 62 54 62Z" fill="#0d4b89"/></svg>'
 };
 const design=prefs.design||"prime";
-root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+design;el.innerHTML=art[design]||art.prime;});
+root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+design;el.innerHTML=art[design]||art.prime;el.style.animation=prefs.motion===false?"none":"";});
     if(Number.isFinite(prefs.x)&&Number.isFinite(prefs.y)){root.style.left=prefs.x+"px";root.style.top=prefs.y+"px";root.style.right="auto";root.style.bottom="auto";}
   }
   function placeAt(x,y,root){
@@ -7432,28 +7449,32 @@ root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+des
       root.innerHTML='<button class="maf-launch" type="button"><span class="maf-avatar prime"></span><span><b>ASTRO</b><small style="display:block;font-size:9px;color:var(--astro-muted,#a8d7fb)">Your AI assistant</small></span></button>';
       applyPrefs(root);
       const launch=root.querySelector(".maf-launch");
-      launch.onclick=function(){if(drag&&drag.moved)return;opened=true;draw();};
+      launch.onclick=function(){if(drag&&drag.moved)return;opened=true;playSfx("open");draw();};
       launch.onpointerdown=e=>startDrag(e,root,launch);
       return;
     }
     let msgs=[];try{msgs=(astroMessages||[]).slice(-6);}catch(_){}
     const content=msgs.length?msgs.map(m=>'<div class="maf-msg '+(m.role==="you"?"you":"bot")+'">'+astroEscape(m.text||"")+'</div>').join(""):'<div class="maf-msg bot">At your service, boss. Ask me about the fleet, bookings, or operations.</div>';
-    root.innerHTML='<section class="maf-card"><header class="maf-head"><span class="maf-avatar prime"></span><span><div class="maf-name">ASTRO</div><div class="maf-sub">MANUEL RENTALS · AI ASSISTANT</div></span><span class="maf-live">● ONLINE</span><button class="maf-settings-btn" type="button" aria-label="Customize Astro">⚙</button><button class="maf-min" type="button" aria-label="Minimize Astro">−</button></header><div class="maf-settings '+(settingsOpen?"open":"")+'"><div class="maf-setting design-setting"><label>Astro appearance</label><select class="maf-design"><option value="prime">Jarvis Prime · Holographic AI</option><option value="bot">Astro Bot · Friendly companion</option><option value="shadow">Shadow Astro · Stealth mode</option></select></div><div class="maf-design-note">Switch Astro’s character form without changing his personality or assistant functions.</div><div class="maf-setting"><label>Color theme</label><select class="maf-theme"><option value="blue">Electric blue</option><option value="red">Crimson</option><option value="purple">Purple</option><option value="green">Emerald</option><option value="monochrome">Stealth</option></select></div><div class="maf-setting"><label>Orb symbol</label><select class="maf-symbol"><option>✦</option><option>◉</option><option>◎</option><option>◆</option><option>⬡</option><option>●</option></select></div><div class="maf-setting"><label>Widget size</label><select class="maf-size"><option value="small">Compact</option><option value="normal">Standard</option><option value="large">Large</option></select></div><button class="maf-reset" type="button">Reset position & appearance</button></div><div class="maf-body"><div class="maf-log" aria-live="polite">'+content+'</div><form class="maf-form"><input maxlength="240" required autocomplete="off" placeholder="Ask Astro anything…" aria-label="Ask Astro"><button type="submit">SEND ↗</button></form><div class="maf-foot">Drag the header to move Astro · Customize with ⚙</div></div></section>';
+    root.innerHTML='<section class="maf-card"><header class="maf-head"><span class="maf-avatar prime"></span><span><div class="maf-name">ASTRO</div><div class="maf-sub">MANUEL RENTALS · AI ASSISTANT</div></span><span class="maf-live">● ONLINE</span><button class="maf-settings-btn" type="button" aria-label="Customize Astro">⚙</button><button class="maf-min" type="button" aria-label="Minimize Astro">−</button></header><div class="maf-settings '+(settingsOpen?"open":"")+'"><div class="maf-settings-top"><strong>ASTRO CONFIGURATION</strong><small>PERSONALIZE YOUR AI</small></div><div class="maf-setting design-setting"><label>Character form</label><select class="maf-design"><option value="prime">Jarvis Prime · Holographic AI</option><option value="bot">Astro Bot · Friendly companion</option><option value="shadow">Shadow Astro · Stealth mode</option></select></div><div class="maf-design-note">Change Astro’s look while keeping his personality, memory and assistant functions intact.</div><div class="maf-setting"><label>Color theme</label><select class="maf-theme"><option value="blue">Electric blue</option><option value="red">Crimson</option><option value="purple">Purple</option><option value="green">Emerald</option><option value="monochrome">Stealth</option></select></div><div class="maf-setting"><label>Orb symbol</label><select class="maf-symbol"><option>✦</option><option>◉</option><option>◎</option><option>◆</option><option>⬡</option><option>●</option></select></div><div class="maf-setting"><label>Widget size</label><select class="maf-size"><option value="small">Compact</option><option value="normal">Standard</option><option value="large">Large</option></select></div><div class="maf-setting"><label>Interface effects</label><div class="maf-toggle"><span>Floating animation</span><input class="maf-motion" type="checkbox" aria-label="Floating animation"></div></div><div class="maf-setting"><label>Sound effects</label><div class="maf-toggle"><span>Interface chimes</span><input class="maf-sfx" type="checkbox" aria-label="Sound effects"></div></div><button class="maf-reset" type="button">↺ &nbsp; Reset position & appearance</button></div><div class="maf-body"><div class="maf-log" aria-live="polite">'+content+'</div><form class="maf-form"><input maxlength="240" required autocomplete="off" placeholder="Ask Astro anything…" aria-label="Ask Astro"><button type="submit">SEND ↗</button></form><div class="maf-foot">Drag the header to move Astro · Customize with ⚙</div></div></section>';
     applyPrefs(root);
     root.querySelector(".maf-design").value=prefs.design||"prime";
     root.querySelector(".maf-theme").value=prefs.theme;
     root.querySelector(".maf-symbol").value=prefs.orb;
     root.querySelector(".maf-size").value=prefs.size;
-    root.querySelector(".maf-settings-btn").onclick=function(){settingsOpen=!settingsOpen;draw();};
-    root.querySelector(".maf-design").onchange=e=>{prefs.design=e.target.value;save();draw();};
-    root.querySelector(".maf-theme").onchange=e=>{prefs.theme=e.target.value;save();draw();};
-    root.querySelector(".maf-symbol").onchange=e=>{prefs.orb=e.target.value;save();draw();};
-    root.querySelector(".maf-size").onchange=e=>{prefs.size=e.target.value;save();draw();};
-    root.querySelector(".maf-reset").onclick=function(){prefs={...defaults};save();draw();};
-    root.querySelector(".maf-min").onclick=function(){opened=false;draw();};
+    root.querySelector(".maf-motion").checked=prefs.motion!==false;
+    root.querySelector(".maf-sfx").checked=prefs.sfx!==false;
+    root.querySelector(".maf-settings-btn").onclick=function(){settingsOpen=!settingsOpen;if(settingsOpen)playSfx("open");draw();};
+    root.querySelector(".maf-design").onchange=e=>{prefs.design=e.target.value;save();playSfx("change");draw();};
+    root.querySelector(".maf-theme").onchange=e=>{prefs.theme=e.target.value;save();playSfx("change");draw();};
+    root.querySelector(".maf-symbol").onchange=e=>{prefs.orb=e.target.value;save();playSfx("change");draw();};
+    root.querySelector(".maf-size").onchange=e=>{prefs.size=e.target.value;save();playSfx("change");draw();};
+    root.querySelector(".maf-motion").onchange=e=>{prefs.motion=e.target.checked;save();draw();};
+    root.querySelector(".maf-sfx").onchange=e=>{prefs.sfx=e.target.checked;save();if(prefs.sfx)playSfx("change");};
+    root.querySelector(".maf-reset").onclick=function(){prefs={...defaults};save();playSfx("change");draw();};
+    root.querySelector(".maf-min").onclick=function(){playSfx("close");opened=false;draw();};
     const head=root.querySelector(".maf-head");
     head.onpointerdown=e=>{if(e.target.closest("button"))return;startDrag(e,root,head);};
-    root.querySelector(".maf-form").onsubmit=function(e){e.preventDefault();const input=root.querySelector("input");const question=(input.value||"").trim();if(!question)return;input.value="";try{askAstro(question);}catch(err){console.error("Astro request failed",err);}};
+    root.querySelector(".maf-form").onsubmit=function(e){e.preventDefault();const input=root.querySelector("input");const question=(input.value||"").trim();if(!question)return;input.value="";playSfx("send");try{askAstro(question);}catch(err){console.error("Astro request failed",err);}};
     const log=root.querySelector(".maf-log");if(log)log.scrollTop=log.scrollHeight;
   }
   document.addEventListener("pointermove",function(e){if(!drag)return;const root=document.getElementById("mrAstroFloat");if(!root)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;placeAt(drag.left+dx,drag.top+dy,root);});
