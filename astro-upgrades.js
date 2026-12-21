@@ -134,7 +134,7 @@ async function securityWatch(){
  if(!owner()||prefs.securityWatch!==true||securityBusy||typeof mrLoadSecurity!=="function")return;
  securityBusy=true;
  try{
-  if(!mrSecurityData)await mrLoadSecurity();const data=getSecurity();if(!data)return;
+  mrSecurityData=null;await mrLoadSecurity();const data=getSecurity();if(!data)return;
   const attempts=data.attempts||[],events=data.events||[];
   const signature=JSON.stringify({attempts:attempts.map(x=>[x.source_hash,x.attempt_count,x.permanently_banned_at]),events:events.slice(0,5).map(x=>[x.event_type,x.created_at])});
   if(securityBaselineReady&&signature!==securitySignature){
