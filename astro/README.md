@@ -121,3 +121,14 @@ These features are implemented as browser UI plus authenticated Supabase reads/w
 - Evolution proposals can be approved for build, rejected or deferred by the owner. `approved_for_build` is a review state only; it does not authorize self-modification, production deployment, permission changes or business actions.
 - New tables: `astro_research_runs`, `astro_research_sources`, `astro_learning_notes`, and `astro_evolution_proposals`. RLS is enabled with owner-only policies.
 - No search API credentials were provisioned by this deployment. Until optional provider secrets are added, only DuckDuckGo and Wikipedia are reported available. Actual browser testing and an authenticated search test remain required.
+
+
+## Universal External Agent Integration Hub
+
+- Astro Ecosystem includes an External Agent Hub for registering custom and third-party agents.
+- Registry metadata includes provider, protocol (REST, webhook, MCP, A2A or custom), optional HTTPS endpoint, capability labels, description, and an owner-selected permission profile.
+- Agent entries begin in `draft`; the owner may mark a configured endpoint `ready_for_test` or pause it. This state is not a verified connection.
+- Tables: `astro_external_agents` and `astro_external_agent_runs`, both protected by owner-scoped RLS. Run-history storage is reserved for the future delegation gateway.
+- The browser registry deliberately does not store API keys, bearer tokens, or other credentials. Do not paste secrets into the registry or website code.
+- This release does not probe arbitrary endpoints, discover capabilities, dispatch external tasks, or claim that an agent is connected. A server-side gateway is still required for credential vaulting, endpoint allowlisting/SSRF protection, timeouts, rate limits, protocol adapters, response validation, audit logging, and owner-controlled task delegation.
+- External agents must never receive direct Supabase service-role access. Future delegation must expose only explicitly permitted operations and keep sensitive business actions owner-approved.
