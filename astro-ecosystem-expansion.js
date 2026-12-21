@@ -47,7 +47,7 @@ document.addEventListener("click",async e=>{
  const score=e.target.closest("[data-aex-score]");if(score){const raw=prompt("Enter owner-assessed score from 0 to 100:");if(raw!==null){const n=Number(raw);if(Number.isInteger(n)&&n>=0&&n<=100){try{await update("astro_simulations",score.dataset.aexScore,{score:n});await load();render();}catch(err){notice(err.message);}}}}
 });
 document.addEventListener("submit",async e=>{
- const form=e.target;if(!form.id.startsWith("aex-"))return;e.preventDefault();const fd=new FormData(form),btn=form.querySelector("button");if(btn)btn.disabled=true;
+ const form=e.target;if(!form.id||!form.id.startsWith("aex-"))return;e.preventDefault();const fd=new FormData(form),btn=form.querySelector("button");if(btn)btn.disabled=true;
  try{
  if(form.id==="aex-training"){await save("astro_agent_training",{agent_key:fd.get("agent"),title:fd.get("title"),example_input:fd.get("example")||"",expected_behavior:fd.get("expected"),notes:fd.get("notes")||""});await load();render();notice("Training example saved. Runtime training injection is not yet connected.");}
  if(form.id==="aex-workspace"){const agent=fd.get("agent"),task=fd.get("task");const out=$("#aex-workspace-result");out.textContent="Agent is working…";const knowledge=rows.knowledge.filter(x=>x.status==="active").slice(0,8).map(x=>x.title+": "+x.body.slice(0,1200)).join("\n\n");const r=await core().chat("You are assigned as "+agent+". Complete this focused task: "+task+(knowledge?"\n\nApproved Knowledge Vault context:\n"+knowledge:""),[],"MANUEL RENTALS agent workspace · "+agent);out.textContent=r.reply||r.response||JSON.stringify(r);}
