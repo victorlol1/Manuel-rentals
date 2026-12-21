@@ -7337,6 +7337,74 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
 </style>
 
 
+
+<style id="mr-astro-float-v2">
+#mrAstroFloat{position:fixed;right:18px;bottom:96px;z-index:99999;width:min(350px,calc(100vw - 24px));font-family:inherit;color:#edf7ff}
+#mrAstroFloat *{box-sizing:border-box}
+#mrAstroFloat .maf-card{overflow:hidden;border:1px solid #368bd2;border-radius:17px;background:linear-gradient(145deg,rgba(8,35,67,.98),rgba(4,16,35,.985));box-shadow:0 16px 55px #000b,0 0 26px #087bff38;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#mrAstroFloat .maf-head{display:flex;align-items:center;gap:10px;padding:11px 13px;background:linear-gradient(110deg,#0c477d,#071d3b);border-bottom:1px solid #368bd255}
+#mrAstroFloat .maf-orb{display:grid;place-items:center;width:39px;height:39px;flex:none;border-radius:50%;font-size:20px;color:#fff;background:radial-gradient(circle at 32% 25%,#e4f7ff,#62c0ff 24%,#0874df 53%,#061c43 78%);border:1px solid #8bd5ff;box-shadow:0 0 18px #168bff99}
+#mrAstroFloat .maf-name{font-size:13px;font-weight:900;letter-spacing:.08em}
+#mrAstroFloat .maf-sub{font-size:9px;color:#9bcdf3;margin-top:3px;letter-spacing:.1em}
+#mrAstroFloat .maf-live{margin-left:auto;font-size:9px;color:#6be6b0;font-weight:800}
+#mrAstroFloat .maf-min{border:1px solid #4a8ec4;background:#0a315b;color:white;border-radius:8px;width:28px;height:28px;font-size:17px}
+#mrAstroFloat .maf-body{padding:11px}
+#mrAstroFloat .maf-log{height:145px;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:2px 1px 8px}
+#mrAstroFloat .maf-msg{font-size:11px;line-height:1.4;padding:8px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+#mrAstroFloat .maf-msg.bot{align-self:flex-start;background:#123b61;border:1px solid #3879a855}
+#mrAstroFloat .maf-msg.you{align-self:flex-end;background:#075bb5;border:1px solid #4aa5f5}
+#mrAstroFloat .maf-form{display:flex;gap:6px}
+#mrAstroFloat .maf-form input{min-width:0;flex:1;height:39px;border:1px solid #326b9a;border-radius:10px;padding:0 10px;background:#06182e;color:white;font:inherit;font-size:11px}
+#mrAstroFloat .maf-form button{border:1px solid #59baff;border-radius:10px;background:linear-gradient(135deg,#087cff,#0647b8);color:white;font-size:10px;font-weight:850;padding:0 11px}
+#mrAstroFloat .maf-foot{margin-top:7px;font-size:9px;color:#83a7c7}
+#mrAstroFloat .maf-launch{display:flex;align-items:center;gap:9px;margin-left:auto;padding:8px 13px;border:1px solid #53b5ff;border-radius:999px;background:linear-gradient(135deg,#0b4c91,#061d43);color:#f3faff;box-shadow:0 8px 28px #000b,0 0 18px #087bff55}
+#mrAstroFloat .maf-launch .maf-orb{width:30px;height:30px;font-size:15px}
+#mrAstroFloat button{cursor:pointer}
+@media(max-width:600px){#mrAstroFloat{right:12px;bottom:88px;width:min(330px,calc(100vw - 24px))}#mrAstroFloat .maf-log{height:112px}}
+</style>
+<script id="mr-astro-float-v2-script">
+(function(){
+  if(window.__mrAstroFloatV2Installed)return;
+  window.__mrAstroFloatV2Installed=true;
+  let opened=true;
+  function eligible(){
+    try{return typeof mode!=="undefined"&&mode==="owner"&&typeof page!=="undefined"&&page!=="login"&&typeof authReady!=="undefined"&&authReady&&typeof isAuthorizedOwner==="function"&&isAuthorizedOwner();}
+    catch(_){return false;}
+  }
+  function draw(){
+    let root=document.getElementById("mrAstroFloat");
+    if(!eligible()){if(root)root.remove();return;}
+    if(!root){root=document.createElement("aside");root.id="mrAstroFloat";document.body.appendChild(root);}
+    if(!opened){
+      root.innerHTML='<button class="maf-launch" type="button"><span class="maf-orb">✦</span><span><b>ASTRO</b><small style="display:block;font-size:9px;color:#a8d7fb">Your AI assistant</small></span></button>';
+      root.querySelector("button").onclick=function(){opened=true;draw();};
+      return;
+    }
+    let msgs=[];
+    try{msgs=(astroMessages||[]).slice(-6);}catch(_){}
+    const content=msgs.length?msgs.map(m=>'<div class="maf-msg '+(m.role==="you"?"you":"bot")+'">'+astroEscape(m.text||"")+'</div>').join(""):'<div class="maf-msg bot">At your service, boss. Ask me about the fleet, bookings, or operations.</div>';
+    root.innerHTML='<section class="maf-card"><header class="maf-head"><span class="maf-orb">✦</span><span><div class="maf-name">ASTRO</div><div class="maf-sub">MANUEL RENTALS · AI ASSISTANT</div></span><span class="maf-live">● ONLINE</span><button class="maf-min" type="button" aria-label="Minimize Astro">−</button></header><div class="maf-body"><div class="maf-log" aria-live="polite">'+content+'</div><form class="maf-form"><input maxlength="240" required autocomplete="off" placeholder="Ask Astro anything…" aria-label="Ask Astro"><button type="submit">SEND ↗</button></form><div class="maf-foot">Connected to your existing Astro assistant</div></div></section>';
+    root.querySelector(".maf-min").onclick=function(){opened=false;draw();};
+    root.querySelector(".maf-form").onsubmit=function(e){
+      e.preventDefault();
+      const input=root.querySelector("input");const question=(input.value||"").trim();
+      if(!question)return;
+      input.value="";
+      try{askAstro(question);}catch(err){console.error("Astro request failed",err);}
+    };
+    const log=root.querySelector(".maf-log");if(log)log.scrollTop=log.scrollHeight;
+  }
+  function start(){
+    const appNode=document.getElementById("app");
+    if(appNode&&window.MutationObserver){
+      const observer=new MutationObserver(function(){draw();});
+      observer.observe(appNode,{childList:true,subtree:true});
+    }
+    draw();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
 </body>
 </html>
 
