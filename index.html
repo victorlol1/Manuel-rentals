@@ -7303,6 +7303,36 @@ body.owner-mode .mr-ref-top .mr-ref-profile{
  body.owner-mode .mr-ref-top{padding:13px 11px 15px!important;border-radius:13px!important}
 }
 </style>
+
+<style id="mr-mobile-masthead-welcome-alignment-v10">
+/* Align the welcome line beneath the brand text, not beneath the hamburger. */
+@media(max-width:520px){
+ body.owner-mode .mr-ref-top{
+  position:relative!important;
+ }
+ body.owner-mode .mr-ref-top .mr-v2-welcome{
+  position:absolute!important;
+  left:142px!important;
+  right:14px!important;
+  top:119px!important;
+  width:auto!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  z-index:4!important;
+  display:block!important;
+  overflow:visible!important;
+ }
+ body.owner-mode .mr-ref-top .mr-v2-welcome strong{
+  display:block!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  font-size:18px!important;
+  line-height:1.25!important;
+ }
+}
+</style>
 </body>
 </html>
 
