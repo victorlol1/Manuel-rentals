@@ -65,13 +65,13 @@ function handle(cmd){
  if(cmd==="notify"){if(!("Notification"in window)){alert("This browser does not support desktop notifications.");return;}Notification.requestPermission().then(p=>{state.notifications=p==="granted";write(STORE,state);if(state.notifications)new Notification("Astro is online",{body:"Desktop notifications are enabled for this browser."});log("Notifications",p==="granted"?"Permission granted":"Permission "+p);});}
 }
 function proactive(){
- if(!owner())return;const day=new Date().toISOString().slice(0,10);if(state.lastInsightDay===day)return;
+ if(!owner())return;try{if(typeof databaseLoaded!=="undefined"&&!databaseLoaded)return}catch(_){}const day=new Date().toISOString().slice(0,10);if(state.lastInsightDay===day)return;
  const list=insights();if(!list.length){state.lastInsightDay=day;write(STORE,state);return;}
  state.lastInsightDay=day;write(STORE,state);
  const critical=list.filter(x=>x.level==="critical"),warn=list.filter(x=>x.level==="warning");
  const msg="Autonomous operations scan, boss: I found "+critical.length+" critical and "+warn.length+" warning item(s) in the loaded records. "+list.slice(0,4).map(x=>x.title+": "+x.detail).join("; ")+". I've added them to the Astro watchlist; no operational changes were made.";
  log("Autonomous scan",msg);
- if(typeof astroMessages!=="undefined"){astroMessages.push({role:"astro",text:msg});astroMessages=astroMessages.slice(-20);if(typeof render==="function")render();if(typeof astroVoiceEnabled!=="undefined"&&astroVoiceEnabled&&typeof astroSpeak==="function")astroSpeak(msg);}
+ if(state.notifications&&"Notification"in window&&Notification.permission==="granted"){try{new Notification("Astro operations watch",{body:msg.slice(0,220)})}catch(_){}}if(typeof astroMessages!=="undefined"){astroMessages.push({role:"astro",text:msg});astroMessages=astroMessages.slice(-20);if(typeof render==="function")render();if(typeof astroVoiceEnabled!=="undefined"&&astroVoiceEnabled&&typeof astroSpeak==="function")astroSpeak(msg);}
 }
 function injectCss(){if(document.getElementById("astro-eco-css"))return;const s=document.createElement("style");s.id="astro-eco-css";s.textContent=
 "#mrAstroFloat .astro-ecosystem{margin:10px 0;border:1px solid #355a7c;border-radius:12px;background:linear-gradient(145deg,#071728f5,#050c16f5);color:#e8f5ff;padding:10px;font-size:10px;max-height:390px;overflow:auto}"+
@@ -84,9 +84,10 @@ function injectCss(){if(document.getElementById("astro-eco-css"))return;const s=
 function boot(){injectCss();const root=document.getElementById("mrAstroFloat");if(root){render();new MutationObserver(()=>{if(owner()&&!root.querySelector(".astro-ecosystem"))render()}).observe(root,{childList:true,subtree:true});}if(owner()){render();proactive();}}
 window.astroEcosystemSnapshot=()=>({fleet:fleetReport(),finance:financeReport(),insights:insights(),activity:activity.slice(0,30),pendingApprovals:approvals.filter(a=>a.status==="pending")});
 window.astroEcosystemLog=log;
-document.addEventListener("keydown",e=>{if(!owner()||!(e.ctrlKey||e.metaKey)||!e.shiftKey||e.key.toLowerCase()!=="a")return;e.preventDefault();const root=document.getElementById("mrAstroFloat");if(root){root.classList.toggle("eco-shortcut-open");const trigger=root.querySelector(".maf-toggle,.maf-launcher,button[aria-label*='Astro']");if(trigger)trigger.click();else root.scrollIntoView({behavior:"smooth",block:"center"});}});
+document.addEventListener("keydown",e=>{if(!owner()||!(e.ctrlKey||e.metaKey)||!e.shiftKey||e.key.toLowerCase()!=="a")return;e.preventDefault();const root=document.getElementById("mrAstroFloat");if(root){root.classList.toggle("eco-shortcut-open");const trigger=root.querySelector(".maf-launch,.maf-min");if(trigger)trigger.click();else root.scrollIntoView({behavior:"smooth",block:"center"});}});
 window.addEventListener("online",()=>{if(owner())log("Connectivity","Browser came online.");});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 const observer=new MutationObserver(()=>{if(owner()&&!document.querySelector("#mrAstroFloat .astro-ecosystem")){injectCss();render();}});
 if(document.body)observer.observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{if(owner()){render();proactive();}},60000);
 })();
