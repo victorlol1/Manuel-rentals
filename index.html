@@ -2204,6 +2204,7 @@ async function askAstro(question){
     const contextualMessage=
       "Current MANUEL RENTALS operational snapshot (aggregate business data only; no customer names, phone numbers, or email addresses):\n"+
       JSON.stringify(snapshot)+
+      "\n\nAstro owner context (current workspace, saved owner notes, open tasks and interaction style): "+JSON.stringify(window.astro2PromptContext?.()||{})+
       "\n\nOwner's question: "+value;
     try{
       const {data,error}=await supabaseClient.functions.invoke("swift-endpoint",{
@@ -7620,6 +7621,7 @@ root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+des
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
+<script src="astro-upgrades.js"></script>
 </body>
 </html>
 
