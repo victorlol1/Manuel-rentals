@@ -9,7 +9,7 @@ const $=(s,r=document)=>r.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']
 const sb=()=>window.supabaseClient,core=()=>window.AstroCore;
 function db(){const x=sb();if(!x)throw Error("Database client is not ready.");if(typeof window.isAuthorizedOwner==="function"&&!window.isAuthorizedOwner())throw Error("Owner access required.");return x;}
 async function load(){const x=db();const pairs=[["training","astro_agent_training"],["missions","astro_missions"],["workflows","astro_workflows"],["knowledge","astro_knowledge"],["simulations","astro_simulations"],["versions","astro_agent_versions"]];const got=await Promise.all(pairs.map(async ([k,t])=>{const {data,error}=await x.from(t).select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;return [k,data||[]];}));got.forEach(([k,v])=>rows[k]=v);}
-async function save(table,payload){const {data,error}=await db().from(table).insert(payload).select().single();if(error)throw error;return data;}
+async function save(table,payload){const client=db();const {data:userData,error:userError}=await client.auth.getUser();if(userError||!userData?.user?.id)throw Error("Owner session unavailable.");const {data,error}=await client.from(table).insert({...payload,owner_id:userData.user.id}).select().single();if(error)throw error;return data;}
 async function update(table,id,payload){const {error}=await db().from(table).update(payload).eq("id",id);if(error)throw error;}
 function opts(selected="astro"){return agents.map(([k,n])=>'<option value="'+k+'" '+(selected===k?"selected":"")+'>'+n+'</option>').join("");}
 function notice(t){const n=$("#aec-extra-notice");if(n)n.textContent=t;}
