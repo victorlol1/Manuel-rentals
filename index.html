@@ -1233,6 +1233,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY,
   {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
+window.supabaseClient = supabaseClient;
 
 /* APPLICATION DATA */
 const seedCars = [
@@ -2207,7 +2208,7 @@ async function askAstro(question){
       "\n\nAstro owner context (current workspace, saved owner notes, open tasks and interaction style): "+JSON.stringify(window.astro2PromptContext?.()||{})+
       "\n\nOwner's question: "+value;
     try{
-      const {data,error}=await supabaseClient.functions.invoke("swift-endpoint",{
+      const {data,error}=await supabaseClient.functions.invoke("astro-core",{
         body:{message:contextualMessage,history}
       });
       if(error) throw error;
@@ -7623,6 +7624,7 @@ root.querySelectorAll(".maf-avatar").forEach(el=>{el.className="maf-avatar "+des
 </script>
 <script src="astro-upgrades.js"></script>
 <script src="astro-ecosystem.js"></script>
+<script src="astro-core.js"></script>
 </body>
 </html>
 
