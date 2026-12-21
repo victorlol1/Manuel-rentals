@@ -52,3 +52,17 @@
 10. Complete integration-specific privacy, security, permissions and failure-mode testing.
 
 No integration should be labeled connected until a real account/device is connected and a successful test has been recorded. Astro must never autonomously contact emergency services, customers, insurers or law enforcement, move money, sign contracts, alter bookings, delete records or change access controls.
+
+
+## Astro Evolution / Research Network
+
+- [x] Deploy `astro-research` Edge Function v2 with JWT verification enabled.
+- [x] Add multi-engine adapters for DuckDuckGo, Wikipedia, Brave, Bing, Google CSE, Tavily and SerpAPI.
+- [x] Add owner-scoped research run/source storage, reviewed learning notes and evolution proposals.
+- [x] Enable RLS and owner-only policies on all four new tables.
+- [x] Add Evolution tab to Astro OS with provider availability, search, source review, Learning Vault curation and Evolution Scan.
+- [ ] Add optional provider API secrets in Supabase to activate Brave, Bing, Google CSE, Tavily and SerpAPI.
+- [ ] Test multi-engine search from an authenticated owner browser and verify stored source records.
+- [ ] Test saving a reviewed learning note and confirm Atlas receives it in its next chat context.
+- [ ] Run Evolution Scan in the owner console and review generated proposals.
+- [ ] Verify browser rendering on desktop and mobile after GitHub Pages refresh.
