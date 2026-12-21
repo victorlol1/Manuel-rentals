@@ -36,7 +36,7 @@ document.head.appendChild(s);
 }
 function contextPanel(){
 const root=document.getElementById("mrAstroFloat"),body=root?.querySelector(".maf-body");if(!body)return;
-if(!body.querySelector(".astro2-context")){const p=document.createElement("div");p.className="astro2-context";p.setAttribute("aria-live","polite");p.innerHTML="<b>ENVIRONMENTAL AWARENESS</b><div>Synchronizing…</div>";const log=body.querySelector(".maf-log");if(log)log.insertAdjacentElement("afterend",p);else body.prepend(p);}
+if(!body.querySelector(".astro2-context")){const p=document.createElement("div");p.className="astro2-context";p.setAttribute("aria-live","polite");const html="<b>ENVIRONMENTAL AWARENESS</b><div>Workspace: <b>"+esc(c.page)+"</b> · Network: <span class='"+(c.network==="online"?"ok":"warn")+"'>"+esc(c.network)+"</span> · Database: <b>"+esc(c.database)+"</b></div><div>Alerts: <b>"+c.alerts.length+"</b> · Open tasks: <b>"+c.tasks.length+"</b> · Failed-login fingerprints: <b>"+security+"</b></div>";if(p.innerHTML!==html)p.innerHTML=html;const log=body.querySelector(".maf-log");if(log)log.insertAdjacentElement("afterend",p);else body.prepend(p);}
 const p=body.querySelector(".astro2-context"),c=snapshot();
 let security=0;try{security=(mrSecurityData?.attempts||[]).filter(x=>!x.permanently_banned_at&&Number(x.attempt_count)>0).length;}catch(_){}
 p.innerHTML="<b>ENVIRONMENTAL AWARENESS</b><div>Workspace: <b>"+esc(c.page)+"</b> · Network: <span class='"+(c.network==="online"?"ok":"warn")+"'>"+esc(c.network)+"</span> · Database: <b>"+esc(c.database)+"</b></div><div>Alerts: <b>"+c.alerts.length+"</b> · Open tasks: <b>"+c.tasks.length+"</b> · Failed-login fingerprints: <b>"+security+"</b></div>";
@@ -95,8 +95,8 @@ if(lastSecuritySignature&&sig!==lastSecuritySignature&&repeated.length){const ms
 lastSecuritySignature=sig;}catch(e){console.warn("Astro security watch unavailable",e);}contextPanel();
 }
 let timer=null;
-function start(){if(!owner())return;enhance();securityWatch();if(timer)clearInterval(timer);timer=setInterval(()=>{if(!owner()){clearInterval(timer);timer=null;return;}enhance();securityWatch();},60000);}
-const observer=new MutationObserver(()=>{if(owner())enhance();});
+function start(){if(!owner())return;enhance();securityWatch();if(timer)clearInterval(timer);timer=setInterval(()=>{if(!owner()){clearInterval(timer);timer=null;return;}enhance();mrSecurityData=null;securityWatch();},60000);}
+const observer=new MutationObserver(()=>{if(owner()){enhance();if(!timer)start();}});
 function boot(){observer.observe(document.body,{childList:true,subtree:true});start();window.addEventListener("online",contextPanel);window.addEventListener("offline",contextPanel);document.addEventListener("visibilitychange",()=>{if(!document.hidden)start();});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 window.astro2PromptContext=()=>({environment:snapshot(),personalityInstruction:personas[prefs.personality]||personas.jarvis});
